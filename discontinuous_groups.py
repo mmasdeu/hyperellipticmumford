@@ -134,7 +134,8 @@ def local_cyclotomic_hom(x):
     return ((x.norm()).unit_part()).log()
 
 class MumfordCurve(SageObject):
-    def __init__(self, K, pol):
+    #def __init__(self, K, pol):
+    def __init__(self, K, pol, initial_fixed_points = None):
 
         # TODO: check that pol defines a Mumford Curve
 
@@ -150,7 +151,10 @@ class MumfordCurve(SageObject):
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min((o.precision_absolute() for o in self._roots))
         self._polynomial = {(K(0)._cache_key(),K(1)._cache_key()) : (pol, self._max_prec)}
-        initial_fixed_points = tuple([K(-1)/4 * self._roots[0]] + [K(-1)/2 * self._roots[i] for i in range(1,len(self._roots))])
+        if initial_fixed_points is None: # Added 24/06
+            initial_fixed_points = tuple([K(-1)/4 * self._roots[0]] + [K(-1)/2 * self._roots[i] for i in range(1,len(self._roots))])
+
+        #print(f'init fixed points = {initial_fixed_points}')
         self._fixed_points = 3 * [ initial_fixed_points ]
 
     def max_prec(self):
@@ -173,6 +177,7 @@ class MumfordCurve(SageObject):
         K = self.base_field()
         pp = K.prime()
         for vec in cartesian_product_iterator([[ZZ(o) for o in range(pp)] for _ in fixed_points]):
+            #print(vec)
             new_fixed_points = [K(ZZ(o.lift()) + pp**(t-1) * on) for o, on in zip(fixed_points, vec)]
             generators = fixed_points_to_gens(new_fixed_points)
             Gamma = DiscontinuousGroup(generators, 'Gamma')
@@ -273,13 +278,11 @@ class MumfordCurve(SageObject):
         Modified functions: formulas for the case ∞ is a ramification point
 
         """
-        #print('Computing F...')
         generators = self.generators(m)
         fixed_points = self.fixed_points(m)
         return self.Gamma.theta(z, m, a, b, max_length).add_bigoh(m)
 
     def H_fc(self, z, m, a, b, max_length=-1):
-        #print('Computing H...')
         generators = self.Gamma.generators()
         fixed_points = [0] + self.fixed_points()
         g = self.genus()
@@ -298,7 +301,6 @@ class MumfordCurve(SageObject):
         return (u * G).add_bigoh(m)
 
     def polynomial(self, m, a=0, b=1):
-        #print('Calling polynomial')
         K = self.base_field()
         try:
             pol, prec = self._polynomial[((K(0)+a)._cache_key(),(K(0)+b)._cache_key())]
@@ -317,7 +319,6 @@ class MumfordCurve(SageObject):
         Returns c such that H^2 = c f(F)
         Note: All H, f and F depend on (a,b).
         '''
-        #print('scaling factor')
         if z is None:
             K = self.base_field()
             z = 7 * good_ab(K)[0] - 2 # DEBUG
@@ -417,20 +418,17 @@ class MumfordCurve(SageObject):
 
         M = mat**(-1)
         Wgens = self.W.generators()
-        chis = Matrix([rho(self.W.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*M
+        chis = (Matrix([rho(self.W.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*M).list()
         #print([self.W.c_factor(m, d_lift, e_lift, Wgens[i]) for i in range(g)])
-        second_term = sum([(chis.list())[i]*rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
+        second_term = sum([chis[i]*rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):
-            rhs = rho(self.W.c_factor(m, x_lift, y_lift, Wgens[j]))
-            lhs = sum([(chis.list())[i]*rho(lambdas[i][j]) for i in range(g)])
-            print((lhs-rhs).valuation())
-            print(lhs)
-            print(rhs)
+            rhs = 2*rho(self.W.c_factor(m, x_lift, y_lift, Wgens[j]))
+            # The factor 2 is not in Werner
+            lhs = sum([chis[i]*rho(lambdas[j][i]) for i in range(g)])
             assert lhs == rhs
 
-                
         return first_term + second_term
 
             
@@ -507,6 +505,7 @@ class DiscontinuousGroup(SageObject):
         den = K(1)
         can_stop = False
         for i in NN:
+            #print(i)
             new_num = K(1)
             new_den = K(1)
             if i >= 3:
