@@ -3,7 +3,7 @@ from discontinuous_groups import *
 pp = 5
 prec = 9
 KK = Qp(pp,prec)
-m = 5
+m = 15
 
 # The first curve in Kadziela's thesis: X1 : f = x*(x-1)*(x-5)*(x-125)*(x-195)
 
@@ -26,3 +26,4 @@ generators = fixed_points_to_gens(fixed_points)
 Gamma = DiscontinuousGroup(generators, 'Gamma')
 for z in fixed_points:
     print(algdep(Gamma.theta(z, 7).add_bigoh(9),1).roots(QQ)[0][0]) # 125, 5, 195, respectively.
+
