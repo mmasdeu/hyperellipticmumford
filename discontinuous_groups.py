@@ -134,10 +134,14 @@ def local_cyclotomic_hom(x):
     return ((x.norm()).unit_part()).log()
 
 class MumfordCurve(SageObject):
-    #def __init__(self, K, pol):
-    def __init__(self, K, pol, initial_fixed_points = None):
+    def __init__(self, pol, base = None, initial_fixed_points = None):
 
         # TODO: check that pol defines a Mumford Curve
+        if base is None:
+            K = pol.parent().base_ring()
+        else:
+            K = base
+            pol = K['x'](pol)
 
         assert pol(0) == pol(1) == 0
 
@@ -171,7 +175,7 @@ class MumfordCurve(SageObject):
         Digit by digit improvement as in Kadziela's algorithm.
         """
         t = len(self._fixed_points)
-        print(f'Kadziela, prec = {t}')
+        verbose(f'Kadziela, prec = {t}')
 
         fixed_points = self._fixed_points[-1]
         K = self.base_field()
@@ -196,7 +200,7 @@ class MumfordCurve(SageObject):
         return self._fixed_points[m]
 
     def dij(self, i,j, m=-1):
-        """
+        r'''
         g = genus
 
         fixed_points = [a0,b0 , a1,b1 ,..., a{g-1},b{g-1} , a{g},b{g}] s.t.
@@ -204,7 +208,26 @@ class MumfordCurve(SageObject):
         2) 0 < |b0| < |a1| ≤ ... ≤ |b{g-1}| < 1.
 
         i,j are in {0,1,...,g-1} such that i ≠ j.
-        """
+
+        TESTS ::
+
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
+        sage: X = MumfordCurve(pol, base=Qp(5,30))
+        sage: X.initialize_groups(5)
+        sage: X.dij(0,1)
+        1/25
+        sage: X.dij(1,0)
+        1/5
+
+        sage: pol = x*(x-1)*(x+180)*(x-295)*(x-650)
+        sage: X.initialize_groups(5)
+        sage: X.dij(0,1)
+        1/25
+        sage: X.dij(1,0)
+        1/5
+
+        '''
+
         fixed_points = self.fixed_points(m)
         K = fixed_points[0].parent()
         lth = ZZ(len(fixed_points))
@@ -254,6 +277,16 @@ class MumfordCurve(SageObject):
         return F(act(g,z)) / F(z)
 
     def check_cocycle_invariance(self, z = None, a = 0, b = 1):
+        r'''
+
+        TESTS ::
+
+        sage: X = MumfordCurve(x*(x-1)*(x+5)*(x-125)*(x-195), Qp(5, 20))
+        sage: X.initialize_groups(10)
+        sage: X.check_cocycle_invariance()
+        [11, 12, 12]
+
+        '''
         gens = self.generators()
         if z is None:
             K = self.base_field()
@@ -479,7 +512,7 @@ class DiscontinuousGroup(SageObject):
         return self._generators
 
     def theta(self, z, m, a=0, b=1, max_length=-1):
-        """
+        r'''
         g = genus
 
         CASE 1) fixed_points = [b0, a1,b1 ,..., a{g-1},b{g-1}] s.t.
@@ -498,7 +531,37 @@ class DiscontinuousGroup(SageObject):
         Note: The length of fixed_points in the first (resp. second) case is
         odd (resp. even). This is how we distingush.
 
-        """
+        EXAMPLES ::
+
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
+        sage: X = MumfordCurve(pol, Qp(5, 30))
+        sage: X.initialize_groups(15) # long
+        sage: theta = X.Gamma.theta
+        sage: fpoints = X.fixed_points()
+        sage: for fp, root in zip(fpoints, X.roots()):
+        ....:     assert theta(fp, 14).is_equal_to(root, 14)
+        sage: theta(fpoints[0], 14).is_equal_to(5^3, 14)
+        True
+
+        sage: ram1 = [0, 1] + [theta(z, 15) for z in fpoints]
+        sage: ig1 = igusa_invariants_from_ramification(ram1)
+        sage: ig1[0]
+        3*5^-8 + 5^-7 + 5^-6 + 2*5^-4 + 3*5^-3 + 5^-2 + 5^-1 + 2 + 2*5 + 2*5^2 + 3*5^3 + 3*5^4 + 4*5^6 + 4*5^7 + O(5^8)
+
+        sage: ram2 = [theta(z, 15,0,-5) for z in [0, 1] + fpoints]
+        sage: ig2 = igusa_invariants_from_ramification(ram2+[1])
+        sage: ig1 == ig2
+        True
+
+        sage: a,b = good_ab(Qp(5, 30))
+        sage: ram3 = [theta(z, 15, a, b) for z in [0, 1] + fpoints]
+        sage: ig3 = igusa_invariants_from_ramification(ram3+[1])
+        sage: ig1 == ig3
+        True
+
+
+
+        '''
         # print('Theta, m = %s'%m)
         K = z.parent()
         num = K(1)
