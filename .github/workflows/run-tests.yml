@@ -13,7 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/sagemath/sagemath:latest
+    container:
+      image : sagemath/sagemath:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v2
