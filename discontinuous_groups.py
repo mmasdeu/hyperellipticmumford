@@ -173,6 +173,7 @@ class MumfordCurve(SageObject):
     def _improve(self):
         """
         Digit by digit improvement as in Kadziela's algorithm.
+        TODO: Add stopping condition. Here and/or in theta?
         """
         t = len(self._fixed_points)
         verbose(f'Kadziela, prec = {t}')
