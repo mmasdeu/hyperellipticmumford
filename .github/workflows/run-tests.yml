@@ -16,6 +16,9 @@ jobs:
     container:
       image : sagemath/sagemath:latest
     steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v2
+        
       - name: Test
         run:
-          sudo sage -t hyperellipticmumford/discontinuous_groups.py
+          sudo sage -t discontinuous_groups.py
