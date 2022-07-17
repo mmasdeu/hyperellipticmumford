@@ -544,8 +544,8 @@ class DiscontinuousGroup(SageObject):
 
         sage: ram1 = [0, 1] + [theta(z, 15) for z in fpoints]
         sage: ig1 = igusa_invariants_from_ramification(ram1)
-        sage: ig1[0]
-        3*5^-8 + 5^-7 + 5^-6 + 2*5^-4 + 3*5^-3 + 5^-2 + 5^-1 + 2 + 2*5 + 2*5^2 + 3*5^3 + 3*5^4 + 4*5^6 + 4*5^7 + O(5^8)
+        sage: ig1[0] == 3*5^-8 + 5^-7 + 5^-6 + 2*5^-4 + 3*5^-3 + 5^-2 + 5^-1 + 2 + 2*5 + 2*5^2 + 3*5^3 + 3*5^4 + O(5^5)
+        True
 
         sage: ram2 = [theta(z, 15,0,-5) for z in [0, 1] + fpoints]
         sage: ig2 = igusa_invariants_from_ramification(ram2+[1])
