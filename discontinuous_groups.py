@@ -174,15 +174,14 @@ class MumfordCurve(SageObject):
         """
         Digit by digit improvement as in Kadziela's algorithm.
         """
-        t = len(self._fixed_points)
+        t = len(self._fixed_points) # precision
         verbose(f'Kadziela, prec = {t}')
-
-        fixed_points = self._fixed_points[-1]
+        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
         K = self.base_field()
         pp = K.prime()
-        for vec in cartesian_product_iterator([[ZZ(o) for o in range(pp)] for _ in fixed_points]):
-            #print(vec)
-            new_fixed_points = [K(ZZ(o.lift()) + pp**(t-1) * on) for o, on in zip(fixed_points, vec)]
+        residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
+        for vec in cartesian_product_iterator([residues for _ in fixed_points]):
+            new_fixed_points = [o + pp**(t-1) * eps for o, eps in zip(fixed_points, vec)]
             generators = fixed_points_to_gens(new_fixed_points)
             Gamma = DiscontinuousGroup(generators, 'Gamma')
             try:
@@ -464,8 +463,6 @@ class MumfordCurve(SageObject):
 
         return first_term + second_term
 
-            
-
 
 class DiscontinuousGroup(SageObject):
     def __init__(self, generators, typ):
@@ -531,7 +528,7 @@ class DiscontinuousGroup(SageObject):
         Note: The length of fixed_points in the first (resp. second) case is
         odd (resp. even). This is how we distingush.
 
-        EXAMPLES ::
+        TESTS ::
 
         sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
         sage: X = MumfordCurve(pol, Qp(5, 30))
