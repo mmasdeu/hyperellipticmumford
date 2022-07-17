@@ -37,7 +37,7 @@ for z in fixed_points:
 
 init_fixed_points = fixed_points
 
-X = MumfordCurve(KK, x*(x-1)*(x-5)*(x-125)*(x-195),initial_fixed_points = init_fixed_points)
+X = MumfordCurve(x*(x-1)*(x-5)*(x-125)*(x-195),initial_fixed_points = init_fixed_points)
 time X.initialize_groups(m)
 
 init_fixed_points = [KK(ZZ(pt.add_bigoh(2))) for pt in fixed_points]

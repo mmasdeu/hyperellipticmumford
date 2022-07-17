@@ -1,0 +1,25 @@
+name: Test
+
+on:
+  push:
+  workflow_dispatch:
+    # Allow to run manually
+
+concurrency:
+  # Cancel previous runs of this workflow for the same branch
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image : sagemath/sagemath:latest
+      options: --user root
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v2
+        
+      - name: Test
+        run:
+          sudo sage -t discontinuous_groups.py
