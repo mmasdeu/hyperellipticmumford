@@ -177,6 +177,7 @@ class MumfordCurve(SageObject):
         """
         t = len(self._fixed_points) # precision
         verbose(f'Kadziela, prec = {t}')
+        K = self.base_field()
         fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
         K = self.base_field()
         pp = K.prime()
