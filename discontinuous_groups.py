@@ -13,7 +13,6 @@ from sage.schemes.hyperelliptic_curves.constructor import HyperellipticCurve
 from sage.misc.verbose import verbose
 #############################################################################
 
-
 def good_ab(K):
     """
     1) LL is the unramified extension of K = Qp of degree 4,
@@ -26,12 +25,29 @@ def good_ab(K):
     3) ∞ is not in Γa ∪ Γb.
 
     """
+    
     pp = K.prime()
     prec = K.precision_cap()
     LL = Qq(pp**4,prec,names='a')
     a = LL.gen()
     b = a**2
     return a,b
+
+def good_a(K):
+    """
+    1) LL is the unramified extension of K = Qp of degree 2,
+    2) a is the generator of LL
+
+    Then
+    1) a is an ordinary points,
+    3) ∞ is not in Γa
+
+    """
+
+    pp = K.prime()
+    prec = K.precision_cap()
+    return Qq(pp**2,prec,names='a').gen()
+
 
 def igusa_invariants_from_ramification(ramification):
     x = polygen(ramification[0].parent())
@@ -291,7 +307,7 @@ class MumfordCurve(SageObject):
         gens = self.generators()
         if z is None:
             K = self.base_field()
-            z = 7 * good_ab(K)[0] - 2
+            z = 7 * good_a(K) - 2
         print([(self.cocycle(s, z, 10, a, b) - 1).valuation() for s in gens])
 
     def F_fc(self, z, m, a, b, max_length=-1):
@@ -316,14 +332,15 @@ class MumfordCurve(SageObject):
         fixed_points = self.fixed_points(m)
         return self.Gamma.theta(z, m, a, b, max_length).add_bigoh(m)
 
-    def H_fc(self, z, m, a, b, max_length=-1):
+    def H_fc(self, z, m, a=None, max_length=-1):
+        if a is None:
+            a = good_a(self.base_field())
         generators = self.Gamma.generators()
         fixed_points = [0] + self.fixed_points()
         g = self.genus()
         Wgens = self.W.generators()
         ag = 1
         bg = Infinity
-        a, b = good_ab(self.base_field())
         u = self.W.theta(z, m, a, act(prod(Wgens), a), max_length=max_length) # u_W
         G = self.W.theta(z, m, bg, ag, max_length=max_length)
         for i in range(g):
@@ -355,8 +372,8 @@ class MumfordCurve(SageObject):
         '''
         if z is None:
             K = self.base_field()
-            z = 7 * good_ab(K)[0] - 2 # DEBUG
-        ans = self.H_fc(z,m,a,b, max_length=max_length)**2 / self.polynomial(m,a,b)(self.F_fc(z, m, a, b, max_length=max_length))
+            z = 7 * good_a(K) - 2 # DEBUG
+        ans = self.H_fc(z,m,a, max_length=max_length)**2 / self.polynomial(m,a,b)(self.F_fc(z, m, a, b, max_length=max_length))
         return ans.add_bigoh(m)
 
     def _initial_lift_Omega(self, x, y):
@@ -367,7 +384,7 @@ class MumfordCurve(SageObject):
         y = K(0) + y
         assert (y**2).is_equal_to(pol(x), m)
         p = K.prime()
-        L = good_ab(K)[0].parent()
+        L = good_a(K).parent()
         for z0 in L.residue_system():
             z = p**x.valuation() * z0.lift_to_precision(self._max_prec)
             try:
@@ -395,7 +412,7 @@ class MumfordCurve(SageObject):
                 break
             den = self.Gamma.theta_derivative(z, m, 0, 1, max_length=max_length)
             z = z - num/den
-        Hz0 = self.H_fc(z, m, 0, 1, max_length=max_length)
+        Hz0 = self.H_fc(z, m, 0, max_length=max_length)
         Hz = Hz0 / self.scaling_factor(m, 0, 1, max_length=max_length).sqrt()
         if (Hz - y).valuation() > (Hz + y).valuation():
             ans = z
@@ -404,7 +421,7 @@ class MumfordCurve(SageObject):
             ans = act(sg,z)
         if check:
             xval = self.F_fc(ans, m, 0, 1, max_length=max_length)
-            yval = self.H_fc(ans, m, 0, 1, max_length=max_length) /\
+            yval = self.H_fc(ans, m, 0, max_length=max_length) /\
                 self.scaling_factor(m,0,1, max_length=max_length).sqrt()
             if xval != x or yval != y:
                 print('Warning, there might be precision loss')
@@ -418,7 +435,7 @@ class MumfordCurve(SageObject):
     def periods(self, m):
         Wgens = self.W.generators()
         g = self.genus()
-        a = 3 * good_ab(self.base_field())[0] - 2 # DEBUG
+        a = 3 * good_a(self.base_field()) - 2 # DEBUG
         return [[self.W.c_factor(m, a, act(Wgens[i], a), Wgens[j]) for i in range(g)] for j in range(g)]
 
 
@@ -633,9 +650,7 @@ class DiscontinuousGroup(SageObject):
 
     def c_factor(self, m, a, b, w):
         K = a.parent()
-        z = 7 * good_ab(K)[0] - 2 # DEBUG
+        z = 7 * good_a(K) - 2 # DEBUG
         num = self.theta(z, m, a, b)
         den = self.theta(act(w, z), m, a, b)
         return (num/den).add_bigoh(m)
-
-        
