@@ -13,26 +13,6 @@ from sage.schemes.hyperelliptic_curves.constructor import HyperellipticCurve
 from sage.misc.verbose import verbose
 #############################################################################
 
-def good_ab(K):
-    """
-    1) LL is the unramified extension of K = Qp of degree 4,
-    2) a is the generator of LL,
-    3) b is the square of a.
-
-    Then
-    1) a and b are both ordinary points,
-    2) a is not in Γb,
-    3) ∞ is not in Γa ∪ Γb.
-
-    """
-    
-    pp = K.prime()
-    prec = K.precision_cap()
-    LL = Qq(pp**4,prec,names='a')
-    a = LL.gen()
-    b = a**2
-    return a,b
-
 def good_a(K):
     """
     1) LL is the unramified extension of K = Qp of degree 2,
@@ -73,11 +53,12 @@ def act(mtrx,z):
         a, b, c, d = new_mtrx.list()
 
     if z == Infinity:
-        if c == 0:
-            return Infinity
-        else:
-            return a/c
-    elif c == 0:
+        return Infinity if c == 0 else a / c
+    try:
+        K = z.parent()
+        a, b, c, d = K(a), K(b), K(c), K(d)
+    except AttributeError: pass
+    if c == 0:
         return (a*z+b)/d
     else:
         return a/c + (b-a*d/c)/(c*z+d)
@@ -147,7 +128,7 @@ def gens_to_fixed_points(gens):
     return tuple(ans)
 
 def local_cyclotomic_hom(x):
-    return ((x.norm()).unit_part()).log()
+    return ((x.norm()).unit_part()).log() / x.parent().degree()
 
 class MumfordCurve(SageObject):
     def __init__(self, pol, base = None, initial_fixed_points = None):
@@ -185,6 +166,15 @@ class MumfordCurve(SageObject):
 
     def roots(self):
         return self._roots
+
+    def lift_x(self, x, prec=None):
+        r'''
+        Lifts x to a point on the curve, to the given precision.
+        Is no precision s given, lifts to the maximal precision.
+        '''
+        if prec is None:
+            prec = self.max_prec()
+        return (x, self.polynomial(prec)(x).sqrt())
 
     def _improve(self):
         """
@@ -330,7 +320,7 @@ class MumfordCurve(SageObject):
         """
         generators = self.generators(m)
         fixed_points = self.fixed_points(m)
-        return self.Gamma.theta(z, m, a, b, max_length).add_bigoh(m)
+        return self.Gamma.theta(z, m, a, b, max_length=max_length).add_bigoh(m)
 
     def H_fc(self, z, m, a=None, max_length=-1):
         if a is None:
@@ -365,20 +355,21 @@ class MumfordCurve(SageObject):
         return pol
 
     @cached_method
-    def scaling_factor(self, m, a=0, b=1, z=None, max_length=-1):
+    def scaling_factor(self, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
         '''
         Returns c such that H^2 = c f(F)
         Note: All H, f and F depend on (a,b).
         '''
         if z is None:
-            K = self.base_field()
-            z = 7 * good_a(K) - 2 # DEBUG
-        ans = self.H_fc(z,m,a, max_length=max_length)**2 / self.polynomial(m,a,b)(self.F_fc(z, m, a, b, max_length=max_length))
+            z = 21313551 * good_a(self.base_field()) - 12343 # DEBUG
+        Ffc = self.F_fc(z, m, a, b, max_length=max_length)
+        print(f'{Ffc = }')
+        ans = self.H_fc(z,m,a, max_length=max_length)**2 / self.polynomial(m,a,b).change_ring(Ffc.parent())(Ffc)
         return ans.add_bigoh(m)
 
     def _initial_lift_Omega(self, x, y):
-        m = 4
-        pol = self.polynomial(m, 0, 1)
+        m = ZZ(4)
+        pol = self.polynomial(m, ZZ(0), ZZ(1))
         K = self.base_field()
         x = K(0) + x
         y = K(0) + y
@@ -388,9 +379,11 @@ class MumfordCurve(SageObject):
         for z0 in L.residue_system():
             z = p**x.valuation() * z0.lift_to_precision(self._max_prec)
             try:
-                num = self.F_fc(z, m, 0, 1) - x
-                den = self.Gamma.theta_derivative(z, m, 0, 1)
-            except PrecisionError: continue
+                num = self.F_fc(z, m, ZZ(0), ZZ(1))
+                num -= num.parent()(x)
+                den = self.Gamma.theta_derivative(z, m, ZZ(0), ZZ(1))
+            except PrecisionError:
+                continue
             # Check Hensel condition
             if num.abs() < den.abs()**2:
                 verbose('Found lift: %s'%z)
@@ -398,35 +391,48 @@ class MumfordCurve(SageObject):
         raise RuntimeError('Could not find initial lift')
 
     def lift_to_Omega(self, m, x, y, max_length=-1, check=True):
-        # We use Hensel lifting
-        pol = self.polynomial(m, 0, 1)
         K = self.base_field()
+        # We use Hensel lifting
+        pol = self.polynomial(m, ZZ(0), ZZ(1))
+        px = pol(x)
+        if not (y**2 - px).is_equal_to(K(0), m):
+            raise ValueError('(x,y) should be a point on the curve')
+        if px == 0 or x in [ZZ(0), ZZ(1)]: # Lifting of a Weierstrass point
+            if x == 0:
+                return K(0)
+            elif x == 1:
+                return Infinity
+            else:
+                i = next(i for i, o in enumerate(self._roots) if x == o)
+                return self.fixed_points(m)[i].add_bigoh(m)
+
         p = K.prime()
         z = self._initial_lift_Omega(x,y)
-        num = 1
         while True:
             verbose(f'{z = }')
-            num = self.F_fc(z, m, 0, 1, max_length=max_length) - x
+            num = self.F_fc(z, m, ZZ(0), ZZ(1), max_length=max_length) - x
             verbose(num.valuation())
-            if num == 0:
+            if num == ZZ(0):
                 break
-            den = self.Gamma.theta_derivative(z, m, 0, 1, max_length=max_length)
+            den = self.Gamma.theta_derivative(z, m, ZZ(0), ZZ(1), max_length=max_length)
             z = z - num/den
-        Hz0 = self.H_fc(z, m, 0, max_length=max_length)
-        Hz = Hz0 / self.scaling_factor(m, 0, 1, max_length=max_length).sqrt()
+        Hz0 = self.H_fc(z, m, ZZ(0), max_length=max_length)
+        Hz = Hz0 / self.scaling_factor(m, ZZ(0), ZZ(1), max_length=max_length).sqrt()
+        y = Hz.parent()(y)
         if (Hz - y).valuation() > (Hz + y).valuation():
             ans = z
         else:
             sg = self.Gamma.generators()[-1]
             ans = act(sg,z)
         if check:
-            xval = self.F_fc(ans, m, 0, 1, max_length=max_length)
-            yval = self.H_fc(ans, m, 0, max_length=max_length) /\
-                self.scaling_factor(m,0,1, max_length=max_length).sqrt()
+            xval = self.F_fc(ans, m, ZZ(0), ZZ(1), max_length=max_length)
+            yval = self.H_fc(ans, m, ZZ(0), max_length=max_length) /\
+                self.scaling_factor(m, ZZ(0), ZZ(1), max_length=max_length).sqrt()
             if xval != x or yval != y:
                 print('Warning, there might be precision loss')
                 print(f'{(x - xval).valuation() = }')
                 print(f'{(y - yval).valuation() = }')
+                print(f'{(y + yval).valuation() = }')
         return ans
 
 
@@ -436,25 +442,64 @@ class MumfordCurve(SageObject):
         Wgens = self.W.generators()
         g = self.genus()
         a = 3 * good_a(self.base_field()) - 2 # DEBUG
+        L = a.parent()
         return [[self.W.c_factor(m, a, act(Wgens[i], a), Wgens[j]) for i in range(g)] for j in range(g)]
 
 
     def half_period_matrix(self,m):
         lambdas = self.periods(m)
-        g = self.genus()
-        mat = Matrix([[l.sqrt() for l in lambdas[i]] for i in range(g)]) 
         # if this doesn't work, need to take the compositum of the fields.
-        return mat
+        return Matrix([[l.sqrt() for l in li] for i, li in enumerate(lambdas)])
 
+    def height(self, D, E, m, rho, m_periods=None):
+        r'''
 
+        TESTS ::
 
-    def height(self, D, E, m, rho):
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
+        sage: X = MumfordCurve(pol, Qp(5, 30))
+        sage: m = 10
+        sage: X.initialize_groups(m)
+
+        sage: # First test
+        sage: D = [X.lift_x(7), X.lift_x(12)]
+        sage: E = [X.lift_x(-3), X.lift_x(-18)]
+        sage: ht1 = X.height(D, E, m, local_cyclotomic_hom)
+        sage: ht2 = X.height(E, D, m, local_cyclotomic_hom)
+        sage: assert ht1 == ht2
+        sage: ht1
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
+
+        sage: # Second test
+        sage: E = [(1,0), (0,0)]
+        sage: X.lift_to_Omega(m, -5, 0)
+        3*5 + 3*5^3 + 2*5^4 + 3*5^5 + 5^6 + 5^7 + 2*5^8 + 5^9 + O(5^10)
+        sage: X.height(D, E, m, local_cyclotomic_hom)
+        2*5 + 5^2 + 3*5^3 + O(5^4)
+        sage: X.height(E, D, m, local_cyclotomic_hom)
+        2*5 + 5^2 + 3*5^3 + O(5^4)
+
+        sage: # Third test
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
+        sage: X = MumfordCurve(pol, base=Qq(5**2, 30, names='b'))
+        sage: X.initialize_groups(6)
+        sage: D = [X.lift_x(7), X.lift_x(10)]
+        sage: E = [X.lift_x(4), X.lift_x(-3)]
+        sage: X.height(D, E, 6, local_cyclotomic_hom, m_periods = 8)
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
+        sage: X.height(E, D, 6, local_cyclotomic_hom, m_periods = 8)
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
+
+        '''
         g = self.genus()
-        lambdas = self.periods(m)
-        P = self.half_period_matrix(m)
+        if m_periods is None:
+            m_periods = m
+        lambdas = self.periods(m_periods)
+        P = self.half_period_matrix(m_periods)
         mat = Matrix([[rho(Pij) for Pij in P[i]] for i in range(g)])
         #print(f'{(mat.determinant()).valuation() = }')
         assert (mat.determinant()).valuation() < m  # Lambda-invertible
+        K = self.base_field()
 
         d,e = D
         x,y = E
@@ -463,8 +508,8 @@ class MumfordCurve(SageObject):
         x_lift = self.lift_to_Omega(m, x[0], x[1])
         y_lift = self.lift_to_Omega(m, y[0], y[1])
 
-        num = self.W.theta(x_lift, m, d_lift, e_lift)
-        den = self.W.theta(y_lift, m, d_lift, e_lift)
+        num = self.W.theta(x_lift, m, d_lift, e_lift, base_field=K)
+        den = self.W.theta(y_lift, m, d_lift, e_lift, base_field=K)
         first_term = rho(num/den)
 
         M = mat**(-1)
@@ -475,7 +520,7 @@ class MumfordCurve(SageObject):
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):
-            rhs = 2*rho(self.W.c_factor(m, x_lift, y_lift, Wgens[j]))
+            rhs = 2 * rho(self.W.c_factor(m, x_lift, y_lift, Wgens[j]))
             # The factor 2 is not in Werner
             lhs = sum([chis[i]*rho(lambdas[j][i]) for i in range(g)])
             assert lhs == rhs
@@ -508,7 +553,7 @@ class DiscontinuousGroup(SageObject):
         else:
             def enumerate_group_elements(length):
                 V = self.generators()
-                Vinv = [v**-1 for v in V]
+                Vinv = self.inverse_generators()
                 if length == 0:
                     yield [], V[0].parent()(1)
                 elif length == 1:
@@ -527,7 +572,11 @@ class DiscontinuousGroup(SageObject):
     def generators(self):
         return self._generators
 
-    def theta(self, z, m, a=0, b=1, max_length=-1):
+    @cached_method
+    def inverse_generators(self):
+        return [v**-1 for v in self.generators()]
+
+    def theta(self, z, m, a=0, b=1, max_length=-1, base_field=None):
         r'''
         g = genus
 
@@ -569,7 +618,9 @@ class DiscontinuousGroup(SageObject):
         sage: ig1 == ig2
         True
 
-        sage: a,b = good_ab(Qp(5, 30))
+        sage: LL = Qq(5**4, 30, names='a')
+        sage: a = LL.gen()
+        sage: b = a**2
         sage: ram3 = [theta(z, 15, a, b) for z in [0, 1] + fpoints]
         sage: ig3 = igusa_invariants_from_ramification(ram3+[1])
         sage: ig1 == ig3
@@ -579,7 +630,13 @@ class DiscontinuousGroup(SageObject):
 
         '''
         # print('Theta, m = %s'%m)
+        if z == Infinity:
+            if base_field is None:
+                return 1
+            else:
+                return base_field(1)
         K = z.parent()
+        p = K.prime()
         num = K(1)
         den = K(1)
         can_stop = False
@@ -600,8 +657,8 @@ class DiscontinuousGroup(SageObject):
                     tmp2 = 1 # act(g,b) should be Infinity
                 new_num *= tmp1
                 new_den *= tmp2
-                val = (tmp1/tmp2 - K(1)).valuation()
-                if val < m - tmp1.valuation():
+                val = (tmp1/tmp2 - K(1)).valuation(p)
+                if val < m - tmp1.valuation(p):
                     can_stop = False
             num *= new_num
             den *= new_den
@@ -616,22 +673,22 @@ class DiscontinuousGroup(SageObject):
 
         second_term = K(0)
         old_ans = 1
-        val = -Infinity
+        val = 0
         for i in NN:
             verbose(f'{i = }')
             for _, g in self.enumerate_group_elements(i):
-                ga = act(g, a)
-                gb = act(g, b)
+                ga = K(act(g, a))
+                gb = K(act(g, b))
 
                 new_num = z - ga
                 new_den = z - gb
                 num *= new_num
                 den *= new_den
 
-                new_second_term = (ga - gb)/(new_num * new_den)
+                new_second_term = (ga - gb) / K(new_num * new_den)
                 second_term += new_second_term
             new_ans = (num / den) * second_term
-            if i == max_length or val >= (new_ans / old_ans -1).valuation():
+            if i == max_length or (i > 0 and val >= (new_ans / old_ans -1).valuation()):
                 break
             old_ans = new_ans
             val = (new_ans / old_ans -1).valuation()
@@ -650,7 +707,34 @@ class DiscontinuousGroup(SageObject):
 
     def c_factor(self, m, a, b, w):
         K = a.parent()
+        if not hasattr(K,'prime'):
+            K = b.parent()
+        assert hasattr(K,'prime')
         z = 7 * good_a(K) - 2 # DEBUG
         num = self.theta(z, m, a, b)
         den = self.theta(act(w, z), m, a, b)
         return (num/den).add_bigoh(m)
+
+
+def test_initial(self, x, y):
+    m = ZZ(4)
+    pol = self.polynomial(m, ZZ(0), ZZ(1))
+    K = self.base_field()
+    x = K(0) + x
+    y = K(0) + y
+    assert (y**2).is_equal_to(pol(x), m)
+    p = K.prime()
+    L = good_a(K).parent()
+    for z0 in L.residue_system():
+        z = p**x.valuation() * z0.lift_to_precision(self._max_prec)
+        try:
+            num = self.F_fc(z, m, ZZ(0), ZZ(1))
+            num -= num.parent()(x)
+            den = self.Gamma.theta_derivative(z, m, 0, 1)
+        except PrecisionError:
+            continue
+        # Check Hensel condition
+        if num.abs() < den.abs()**2:
+            verbose('Found lift: %s'%z)
+            return z
+    raise RuntimeError('Could not find initial lift')

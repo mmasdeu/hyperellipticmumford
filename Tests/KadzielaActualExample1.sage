@@ -46,7 +46,7 @@ print(init_fixed_points)
 # the first initial fixed point can't be 0, 
 # because that violates Kadziela's conditions
 
-X = MumfordCurve(KK, x*(x-1)*(x-5)*(x-125)*(x-195),initial_fixed_points = init_fixed_points)
+X = MumfordCurve(x*(x-1)*(x-5)*(x-125)*(x-195), KK, initial_fixed_points = init_fixed_points)
 time X.initialize_groups(m)
 
 # This doesn't work yet

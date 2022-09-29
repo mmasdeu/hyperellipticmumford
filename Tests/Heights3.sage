@@ -11,10 +11,10 @@ m = 15
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(K, pol)
+X = MumfordCurve(pol, K)
 X.initialize_groups(m)
 
-X.lift_to_Omega(m, -24, K(pol(-24)).sqrt()) # RuntimeError: Could not find initial lift 
+# X.lift_to_Omega(m, -24, K(pol(-24)).sqrt()) # RuntimeError: Could not find initial lift 
 
 x0 = 7
 y0 = K(pol(x0)).sqrt()
@@ -50,7 +50,7 @@ htDE = htDE1 + htDE2
 
 g_value = (d[0] - E1[0][0])/(d[0] - E1[1][0]) / ((e[0] - E1[0][0])/(e[0] - E1[1][0]))
 htDEcheck = local_cyclotomic_hom(K(g_value)) 
-(htDE-4*htDEcheck).valuation()  # not sure where the factor 4 comes from
+(htDE-htDEcheck).valuation()  # Should be high
 
 
 #Let g = (x-7)/(x+3). Let y0 = sqrt(pol(7)) in Q5, y1 = sqrt(pol(-3)) in Q5.
