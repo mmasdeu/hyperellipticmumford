@@ -5,13 +5,109 @@ from sage.rings.all import NN, QQ
 from sage.misc.misc_c import prod
 from sage.misc.mrange import cartesian_product_iterator
 from sage.structure.sage_object import SageObject
-from sage.misc.cachefunc import cached_method
+from sage.misc.cachefunc import cached_method, cached_function
 from sage.rings.infinity import Infinity
 from sage.rings.padics.factory import Qq
 from sage.rings.polynomial.polynomial_ring import polygen
 from sage.schemes.hyperelliptic_curves.constructor import HyperellipticCurve
 from sage.misc.verbose import verbose
+from sage.arith.srange import srange
+from itertools import chain
+import warnings
+from sage.rings.big_oh import O as big_oh
 #############################################################################
+
+
+r'''
+TESTS ::
+
+sage: K = Qp(5,20)
+sage: rlist = [K(125), K(195), K(5)]
+sage: ifplist = find_initial_points(rlist)
+sage: x = polygen(QQ)
+sage: f = x*(x-1)*prod((x - r) for r in rlist)
+sage: X0 = MumfordCurve(f, initial_fixed_points=ifplist[0])
+sage: X1 = MumfordCurve(f, initial_fixed_points=ifplist[1])
+
+sage: X0.initialize_groups(8)
+sage: X1.initialize_groups(8)
+sage: genlist0 = X0.Gamma.generators()
+sage: genlist1 = X1.Gamma.generators()
+
+sage: for _, gi in X0.Gamma.all_elements_up_to_length(8):
+          if matrices_conjugate_to_prec(gi, genlist1[0], 5):
+              print('!!')
+              break
+
+'''
+
+
+r'''
+TESTS ::
+
+sage: # A genus 3 example which doesn't work
+sage: K = Qp(5, 20)
+sage: rlist = [K(5*25), K(5*39), K(-5), K(5*42), K(5 * 2)]
+sage: ifplist = find_initial_points(rlist)
+sage: ifplist
+sage: x = polygen(QQ)
+sage: f = x*(x-1)*prod((x - r) for r in rlist)
+sage: X = MumfordCurve(f, initial_fixed_points=ifplist[0])
+sage: %prun X.initialize_groups(5)
+
+'''
+
+def frac_trans(z, to_inf, to_zero, to_one):
+    return (z - to_zero) / (z - to_inf) * (to_one - to_inf) / (to_one - to_zero)
+
+def all_elements_up_to_length(self, N):
+    return chain(*[self.enumerate_group_elements(i) for i in range(N+1)])
+
+def matrices_equal_to_prec(a,b,n):
+    return all((u-v).valuation() >= n for u, v in zip(a.list(), b.list()))
+
+def matrices_conjugate_to_prec(a,b,n):
+    return all((u-v).valuation() >= n for u, v in zip([a.trace(), a.determinant()], [b.trace(), b.determinant()]))
+
+def try_lift(f, fixed_points):
+    X = MumfordCurve(f, initial_fixed_points=fixed_points)
+    try:
+        X.initialize_groups(4)
+    except RuntimeError:
+        return False
+    return True
+
+def fixed_points_to_matrix(K, a, b):
+    m = Matrix(K,2,2,[a, b, 1, 1])
+    return m**-1 * Matrix(K,2,2,[1,0,-1,0]) * m
+
+# TODO we'll always have infty, 1, 0, ... in the list
+# Think how to write this function in this case
+# The first matrix is sinf = [-1, 2, 0, 1]
+def fixed_point_list_to_generators(K, fplist):
+    return [fixed_points_to_matrix(K, a, b) for a, b in zip(fplist[::2], fplist[1::2])]
+
+def find_initial_points(rlist, K=None):
+    r0, r1, r2 = rlist
+    if K is None:
+        K = r0.parent()
+    p = K.prime()
+    pi = K.uniformizer()
+    m1 = r1.valuation()
+    m2 = r2.valuation()
+    poss_init_pts = []
+    if m1 != m2:
+        raise NotImplementedError
+    else:
+        m = m1
+        b0 = pi**(m+1)
+        for a1coeff, b1coeff in cartesian_product_iterator([range(1,p),range(1,p)]):
+            a1 = a1coeff * pi**m
+            b1 = b1coeff * pi**m
+            R = (a1-b1) / (a1+b1)
+            if  (2*a1*(1+R) + r1).valuation() >= m+1 and (2*b1*(1-R) + r2).valuation() >= m+1:
+                poss_init_pts.append([K(b0),K(a1),K(b1)])
+    return poss_init_pts
 
 def good_a(K):
     """
@@ -54,10 +150,6 @@ def act(mtrx,z):
 
     if z is Infinity:
         return Infinity if c == 0 else a / c
-    # try:
-    #     K = z.parent()
-    #     a, b, c, d = K(a), K(b), K(c), K(d)
-    # except AttributeError: pass
     if c == 0:
         return (a*z+b)/d
     else:
@@ -93,7 +185,7 @@ def fixed_points_to_gens(fixed_points):
             0 < K(fixed_points[0]).abs() <  K(fixed_points[1]).abs() and \
             all( K(fixed_points[i]).abs() <= K(fixed_points[i+1]).abs() for i in range(1, lth-1) ) and \
             K(fixed_points[-1]).abs() < 1):
-            raise ValueError('Fixed points do not satisfy Kadziela`s condition')
+            warnings.warn('Fixed points do not satisfy Kadziela`s condition')
 
         b0 = fixed_points[0]
         s0 = Matrix(K,[[b0,0],[2,-b0]])
@@ -130,8 +222,40 @@ def gens_to_fixed_points(gens):
 def local_cyclotomic_hom(x):
     return ((x.norm()).unit_part()).log() / x.parent().degree()
 
+# The code we wrote together
+def find_initial_points_old(rlist):
+    p = rlist[0].parent().prime()
+    genus = (ZZ(len(rlist)) + 1) / 2
+    poss_init_pts = []
+    for a1list in cartesian_product_iterator([srange(p) for _ in range(genus - 1)]):
+        for b1list in cartesian_product_iterator([srange(p) for _ in range(genus - 1)]):
+            if all(ai1 + bi1 != 0 for ai1, bi1 in zip(a1list, b1list)):
+                alist = [ai1 * p for ai1 in a1list]
+                blist = [bi1 * p for bi1 in b1list]
+                Rlist = [(ai - bi) / (ai + bi) for ai, bi in zip(alist, blist)]
+                Slist = [lambda z : (ai - bi) / (2*z - ai - bi) if 2*z - ai - bi != 0 else 0 for ai, bi in zip(alist, blist)]
+                fac_list = [lambda z : ZZ(1) + r * s(z) for r, s in zip(Rlist, Slist)]
+                f = lambda z : ZZ(-2) * z * prod(f(z) for f in fac_list)
+                ablist = alist + blist
+                if all(ri.is_equal_to(f(abi), 2) for ri, abi in zip(rlist[1:], ablist)):
+                    poss_init_pts.append([p**2] + ablist)
+    return poss_init_pts
+
+
 class MumfordCurve(SageObject):
-    def __init__(self, pol, base = None, initial_fixed_points = None):
+    r'''
+    TESTS ::
+
+    sage: # Try a ramified base field
+    sage: x = polygen(QQ)
+    sage: pol = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
+    sage: K.<a> = Qp(3,20).extension(pol.change_ring(Qp(3,20)).factor()[3][0])
+    sage: rlist = [o for o, e in pol.change_ring(K).roots()]
+    sage: to_inf, to_zero, to_one = rlist[:3]
+    sage: new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in rlist[3:]]
+    sage: X = MumfordCurve(x*(x-1)*prod(x - o for o in new_r), base = K)
+    '''
+    def __init__(self, pol, base = None, initial_fixed_points = None, fixed_points_index = 0):
 
         # TODO: check that pol defines a Mumford Curve
         if base is None:
@@ -152,10 +276,12 @@ class MumfordCurve(SageObject):
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min((o.precision_absolute() for o in self._roots))
         self._polynomial = {(K(0)._cache_key(),K(1)._cache_key()) : (pol, self._max_prec)}
-        if initial_fixed_points is None: # Added 24/06
-            initial_fixed_points = tuple([K(-1)/4 * self._roots[0]] + [K(-1)/2 * self._roots[i] for i in range(1,len(self._roots))])
-
-        #print(f'init fixed points = {initial_fixed_points}')
+        if initial_fixed_points is None:
+            if len(self._roots) != 3:
+                raise NotImplementedError("Can't find initial fixed points for genus != 2")
+            initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
+        else:
+            initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
         self._fixed_points = 3 * [ initial_fixed_points ]
 
     def max_prec(self):
@@ -243,6 +369,7 @@ class MumfordCurve(SageObject):
             0 < K(fixed_points[0]).abs() <  K(fixed_points[1]).abs() and \
             all( K(fixed_points[i]).abs() <= K(fixed_points[i+1]).abs() for i in range(1, lth-1) ) and \
             K(fixed_points[-1]).abs() < 1 ):
+            
             raise ValueError('Fixed points do not satisfy Kadziela`s condition')
 
         b0 = fixed_points[0]
@@ -492,6 +619,24 @@ class MumfordCurve(SageObject):
         sage: X.height(E, D, 7, local_cyclotomic_hom)
         2*5^2 + O(5^3)
 
+        sage: # Fourth test
+        sage: pol = x*(x-1)*(x-5)*(x-125)*(x-195)
+        sage: K = Qp(5,30)
+        sage: ifps = find_initial_points([K(125),K(195),K(5)])
+        sage: X0 = MumfordCurve(pol, Qp(5, 30), initial_fixed_points=ifps[0])
+        sage: X1 = MumfordCurve(pol, Qp(5, 30), initial_fixed_points=ifps[1])
+        sage: m = 10
+        sage: X0.initialize_groups(m)
+        sage: X1.initialize_groups(m)
+        sage: D0 = [X0.lift_x(7), X0.lift_x(12)]
+        sage: E0 = [X0.lift_x(-3), X0.lift_x(-18)]
+        sage: X0.height(D0, E0, m, local_cyclotomic_hom)
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
+
+        sage: D1 = [X1.lift_x(7), X1.lift_x(12)]
+        sage: E1 = [X1.lift_x(-3), X1.lift_x(-18)]
+        sage: X1.height(D1, E1, m, local_cyclotomic_hom)
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
         '''
         g = self.genus()
         if m_periods is None:
@@ -518,14 +663,14 @@ class MumfordCurve(SageObject):
         Wgens = self.W.generators()
         mat_adj = mat.matrix_space()([mat[1,1],-mat[0,1],-mat[1,0],mat[0,0]])
         chis = (Matrix([rho(self.W.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*mat_adj).list()
-        print([rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
-        print([chis[i] for i in range(g)])
+        # print([rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
+        # print([chis[i] for i in range(g)])
         second_term = sum([chis[i]*rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)]) # / mat.determinant()
-        print(f'{mat = }')
-        print(f'{mat_adj = }')
-        print(f'{second_term = }')
+        # print(f'{mat = }')
+        # print(f'{mat_adj = }')
+        # print(f'{second_term = }')
         second_term /= mat.determinant()
-        print(f'{second_term = }')
+        # print(f'{second_term = }')
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):
@@ -584,6 +729,9 @@ class DiscontinuousGroup(SageObject):
                             if wd[-1] != i + 1:
                                 yield wd + [-i - 1], g * vinv
         self.enumerate_group_elements = enumerate_group_elements
+
+    def all_elements_up_to_length(self, N):
+        return chain(*[self.enumerate_group_elements(i) for i in range(N+1)])
 
     def generators(self):
         return self._generators
