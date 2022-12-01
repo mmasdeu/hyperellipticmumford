@@ -13,7 +13,7 @@ def mumford_rep_to_div(P : L == None):
         y_coord = P[1](x_coord)
         divisor.append([x_coord, y_coord])
     return divisor
-        
+
 D1 = mumford_rep_to_div(P1)
 D2 = mumford_rep_to_div(P2)
 D1minus = [[t[0], -t[1]] for t in D1]

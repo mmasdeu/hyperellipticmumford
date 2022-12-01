@@ -119,7 +119,8 @@ def good_a(K):
     3) ∞ is not in Γa
 
     """
-
+    if K.ramification_index() > 1:
+        raise NotImplementedError
     pp = K.prime()
     prec = K.precision_cap()
     return Qq(pp**2,prec,names='a').gen()
@@ -249,11 +250,23 @@ class MumfordCurve(SageObject):
     sage: # Try a ramified base field
     sage: x = polygen(QQ)
     sage: pol = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
-    sage: K.<a> = Qp(3,20).extension(pol.change_ring(Qp(3,20)).factor()[3][0])
+    sage: K.<a> = Qp(3,50).extension(pol.change_ring(Qp(3,50)).factor()[3][0])
+    sage: good_igusa = HyperellipticCurve(pol).absolute_igusa_invariants_kohel()
     sage: rlist = [o for o, e in pol.change_ring(K).roots()]
-    sage: to_inf, to_zero, to_one = rlist[:3]
-    sage: new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in rlist[3:]]
-    sage: X = MumfordCurve(x*(x-1)*prod(x - o for o in new_r), base = K)
+    sage: for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)]):
+    sage:        S = sigma(S0)
+    sage:        to_inf, to_zero, to_one = S
+    sage:        Sc = [r for r in rlist if r not in S]
+    sage:        assert(len(Sc) == 3)
+    sage:        new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
+    sage:        newpol = x*(x-1)*prod(x - o for o in new_r)
+    sage:        ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
+    sage:        # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
+    sage:        try:
+    sage:            X = MumfordCurve(newpol, base = K)
+    sage:            break
+    sage:        except AssertionError as e:
+    sage:            continue
     '''
     def __init__(self, pol, base = None, initial_fixed_points = None, fixed_points_index = 0):
 
