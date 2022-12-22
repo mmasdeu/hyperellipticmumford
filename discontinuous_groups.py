@@ -60,6 +60,22 @@ sage: %prun X.initialize_groups(5)
 def frac_trans(z, to_inf, to_zero, to_one):
     return (z - to_zero) / (z - to_inf) * (to_one - to_inf) / (to_one - to_zero)
 
+def find_good_model(F, to_inf, to_zero, to_one):
+    sc = (to_one - to_inf) / (to_one - to_zero)
+    m = Matrix(2,2,[sc, -sc * to_zero, 1, -to_inf])
+    aa, bb, cc, dd = m.list()
+    dt = m.determinant()
+    x, h = F.homogenize().parent().gens()
+    tmp = (F.homogenize()(dd*x - bb*h, -cc*x + aa*h)(F.parent().gen(),1))
+    Fm = dt**-6 * tmp
+    assert Fm.degree() == 5
+    e2 = 1 / Fm.leading_coefficient()
+    e = e2.sqrt()
+    monic_ans = e2 * Fm
+    assert monic_ans.leading_coefficient() == 1
+    iso = lambda xi, eta : ((aa*xi + bb)/(denom := (cc*xi + dd)), (e * eta) / denom**3)
+    return monic_ans, iso
+
 def all_elements_up_to_length(self, N):
     return chain(*[self.enumerate_group_elements(i) for i in range(N+1)])
 
@@ -258,8 +274,14 @@ class MumfordCurve(SageObject):
     sage:        to_inf, to_zero, to_one = S
     sage:        Sc = [r for r in rlist if r not in S]
     sage:        assert(len(Sc) == 3)
-    sage:        new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-    sage:        newpol = x*(x-1)*prod(x - o for o in new_r)
+    sage:        try:
+    sage:            new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
+    sage:            newpol, iso = find_good_model(pol, to_inf, to_zero, to_one)
+    sage:        except(NotImplementedError):
+    sage:            print('OOps')
+    sage:            continue
+    sage:        print('!!!!')
+    sage:        assert newpol == x*(x-1)*prod(x - o for o in new_r)
     sage:        ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
     sage:        # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     sage:        try:
@@ -325,7 +347,7 @@ class MumfordCurve(SageObject):
         K = self.base_field()
         fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
         K = self.base_field()
-        pp = K.prime()
+        pp = K.uniformizer()
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         for vec in cartesian_product_iterator([residues for _ in fixed_points]):
             new_fixed_points = [o + pp**(t-1) * eps for o, eps in zip(fixed_points, vec)]
@@ -515,10 +537,10 @@ class MumfordCurve(SageObject):
         x = K(0) + x
         y = K(0) + y
         assert (y**2).is_equal_to(pol(x), m)
-        p = K.prime()
+        pi = K.uniformizer()
         L = K # good_a(K).parent() # DEBUG
         for z0 in L.residue_system():
-            z = p**x.valuation() * z0.lift_to_precision(self._max_prec)
+            z = pi**x.valuation() * z0.lift_to_precision(self._max_prec)
             try:
                 num = self.F_fc(z, m, ZZ(0), ZZ(1))
                 num -= num.parent()(x)
@@ -548,7 +570,6 @@ class MumfordCurve(SageObject):
                 i = next(i for i, o in enumerate(self._roots) if x == o)
                 return self.fixed_points(m)[i].add_bigoh(m)
 
-        p = K.prime()
         z = self._initial_lift_Omega(x,y)
         while True:
             verbose(f'{z = }')
@@ -592,6 +613,13 @@ class MumfordCurve(SageObject):
         lambdas = self.periods(m)
         # if this doesn't work, need to take the compositum of the fields.
         return Matrix([[l.sqrt() for l in li] for li in lambdas])
+
+    def height_list(self, Dlist, Elist, rho, m_periods=None):
+        ans = 0
+        for D, cD in Dlist:
+            for E, cE in Elist:
+               ans += cD * cE * self.height(D, E, rho, m_periods)
+        return ans
 
     def height(self, D, E, m, rho, m_periods=None):
         r'''
@@ -814,7 +842,7 @@ class DiscontinuousGroup(SageObject):
                 return base_field(1)
         K = z.parent() if base_field is None else base_field
         z = K(z)
-        p = K.prime()
+        pi = K.uniformizer()
         num = K(1)
         den = K(1)
         can_stop = False
@@ -830,8 +858,8 @@ class DiscontinuousGroup(SageObject):
                 tmp2 = K(1) if gb is Infinity else z - K(gb)
                 new_num *= tmp1
                 new_den *= tmp2
-                val = (tmp1/tmp2 - K(1)).valuation(p)
-                if val < m - tmp1.valuation(p):
+                val = (tmp1/tmp2 - K(1)).valuation()
+                if val < m - tmp1.valuation():
                     can_stop = False
             num *= new_num
             den *= new_den
@@ -895,10 +923,10 @@ def test_initial(self, x, y):
     x = K(0) + x
     y = K(0) + y
     assert (y**2).is_equal_to(pol(x), m)
-    p = K.prime()
+    pi = K.uniformizer()
     L = good_a(K).parent()
     for z0 in L.residue_system():
-        z = p**x.valuation() * z0.lift_to_precision(self._max_prec)
+        z = pi**x.valuation() * z0.lift_to_precision(self._max_prec)
         try:
             num = self.F_fc(z, m, ZZ(0), ZZ(1))
             num -= num.parent()(x)
