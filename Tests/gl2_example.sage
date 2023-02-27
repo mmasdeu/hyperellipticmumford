@@ -15,7 +15,12 @@ def mumford_rep_to_div(P, L = None):
     return divisor
 
 def local_cyclotomic_hom(x):
-    return ((x.norm()).unit_part()).log() / x.parent().degree()
+    try:
+        return ((x.norm()).unit_part()).log() / x.parent().degree()
+    except AttributeError:
+        print(x)
+        assert x != 0
+        return None
 
 def apply_iso_to_divisor(D, iso):
     return [iso(*P) for P in D]
@@ -28,7 +33,10 @@ p = 3
 prec = 50
 x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
-L.<w> = Qp(p,50).extension(f.change_ring(Qp(p,50)).factor()[3][0])
+g = f.change_ring(Qp(p,50)).factor()[3][0]
+L.<w> = Qp(3,50).extension(g) # deg 2
+K.<b> = Qp(3,50).extension(g(x**2)) # deg 4, contains L
+phi = L.hom([b**2])
 P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 s1 = 3
@@ -73,24 +81,26 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
     # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     try:
-        X = MumfordCurve(newpol, base = L)
+        X = MumfordCurve(newpol, base = L, embedding=phi)
         break
     except AssertionError as e:
         continue
 
-X.initialize_groups(6)
-
+m = 15
+X.initialize_groups(m)
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>
 # h2 = <D1 - can_div_1, D2minus - can_div2>
 # h3 = <D2 - can_div_2, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
 
+a, b = 14,11545
 tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
 
-h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), local_cyclotomic_hom)
-h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), local_cyclotomic_hom)
-h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), local_cyclotomic_hom)
+h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20, a=a, b=b)
+
+h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 
 # The sum of the heights away from 3 are (up to consistent sign):
 # [ -19874553409459*3 + O(3^30), 
