@@ -11,7 +11,7 @@ def mumford_rep_to_div(P, L = None):
     for rt in rts:
         x_coord = rt[0]
         y_coord = P[1](x_coord)
-        divisor.append([x_coord, y_coord])
+        divisor.append((x_coord, y_coord))
     return divisor
 
 def local_cyclotomic_hom(x):
@@ -47,8 +47,8 @@ assert len(fL.roots()) == 6
 
 D1 = mumford_rep_to_div(P1, L)
 D2 = mumford_rep_to_div(P2, L)
-D1minus = [[t[0], -t[1]] for t in D1]
-D2minus = [[t[0], -t[1]] for t in D2]
+D1minus = [(t[0], -t[1]) for t in D1]
+D2minus = [(t[0], -t[1]) for t in D2]
 assert fL(s1).is_square()
 assert fL(s2).is_square()
 t1 = fL(s1).square_root()
@@ -59,8 +59,8 @@ a2 = P2[0].change_ring(L)
 b1 = P1[1].change_ring(L)
 b2 = P2[1].change_ring(L)
 
-can_div1 = [[s1,t1], [s1,-t1]]
-can_div2 = [[s2,t2], [s2,-t2]]
+can_div1 = [(s1,t1), (s1,-t1)]
+can_div2 = [(s2,t2), (s2,-t2)]
 
 
 good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
@@ -94,11 +94,18 @@ X.initialize_groups(m)
 # h3 = <D2 - can_div_2, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
 
-a, b = 14,11545
+a, b = 0, 1
 tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
+tt0 = lambda D : apply_iso_to_divisor(D, iso)
 
-h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20, a=a, b=b)
+h1 = 0
+for D in zip(tt0(D1), tt0(can_div1)):
+    for E in zip(tt0(D1minus), tt0(can_div2)):
+        print('...')
+        h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=15)
 
+
+h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 

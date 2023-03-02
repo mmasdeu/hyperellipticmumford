@@ -1,7 +1,7 @@
 from sage.rings.padics.precision_error import PrecisionError
 from sage.rings.integer_ring import Z as ZZ
 from sage.matrix.constructor import Matrix
-from sage.rings.all import NN, QQ
+from sage.rings.all import NN, QQ, FiniteField
 from sage.misc.misc_c import prod
 from sage.misc.mrange import cartesian_product_iterator
 from sage.structure.sage_object import SageObject
@@ -35,9 +35,10 @@ sage: genlist0 = X0.Gamma.generators()
 sage: genlist1 = X1.Gamma.generators()
 
 sage: for _, gi in X0.Gamma.all_elements_up_to_length(8):
-          if matrices_conjugate_to_prec(gi, genlist1[0], 5):
-              print('!!')
-              break
+....:   if matrices_conjugate_to_prec(gi, genlist1[0], 5):
+....:       print('!!')
+....:       break
+!!
 
 '''
 
@@ -48,13 +49,12 @@ TESTS ::
 sage: # A genus 3 example which doesn't work
 sage: K = Qp(5, 20)
 sage: rlist = [K(5*25), K(5*39), K(-5), K(5*42), K(5 * 2)]
-sage: ifplist = find_initial_points(rlist)
-sage: ifplist
+sage: ifplist = find_initial_points_old(rlist)
+sage: ifplist # random
+[[25, 15, 15, 5, 5]]
 sage: x = polygen(QQ)
 sage: f = x*(x-1)*prod((x - r) for r in rlist)
 sage: X = MumfordCurve(f, initial_fixed_points=ifplist[0])
-sage: %prun X.initialize_groups(5)
-
 '''
 
 def frac_trans(z, to_inf, to_zero, to_one):
@@ -266,25 +266,28 @@ class MumfordCurve(SageObject):
     sage: good_igusa = HyperellipticCurve(pol).absolute_igusa_invariants_kohel()
     sage: rlist = [o for o, e in pol.change_ring(K).roots()]
     sage: for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)]):
-    sage:        S = sigma(S0)
-    sage:        to_inf, to_zero, to_one = S
-    sage:        Sc = [r for r in rlist if r not in S]
-    sage:        assert(len(Sc) == 3)
-    sage:        try:
-    sage:            new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-    sage:            newpol, iso = find_good_model(pol, to_inf, to_zero, to_one)
-    sage:        except(NotImplementedError):
-    sage:            print('OOps')
-    sage:            continue
-    sage:        print('!!!!')
-    sage:        assert newpol == x*(x-1)*prod(x - o for o in new_r)
-    sage:        ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-    sage:        # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
-    sage:        try:
-    sage:            X = MumfordCurve(newpol, base = K, embedding=phi)
-    sage:            break
-    sage:        except AssertionError as e:
-    sage:            continue
+    ....:        S = sigma(S0)
+    ....:        to_inf, to_zero, to_one = S
+    ....:        Sc = [r for r in rlist if r not in S]
+    ....:        assert(len(Sc) == 3)
+    ....:        try:
+    ....:            new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
+    ....:            newpol, iso = find_good_model(pol, to_inf, to_zero, to_one)
+    ....:        except(NotImplementedError):
+    ....:            print('OOps')
+    ....:            continue
+    ....:        print('!!!!')
+    ....:        assert newpol == x*(x-1)*prod(x - o for o in new_r)
+    ....:        ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
+    ....:        # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
+    ....:        try:
+    ....:            X = MumfordCurve(newpol, base = K, embedding=phi)
+    ....:            break
+    ....:        except AssertionError as e:
+    ....:            continue
+    OOps
+    OOps
+    !!!!
     '''
     def __init__(self, pol, base = None, initial_fixed_points = None, fixed_points_index = 0, embedding=None):
 
@@ -343,7 +346,7 @@ class MumfordCurve(SageObject):
         3) ∞ is not in Γa
 
         """
-        return 1341 * self.emb.codomain().gen() + 1615671
+        return 1 + self.emb.codomain().gen()
 
     def max_prec(self):
         return self._max_prec
@@ -518,16 +521,25 @@ class MumfordCurve(SageObject):
         fixed_points = self.fixed_points(m)
         return self.Gamma.theta(z, m, a, b, max_length=max_length).add_bigoh(m)
 
-    def H_fc(self, z, m, a=None, max_length=-1):
-        if a is None:
-            a = self.good_a()
+    def u_function(self, z, alpha, m, a, max_length=-1):
+        """
+        g = genus
+
+        W = <γ1,...,γ{g}>, a is an element of Ω (result is indep't of the choice of a),
+        α is an element of W.
+        This function computes u_α(z).
+        """
+        return self.W.theta(z, m, a, act(alpha, a), max_length=max_length) # u_alpha
+
+
+    def H_fc(self, z, m, a, max_length=-1):
         generators = self.Gamma.generators()
         fixed_points = [0] + self.fixed_points()
         g = self.genus()
-        Wgens = self.W.generators()
         ag = ZZ(1)
         bg = Infinity
-        u = self.W.theta(z, m, a, act(prod(Wgens), a), max_length=max_length) # u_W
+        Wgens = self.W.generators()
+        u = self.u_function(z, prod(Wgens), m, a, max_length)
         G = self.W.theta(z, m, bg, ag, max_length=max_length)
         for i in range(g):
             ai = fixed_points[2*i]
@@ -596,7 +608,14 @@ class MumfordCurve(SageObject):
                 return z
         raise RuntimeError('Could not find initial lift')
 
-    def lift_to_Omega(self, m, xy, a=0, b=1, max_length=-1, check=True):
+    def lift_to_Omega(self, m, xy, a=0, b=1, max_length=-1):
+        FF = self.emb.codomain().residue_field()
+        if FF.degree() > 2:
+            raise NotImplementedError
+        if FF.degree() == 1:
+            FF2 = FiniteField(FF.characteristic()**2, 't')
+        else:
+            FF2 = FF
         verbose(f'{a = } {b = }')
         verbose(f'{xy = }')
         x, y = self.Omega(xy[0]), self.Omega(xy[1])
@@ -623,26 +642,16 @@ class MumfordCurve(SageObject):
                 break
             den = self.Gamma.theta_derivative(z, m, a, b, max_length=max_length)
             z = z - num/den
-        Hz0 = self.H_fc(z, m, 0, max_length=max_length)
-        cc = self.Omega(self.scaling_factor(m, a, b, max_length=max_length))
-        print(f'{cc = }')
-        print(f'{cc.parent() = }')
-        Hz = Hz0 / cc.sqrt()
-        y = Hz.parent()(y)
-        if (Hz - y).valuation() > (Hz + y).valuation():
+        Hz0 = self.H_fc(z, 5, 0, max_length=max_length) # DEBUG the 5
+        cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length))))
+        Hz = FF2(FF(Hz0)) / cc.sqrt()
+        y = FF2(FF(self.Omega(y)))
+        if Hz == y:
             ans = z
         else:
+            assert Hz == -y
             sg = self.Gamma.generators()[-1]
             ans = act(sg,z)
-        if check:
-            xval = self.F_fc(ans, m, a, b, max_length=max_length)
-            yval = self.H_fc(ans, m, 0, max_length=max_length) /\
-                self.scaling_factor(m, a, b, max_length=max_length).sqrt()
-            if xval != x or yval != y:
-                print('Warning, there might be precision loss')
-                print(f'{(x - xval).valuation() = }')
-                print(f'{(y - yval).valuation() = }')
-                print(f'{(y + yval).valuation() = }')
         return ans
 
 
@@ -666,9 +675,13 @@ class MumfordCurve(SageObject):
 
     def height_list(self, Dlist, Elist, m, rho, m_periods=None, **kwargs):
         ans = 0
+        i = 0
+        total = len(Dlist)*len(Elist)
         for D, cD in Dlist:
             for E, cE in Elist:
-               ans += cD * cE * self.height(D, E, m, rho, m_periods, **kwargs)
+                i += 1
+                verbose(f'{i = } / {total}')
+                ans += cD * cE * self.height(D, E, m, rho, m_periods, **kwargs)
         return ans
 
     def height(self, D, E, m, rho, m_periods=None, **kwargs):
@@ -682,8 +695,8 @@ class MumfordCurve(SageObject):
         sage: X.initialize_groups(m)
 
         sage: # First test
-        sage: D = [X.lift_x(7), X.lift_x(12)]
-        sage: E = [X.lift_x(-3), X.lift_x(-18)]
+        sage: D = [X.lift_x(7,m), X.lift_x(12,m)]
+        sage: E = [X.lift_x(-3,m), X.lift_x(-18,m)]
         sage: ht1 = X.height(D, E, m, local_cyclotomic_hom)
         sage: ht2 = X.height(E, D, m, local_cyclotomic_hom)
         sage: assert ht1 == ht2
@@ -753,10 +766,10 @@ class MumfordCurve(SageObject):
         # M = mat**(-1)
         Wgens = self.W.generators()
         mat_adj = mat.matrix_space()([mat[1,1],-mat[0,1],-mat[1,0],mat[0,0]])
-        chis = (Matrix([rho(self.W.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*mat_adj).list()
-        # print([rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
+        chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*mat_adj).list()
+        # print([rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
         # print([chis[i] for i in range(g)])
-        second_term = sum([chis[i]*rho(self.W.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)]) # / mat.determinant()
+        second_term = sum([chis[i]*rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)]) # / mat.determinant()
         # print(f'{mat = }')
         # print(f'{mat_adj = }')
         # print(f'{second_term = }')
@@ -765,7 +778,7 @@ class MumfordCurve(SageObject):
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):
-            rhs = 2 * rho(self.W.c_factor(m, x_lift, y_lift, Wgens[j])) * mat.determinant()
+            rhs = 2 * rho(self.c_factor(m, x_lift, y_lift, Wgens[j])) * mat.determinant()
             # The factor 2 is not in Werner
             lhs = sum([chis[i]*rho(lambdas[j][i]) for i in range(g)])
             if lhs != rhs:
@@ -943,16 +956,6 @@ class DiscontinuousGroup(SageObject):
             old_ans = new_ans
             val = (new_ans / old_ans -1).valuation()
         return new_ans.add_bigoh(val+new_ans.valuation())
-
-    """
-    g = genus
-
-    W = <γ1,...,γ{g}>, a is an element of Ω (result is indep't of the choice of a),
-    α is an element of W.
-    This function computes u_α(z).
-    """
-    def u_factor(self, z, m, a, g):
-        return self.theta(z, m, a, act(g,a))
 
 
 def test_initial(self, x, y):
