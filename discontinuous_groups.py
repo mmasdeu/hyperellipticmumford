@@ -103,6 +103,8 @@ def fixed_points_to_matrix(K, a, b):
 def fixed_point_list_to_generators(K, fplist):
     return [fixed_points_to_matrix(K, a, b) for a, b in zip(fplist[::2], fplist[1::2])]
 
+
+## TODO: generalize to higher genus (now only works for genus 2)
 def find_initial_points(rlist, K=None):
     r0, r1, r2 = rlist
     if K is None:
@@ -116,12 +118,14 @@ def find_initial_points(rlist, K=None):
         raise NotImplementedError
     else:
         m = m1
-        b0 = pi**(m+1)
+        verbose(f'{m = }')
         for a1coeff, b1coeff in cartesian_product_iterator([range(1,p),range(1,p)]):
             a1 = a1coeff * pi**m
             b1 = b1coeff * pi**m
             R = (a1-b1) / (a1+b1)
             if  (2*a1*(1+R) + r1).valuation() >= m+1 and (2*b1*(1-R) + r2).valuation() >= m+1:
+                # b0 = -1/ZZ(4) * r0 / (1-R**2) # DEBUG: was pi**(m + 1)
+                b0 = pi**(m+1)
                 poss_init_pts.append([K(b0),K(a1),K(b1)])
     return poss_init_pts
 
@@ -290,7 +294,13 @@ class MumfordCurve(SageObject):
     !!!!
     '''
     def __init__(self, pol, base = None, initial_fixed_points = None, fixed_points_index = 0, embedding=None):
-
+        if isinstance(pol, list):
+            K = base if base is not None else pol[0].parent()
+            ans = [K(o) for o in pol]
+            x = K['x'].gen()
+            pol = x*(x-1)*prod(ans)
+        else:
+            ans = None
         # TODO: check that pol defines a Mumford Curve
         if base is None:
             K = pol.parent().base_ring()
@@ -318,15 +328,16 @@ class MumfordCurve(SageObject):
 
         assert pol(0) == pol(1) == 0
 
-        badroots = [r for r,_ in pol.roots(K) if r not in [0,1]]
-        ans = sorted(badroots, key = lambda x : K(x).abs())
+        if ans is None:
+            badroots = [r for r,_ in pol.roots(K) if r not in [0,1]]
+            ans = sorted(badroots, key = lambda x : K(x).abs())
 
         assert 0 < K(ans[0]).abs() < K(ans[1]).abs(), '1'
         assert all( K(ans[i]).abs() <= K(ans[i+1]).abs() for i in range(1, ZZ(len(ans))-1) ), '2'
         assert K(ans[-1]).abs() < 1, '3'
         self._base_field = K
         self._roots = tuple([K(o) for o in ans])
-        self._max_prec = min((o.precision_absolute() for o in self._roots))
+        self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
         self._polynomial = {(K(0)._cache_key(),K(1)._cache_key()) : (pol, self._max_prec)}
         if initial_fixed_points is None:
             if len(self._roots) != 3:
@@ -334,7 +345,8 @@ class MumfordCurve(SageObject):
             initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
         else:
             initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
-        self._fixed_points = 3 * [ initial_fixed_points ]
+        fixed_points_prec = 1 + initial_fixed_points[1].valuation()
+        self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
 
     def good_a(self):
         """
@@ -387,9 +399,11 @@ class MumfordCurve(SageObject):
             try:
                 test = all(Gamma.theta(x, t-1).is_equal_to(r, t) for x, r in zip(new_fixed_points, self.roots()))
             except PrecisionError:
-                test = False
-            if test:
-                return new_fixed_points
+                continue
+        # st = f'Setting digit {t} to zero'
+        # warnings.warn(st)
+        # new_fixed_points = [o + pp**(t-1) for o in fixed_points]
+        # return new_fixed_points
         raise RuntimeError('Could not lift to precision %s'%t)
 
     # m denotes the target precision, -1 means available one
@@ -435,7 +449,6 @@ class MumfordCurve(SageObject):
             0 < K(fixed_points[0]).abs() <  K(fixed_points[1]).abs() and \
             all( K(fixed_points[i]).abs() <= K(fixed_points[i+1]).abs() for i in range(1, lth-1) ) and \
             K(fixed_points[-1]).abs() < 1 ):
-            
             raise ValueError('Fixed points do not satisfy Kadziela`s condition')
 
         b0 = fixed_points[0]
@@ -703,6 +716,30 @@ class MumfordCurve(SageObject):
         sage: ht1
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
 
+        sage: # First test with base change
+        sage: K.<a> = Qp(5,30).extension(x^2 - 5)
+        sage: Y = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()])) # , initial_fixed_points = [5^2 + O(5^32), 3*5 + O(5^31), 3*5 + O(5^31)])
+        sage: m = 16
+        sage: Y.initialize_groups(m)
+        sage: D = [Y.lift_x(7,m), Y.lift_x(12,m)]
+        sage: E = [Y.lift_x(-3,m), Y.lift_x(-18,m)]
+        sage: ht1 = Y.height(D, E, m, local_cyclotomic_hom)
+        sage: ht2 = Y.height(E, D, m, local_cyclotomic_hom)
+        sage: assert ht1 == ht2
+        sage: ht1
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
+
+        sage: # Another test, for debugging
+        sage: K.<a> = Qp(5,30).extension(x^2 - 5)
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
+        sage: X = MumfordCurve(pol, Qp(5, 30))
+        sage: m = 10
+        sage: X.initialize_groups(m)
+        sage: gens = [o.change_ring(K) for o in X.generators()]
+        sage: G = Gamma(gens,'Gamma')
+        sage: Y = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()]))
+        sage:
+
         sage: # Second test
         sage: E = [(1,0), (0,0)]
         sage: X.lift_to_Omega(m, (-5, 0))
@@ -893,9 +930,6 @@ class DiscontinuousGroup(SageObject):
         sage: ig3 = igusa_invariants_from_ramification(ram3+[1])
         sage: ig1 == ig3
         True
-
-
-
         '''
         # print('Theta, m = %s'%m)
         if z is Infinity:
@@ -921,6 +955,7 @@ class DiscontinuousGroup(SageObject):
                 tmp2 = K(1) if gb is Infinity else z - self.Omega(gb)
                 new_num *= tmp1
                 new_den *= tmp2
+                # print(f'{g = }, {z = }, {self.Omega(ga) = }, {self.Omega(gb) = }, {tmp1 = }, {tmp2 = }')
                 val = (tmp1/tmp2 - K(1)).valuation()
                 if val < m - tmp1.valuation():
                     can_stop = False
@@ -980,3 +1015,29 @@ def test_initial(self, x, y):
             verbose('Found lift: %s'%z)
             return z
     raise RuntimeError('Could not find initial lift')
+
+def test_improve(self):
+    """
+    Digit by digit improvement as in Kadziela's algorithm.
+    TODO: Add stopping condition. Here and/or in theta?
+    """
+    t = len(self._fixed_points) # precision
+    verbose(f'Kadziela, prec = {t}')
+    K = self.base_field()
+    fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
+    K = self.base_field()
+    pp = K.uniformizer()
+    residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
+    vec = list(cartesian_product_iterator([residues for _ in fixed_points]))[0]
+    new_fixed_points = [o + pp**(t-1) * eps for o, eps in zip(fixed_points, vec)]
+    generators = fixed_points_to_gens(new_fixed_points)
+    Gamma = DiscontinuousGroup(generators, 'Gamma')
+    Gamma.emb = K.hom([K.gen()])
+    Gamma.Omega = self.base_field()
+    print(new_fixed_points)
+
+
+# What was happening:
+# We were observing that the generators (which seem ok to precision 4)
+# were not good enough to compute the theta function.
+
