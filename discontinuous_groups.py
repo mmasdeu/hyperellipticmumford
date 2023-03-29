@@ -118,6 +118,7 @@ def find_initial_points(rlist, K=None):
         raise NotImplementedError
     else:
         m = m1
+        b0 = pi**(m+1)
         verbose(f'{m = }')
         for a1coeff, b1coeff in cartesian_product_iterator([range(1,p),range(1,p)]):
             a1 = a1coeff * pi**m
@@ -125,7 +126,7 @@ def find_initial_points(rlist, K=None):
             R = (a1-b1) / (a1+b1)
             if  (2*a1*(1+R) + r1).valuation() >= m+1 and (2*b1*(1-R) + r2).valuation() >= m+1:
                 # b0 = -1/ZZ(4) * r0 / (1-R**2) # DEBUG: was pi**(m + 1)
-                b0 = pi**(m+1)
+                # b0 = pi**(m+1)
                 poss_init_pts.append([K(b0),K(a1),K(b1)])
     return poss_init_pts
 
@@ -346,6 +347,7 @@ class MumfordCurve(SageObject):
         else:
             initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
         fixed_points_prec = 1 + initial_fixed_points[1].valuation()
+        verbose(f'{fixed_points_prec = }')
         self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
 
     def good_a(self):
@@ -399,11 +401,9 @@ class MumfordCurve(SageObject):
             try:
                 test = all(Gamma.theta(x, t-1).is_equal_to(r, t) for x, r in zip(new_fixed_points, self.roots()))
             except PrecisionError:
-                continue
-        # st = f'Setting digit {t} to zero'
-        # warnings.warn(st)
-        # new_fixed_points = [o + pp**(t-1) for o in fixed_points]
-        # return new_fixed_points
+                test = False
+            if test:
+                return new_fixed_points
         raise RuntimeError('Could not lift to precision %s'%t)
 
     # m denotes the target precision, -1 means available one
