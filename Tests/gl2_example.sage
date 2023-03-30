@@ -86,7 +86,8 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     except AssertionError as e:
         continue
 
-m = 20
+X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
+m = 30
 X.initialize_groups(m)
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>

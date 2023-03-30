@@ -627,7 +627,7 @@ class MumfordCurve(SageObject):
             except (ZeroDivisionError, PrecisionError):
                 continue
             # Check Hensel condition
-            if num and num.abs() < den.abs()**2: # DEBUG
+            if num.abs() < den.abs()**2: # DEBUG
                 verbose('Found lift: %s'%z)
                 verbose(f' {num = }')
                 verbose(f' {den = }')
@@ -995,52 +995,4 @@ class DiscontinuousGroup(SageObject):
             val = (new_ans / old_ans -1).valuation()
         return new_ans.add_bigoh(val+new_ans.valuation())
 
-
-def test_initial(self, x, y):
-    m = ZZ(4)
-    pol = self.polynomial(m, ZZ(0), ZZ(1))
-    K = self.base_field()
-    x = K(0) + x
-    y = K(0) + y
-    assert (y**2).is_equal_to(pol(x), m)
-    pi = K.uniformizer()
-    L = self.emb.codomain()
-    for z0 in L.residue_system():
-        z = pi**x.valuation() * z0.lift_to_precision(self._max_prec)
-        try:
-            num = self.F_fc(z, m, ZZ(0), ZZ(1))
-            num -= num.parent()(x)
-            den = self.Gamma.theta_derivative(z, m, 0, 1)
-        except PrecisionError:
-            continue
-        # Check Hensel condition
-        if num.abs() < den.abs()**2:
-            verbose('Found lift: %s'%z)
-            return z
-    raise RuntimeError('Could not find initial lift')
-
-def test_improve(self):
-    """
-    Digit by digit improvement as in Kadziela's algorithm.
-    TODO: Add stopping condition. Here and/or in theta?
-    """
-    t = len(self._fixed_points) # precision
-    verbose(f'Kadziela, prec = {t}')
-    K = self.base_field()
-    fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
-    K = self.base_field()
-    pp = K.uniformizer()
-    residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
-    vec = list(cartesian_product_iterator([residues for _ in fixed_points]))[0]
-    new_fixed_points = [o + pp**(t-1) * eps for o, eps in zip(fixed_points, vec)]
-    generators = fixed_points_to_gens(new_fixed_points)
-    Gamma = DiscontinuousGroup(generators, 'Gamma')
-    Gamma.emb = K.hom([K.gen()])
-    Gamma.Omega = self.base_field()
-    print(new_fixed_points)
-
-
-# What was happening:
-# We were observing that the generators (which seem ok to precision 4)
-# were not good enough to compute the theta function.
 
