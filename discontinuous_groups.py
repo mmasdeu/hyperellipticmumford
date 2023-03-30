@@ -15,6 +15,7 @@ from sage.arith.srange import srange
 from itertools import chain
 import warnings
 from sage.rings.big_oh import O as big_oh
+from sage.misc.prandom import randint
 #############################################################################
 
 
@@ -393,7 +394,7 @@ class MumfordCurve(SageObject):
         pp = K.uniformizer()
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         for vec in cartesian_product_iterator([residues for _ in fixed_points]):
-            new_fixed_points = [o + pp**(t-1) * eps for o, eps in zip(fixed_points, vec)]
+            new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
             generators = fixed_points_to_gens(new_fixed_points)
             Gamma = DiscontinuousGroup(generators, 'Gamma')
             Gamma.emb = K.hom([K.gen()])
@@ -719,7 +720,7 @@ class MumfordCurve(SageObject):
         sage: # First test with base change
         sage: K.<a> = Qp(5,30).extension(x^2 - 5)
         sage: Y = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()])) # , initial_fixed_points = [5^2 + O(5^32), 3*5 + O(5^31), 3*5 + O(5^31)])
-        sage: m = 16
+        sage: m = 20
         sage: Y.initialize_groups(m)
         sage: D = [Y.lift_x(7,m), Y.lift_x(12,m)]
         sage: E = [Y.lift_x(-3,m), Y.lift_x(-18,m)]
@@ -728,17 +729,6 @@ class MumfordCurve(SageObject):
         sage: assert ht1 == ht2
         sage: ht1
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
-
-        sage: # Another test, for debugging
-        sage: K.<a> = Qp(5,30).extension(x^2 - 5)
-        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
-        sage: X = MumfordCurve(pol, Qp(5, 30))
-        sage: m = 10
-        sage: X.initialize_groups(m)
-        sage: gens = [o.change_ring(K) for o in X.generators()]
-        sage: G = Gamma(gens,'Gamma')
-        sage: Y = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()]))
-        sage:
 
         sage: # Second test
         sage: E = [(1,0), (0,0)]
@@ -785,7 +775,7 @@ class MumfordCurve(SageObject):
         lambdas = self.periods(m_periods)
         # P = self.half_period_matrix(m_periods)
         mat = Matrix(g, g, lambdas).apply_map(lambda x : rho(x) / 2)
-        #print(f'{(mat.determinant()).valuation() = }')
+        print(f'{(mat.determinant()).valuation() = }')
         assert (mat.determinant()).valuation() < m  # Lambda-invertible
         K = self.base_field()
 
@@ -802,7 +792,7 @@ class MumfordCurve(SageObject):
 
         # M = mat**(-1)
         Wgens = self.W.generators()
-        mat_adj = mat.matrix_space()([mat[1,1],-mat[0,1],-mat[1,0],mat[0,0]])
+        mat_adj = mat.adjugate()
         chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*mat_adj).list()
         # print([rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
         # print([chis[i] for i in range(g)])
