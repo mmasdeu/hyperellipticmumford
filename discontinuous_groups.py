@@ -16,6 +16,8 @@ from itertools import chain
 import warnings
 from sage.rings.big_oh import O as big_oh
 from sage.misc.prandom import randint
+from sage.misc.persist import save, load
+from copy import deepcopy
 #############################################################################
 
 
@@ -295,7 +297,7 @@ class MumfordCurve(SageObject):
     OOps
     !!!!
     '''
-    def __init__(self, pol, base = None, initial_fixed_points = None, fixed_points_index = 0, embedding=None):
+    def __init__(self, pol, base = None, initial_fixed_points = None, embedding=None, **kwds):
         if isinstance(pol, list):
             K = base if base is not None else pol[0].parent()
             ans = [K(o) for o in pol]
@@ -341,15 +343,23 @@ class MumfordCurve(SageObject):
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
         self._polynomial = {(K(0)._cache_key(),K(1)._cache_key()) : (pol, self._max_prec)}
-        if initial_fixed_points is None:
-            if len(self._roots) != 3:
-                raise NotImplementedError("Can't find initial fixed points for genus != 2")
-            initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
+        fixed_points_file = kwds.pop('fixed_points_file', None)
+        if fixed_points_file is not None:
+            self._fixed_points = deepcopy(load(fixed_points_file))
         else:
-            initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
-        fixed_points_prec = 1 + initial_fixed_points[1].valuation()
-        verbose(f'{fixed_points_prec = }')
-        self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
+            if initial_fixed_points is None:
+                if len(self._roots) != 3:
+                    raise NotImplementedError("Can't find initial fixed points for genus != 2")
+                fixed_points_index = kwds.pop('fixed_points_index',0)
+                initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
+            else:
+                initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
+            fixed_points_prec = 1 + initial_fixed_points[1].valuation()
+            verbose(f'{fixed_points_prec = }')
+            self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
+
+    def save_fixed_points(self, name):
+        save(self._fixed_points, name)
 
     def good_a(self):
         """
@@ -617,8 +627,10 @@ class MumfordCurve(SageObject):
             except (ZeroDivisionError, PrecisionError):
                 continue
             # Check Hensel condition
-            if num.abs() < den.abs()**2:
+            if num and num.abs() < den.abs()**2: # DEBUG
                 verbose('Found lift: %s'%z)
+                verbose(f' {num = }')
+                verbose(f' {den = }')
                 return z
         raise RuntimeError('Could not find initial lift')
 
@@ -647,14 +659,15 @@ class MumfordCurve(SageObject):
                 i = next(i for i, o in enumerate(self._roots) if x == o)
                 return self.fixed_points(m)[i].add_bigoh(m)
 
-        z = self.Omega(self._initial_lift_Omega(x,y))
+        z = self.Omega(self._initial_lift_Omega(x,y,a,b))
         while True:
             verbose(f'{z = }')
             num = self.Omega(self.F_fc(z, m, a, b, max_length=max_length)) - x
-            verbose(num.valuation())
+            verbose(f'{num = }')
             if num == ZZ(0):
                 break
             den = self.Gamma.theta_derivative(z, m, a, b, max_length=max_length)
+            verbose(f'{den = }')
             z = z - num/den
         Hz0 = self.H_fc(z, 5, 0, max_length=max_length) # DEBUG the 5
         cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length))))
@@ -717,19 +730,6 @@ class MumfordCurve(SageObject):
         sage: ht1
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
 
-        sage: # First test with base change
-        sage: K.<a> = Qp(5,30).extension(x^2 - 5)
-        sage: Y = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()])) # , initial_fixed_points = [5^2 + O(5^32), 3*5 + O(5^31), 3*5 + O(5^31)])
-        sage: m = 20
-        sage: Y.initialize_groups(m)
-        sage: D = [Y.lift_x(7,m), Y.lift_x(12,m)]
-        sage: E = [Y.lift_x(-3,m), Y.lift_x(-18,m)]
-        sage: ht1 = Y.height(D, E, m, local_cyclotomic_hom)
-        sage: ht2 = Y.height(E, D, m, local_cyclotomic_hom)
-        sage: assert ht1 == ht2
-        sage: ht1
-        3*5 + 2*5^2 + 4*5^3 + O(5^4)
-
         sage: # Second test
         sage: E = [(1,0), (0,0)]
         sage: X.lift_to_Omega(m, (-5, 0))
@@ -768,6 +768,19 @@ class MumfordCurve(SageObject):
         sage: E1 = [X1.lift_x(-3), X1.lift_x(-18)]
         sage: X1.height(D1, E1, m, local_cyclotomic_hom)
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
+
+        sage: # First test with base change
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
+        sage: K.<a> = Qp(5,30).extension(x^2 - 5)
+        sage: Y = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()]))
+        sage: Y.initialize_groups(2*m)
+        sage: D = [Y.lift_x(7,2*m), Y.lift_x(12,2*m)]
+        sage: E = [Y.lift_x(-3,2*m), Y.lift_x(-18,2*m)]
+        sage: ht1 = Y.height(D, E, 2*m, local_cyclotomic_hom)
+        sage: ht2 = Y.height(E, D, 2*m, local_cyclotomic_hom)
+        sage: assert ht1 == ht2
+        sage: ht1
+        3*5 + 2*5^2 + 4*5^3 + O(5^4)
         '''
         g = self.genus()
         if m_periods is None:
@@ -797,11 +810,11 @@ class MumfordCurve(SageObject):
         # print([rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
         # print([chis[i] for i in range(g)])
         second_term = sum([chis[i]*rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)]) # / mat.determinant()
-        # print(f'{mat = }')
-        # print(f'{mat_adj = }')
-        # print(f'{second_term = }')
+        print(f'{mat = }')
+        print(f'{mat_adj = }')
+        print(f'{second_term = }')
         second_term /= mat.determinant()
-        # print(f'{second_term = }')
+        print(f'{second_term = }')
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):

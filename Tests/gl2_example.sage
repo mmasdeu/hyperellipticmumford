@@ -34,8 +34,8 @@ prec = 50
 x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
 g = f.change_ring(Qp(p,50)).factor()[3][0]
-L.<w> = Qp(3,50).extension(g) # deg 2
-K.<b> = Qp(3,50).extension(g(x**2)) # deg 4, contains L
+L.<w> = Qp(3,prec).extension(g) # deg 2
+K.<b> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
 phi = L.hom([b**2])
 P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
@@ -86,7 +86,7 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     except AssertionError as e:
         continue
 
-m = 15
+m = 20
 X.initialize_groups(m)
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>
