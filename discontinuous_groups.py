@@ -260,6 +260,63 @@ def find_initial_points_old(rlist):
     return poss_init_pts
 
 
+def dij(data, i,j):
+    r'''
+    g = genus
+
+    fixed_points = [a0,b0 , a1,b1 ,..., a{g-1},b{g-1} , a{g},b{g}] s.t.
+    1) a0 = 0, a{g} = 1, b{g} = ∞.
+    2) 0 < |b0| < |a1| ≤ ... ≤ |b{g-1}| < 1.
+
+    i,j are in {0,1,...,g-1} such that i ≠ j.
+
+    TESTS ::
+
+    sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
+    sage: X = MumfordCurve(pol, base=Qp(5,30))
+    sage: X.initialize_groups(5)
+    sage: X.dij(0,1)
+    1/25
+    sage: X.dij(1,0)
+    1/5
+
+    sage: pol = x*(x-1)*(x+180)*(x-295)*(x-650)
+    sage: X.initialize_groups(5)
+    sage: X.dij(0,1)
+    1/25
+    sage: X.dij(1,0)
+    1/5
+
+    '''
+
+    K = data[0].parent()
+    lth = ZZ(len(data))
+
+    if not ( 
+        0 < K(data[0]).abs() <  K(data[1]).abs() and \
+        all( K(data[i]).abs() <= K(data[i+1]).abs() for i in range(1, lth-1) ) and \
+        K(data[-1]).abs() < 1 ):
+        raise ValueError('Fixed points do not satisfy Kadziela`s condition')
+
+    b0 = data[0]
+
+    if i == 0:
+        ci = ri = b0/2
+    else:
+        ai = data[2*i-1]
+        bi = data[2*i]
+        ci = (ai+bi)/2
+        ri = (ai-bi)/2
+
+    if j == 0:
+        cj = b0/2
+    else:
+        aj = data[2*j-1]
+        bj = data[2*j]
+        cj = (aj+bj)/2
+
+    return K(ri).abs()/K(ci-cj).abs()
+
 class MumfordCurve(SageObject):
     r'''
     TESTS ::
@@ -451,35 +508,7 @@ class MumfordCurve(SageObject):
         1/5
 
         '''
-
-        fixed_points = self.fixed_points(m)
-        K = fixed_points[0].parent()
-        lth = ZZ(len(fixed_points))
-
-        if not ( 
-            0 < K(fixed_points[0]).abs() <  K(fixed_points[1]).abs() and \
-            all( K(fixed_points[i]).abs() <= K(fixed_points[i+1]).abs() for i in range(1, lth-1) ) and \
-            K(fixed_points[-1]).abs() < 1 ):
-            raise ValueError('Fixed points do not satisfy Kadziela`s condition')
-
-        b0 = fixed_points[0]
-
-        if i == 0:
-            ci = ri = b0/2
-        else:
-            ai = fixed_points[2*i-1]
-            bi = fixed_points[2*i]
-            ci = (ai+bi)/2
-            ri = (ai-bi)/2
-
-        if j == 0:
-            cj = b0/2
-        else:
-            aj = fixed_points[2*j-1]
-            bj = fixed_points[2*j]
-            cj = (aj+bj)/2
-
-        return K(ri).abs()/K(ci-cj).abs()
+        return dij(self.fixed_points(m), i, j)
 
     def generators(self, m=-1):
         return fixed_points_to_gens(self.fixed_points(m))

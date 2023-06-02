@@ -3,9 +3,10 @@
 from discontinuous_groups import *
 
 def mumford_rep_to_div(P, L = None):
+    R = P[0].parent()
     if L != None:
-      P[0] = P[0].change_ring(L)
-      P[1] = P[1].change_ring(L)
+      P[0] = R(P[0]).change_ring(L)
+      P[1] = R(P[1]).change_ring(L)
     a = P[0]
     rts = a.roots()
     assert len(rts) == a.degree()
@@ -24,6 +25,7 @@ def local_cyclotomic_hom(x):
         assert x != 0
         return None
 
+    
 def apply_iso_to_divisor(D, iso):
     return [iso(*P) for P in D]
 
@@ -36,11 +38,12 @@ p = 3
 prec = 50
 x = polygen(QQ)
 f = x^6 + 2*x^4 + 6*x^3 + 5*x^2 - 6*x + 1
-g = f.change_ring(Qp(p,50)).factor()[3][0]
-L.<w> = Qp(3,prec).extension(g) # deg 2
+# g = f.change_ring(Qp(p,50)).factor()[3][0]
+# L.<w> = Qp(3,prec).extension(g) # deg 2
+L.<w> = Qq(3**2,prec) # deg 2
 #K.<b> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
 #phi = L.hom([b**2])
-P1 = [x^2 - 1, x-x-3]
+P1 = [x^2 - 1, -3]
 P2 = [x^2 - 4/3*x, -29/9*x - 1]
 s1 = 2
 s2 = 3
@@ -84,12 +87,13 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
     # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     try:
-        #X = MumfordCurve(newpol, base = L, embedding=phi)
+        print(dij(new_r,0,1), dij(new_r,1,0))
         X = MumfordCurve(newpol, base = L)
         break
-    except AssertionError as e:
+    except (ValueError,AssertionError,IndexError) as e:
         continue
 
+    
 X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 m = 30
 X.initialize_groups(m)

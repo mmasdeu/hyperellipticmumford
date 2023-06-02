@@ -36,7 +36,8 @@ prec = 50
 x = polygen(QQ)
 f = x^6 + 2*x^4 + 10*x^3 + 5*x^2 + 6*x + 1 
 g = f.change_ring(Qp(p,50)).factor()[2][0]
-L.<w> = Qp(p,prec).extension(g) # deg 2
+# L.<w> = Qp(p,prec).extension(g) # deg 2
+L.<w> = Qq(p**2,prec)
 #K.<b> = Qp(p,prec).extension(g(x**2)) # deg 4, contains L
 #phi = L.hom([b**2])
 P1 = [x^2 + x - 2, x-x-5] 
@@ -83,9 +84,9 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
     # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     try:
-        X = MumfordCurve(newpol, base = L, embedding=phi)
+        X = MumfordCurve(newpol, base = L)
         break
-    except AssertionError as e:
+    except (AssertionError,IndexError) as e:
         continue
 
 m = 30
