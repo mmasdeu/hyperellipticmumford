@@ -22,8 +22,8 @@ scaling = X.scaling_factor(m, 0, 1)
 
 x0 = 7
 y0 = KK(pol(x0)).sqrt()
-z = X.lift_to_Omega(m, x0, y0)
+z = X.lift_to_Omega((x0, y0), m)
 
 x0 = 10
 y0 = KK(pol(x0)).sqrt()
-z = X.lift_to_Omega(m, x0, y0)
+z = X.lift_to_Omega((x0, y0), m)

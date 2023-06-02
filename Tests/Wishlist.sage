@@ -16,8 +16,8 @@ X.initialize_groups(m)
 D = [[7, K(pol(7)).sqrt()],[10,K(pol(10)).sqrt()]]
 E = [[1,0], [0,0]]
 
-# X.lift_to_Omega(m,1,0) # does not work
-# X.lift_to_Omega(m,5,0) # seems to work
+# X.lift_to_Omega((1,0),m) # does not work
+# X.lift_to_Omega((5,0),m) # seems to work
 
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht1

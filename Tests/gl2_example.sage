@@ -35,8 +35,8 @@ x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
 g = f.change_ring(Qp(p,50)).factor()[3][0]
 L.<w> = Qp(3,prec).extension(g) # deg 2
-K.<b> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
-phi = L.hom([b**2])
+K.<u> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
+phi = L.hom([u**2])
 P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 s1 = 3
@@ -79,7 +79,7 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     print('!!!!')
     assert newpol == x*(x-1)*prod(x - o for o in new_r)
     ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-    # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
+    print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     try:
         X = MumfordCurve(newpol, base = L, embedding=phi)
         break
@@ -89,6 +89,8 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
 X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 m = 30
 X.initialize_groups(m)
+
+
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>
 # h2 = <D1 - can_div_1, D2minus - can_div2>
@@ -99,11 +101,38 @@ a, b = 0, 1
 tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
 tt0 = lambda D : apply_iso_to_divisor(D, iso)
 
+##
+z = K.gen()**3 + K.gen() + K.gen()**7+1
+x = X.F_fc(z,30, a,b)
+# print(f'Initial lift = {X._initial_lift_Omega(x, m=10)}')
+z1 = X.lift_to_Omega((x,None), 30,a,b, valuation_range=[2])
+sg = X.Gamma.generators()[-1]
+z2 = act(sg, z1)
+print((X.F_fc(z1,30, a, b) - x).valuation())
+print((z2 - z).valuation())
+
+
+xy = tt0(D2)[0]
+print(xy)
+lifts = X._initial_lift_Omega(phi(xy[0]), a, b, valuation_range=[-2..2])
+for z0 in lifts:
+    try:
+        print('')
+        print(f'TRYING {z0 = }')
+        print('')
+        X.lift_to_Omega((phi(xy[0]),None), m, a,b, initial_lift=z0,max_length=12)
+    except KeyboardInterrupt:
+        print('BREAK')
+        sleep(1)
+        continue
+
+
+
 h1 = 0
 for D in zip(tt0(D1), tt0(can_div1)):
     for E in zip(tt0(D1minus), tt0(can_div2)):
         print('...')
-        h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=15)
+        h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=6)
 
 
 h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
