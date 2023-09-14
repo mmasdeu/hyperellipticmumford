@@ -8,7 +8,7 @@ m = 13
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(K, pol)
+X = MumfordCurve(pol, base=K, embedding=K.hom([K.gen()]))
 X.initialize_groups(m)
 
 # First test: points defined over Qp, no Weierstrass points

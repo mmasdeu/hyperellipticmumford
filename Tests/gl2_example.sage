@@ -1,5 +1,5 @@
 # https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
-
+from discontinuous_groups import *
 def mumford_rep_to_div(P, L = None):
     if L != None:
       P[0] = P[0].change_ring(L)
@@ -109,18 +109,24 @@ z1 = X.lift_to_Omega((x,None), 30,a,b, valuation_range=[2])
 sg = X.Gamma.generators()[-1]
 z2 = act(sg, z1)
 print((X.F_fc(z1,30, a, b) - x).valuation())
+print((z1 - z).valuation())
 print((z2 - z).valuation())
 
-
+set_verbose(0)
 xy = tt0(D2)[0]
 print(xy)
-lifts = X._initial_lift_Omega(phi(xy[0]), a, b, valuation_range=[-2..2])
+lifts = X._initial_lift_Omega(phi(xy[0]), a, b, valuation_range=[-10..10])
 for z0 in lifts:
     try:
         print('')
         print(f'TRYING {z0 = }')
         print('')
-        X.lift_to_Omega((phi(xy[0]),None), m, a,b, initial_lift=z0,max_length=12)
+        try:
+            X.lift_to_Omega((phi(xy[0]),None), m, a,b, initial_lift=z0,max_length=12)
+        except TypeError:
+            print('DID NOT WORK')
+            continue
+        print('SUCCESS!!!!')
     except KeyboardInterrupt:
         print('BREAK')
         sleep(1)

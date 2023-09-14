@@ -1,7 +1,7 @@
 from discontinuous_groups import *
 
 pp = 5
-prec = 50
+prec = 15
 K = Qp(pp,prec)
 m = 11
 

@@ -40,7 +40,9 @@ x = polygen(QQ)
 f = x^6 + 2*x^4 + 6*x^3 + 5*x^2 - 6*x + 1
 # g = f.change_ring(Qp(p,50)).factor()[3][0]
 # L.<w> = Qp(3,prec).extension(g) # deg 2
-L.<w> = Qq(3**2,prec) # deg 2
+L.<w> = Qq(3**4,prec) # deg 4
+K.<b> = Qq(3**2,prec)
+phi = K.hom([b.minimal_polynomial().change_ring(L).roots()[0][0]])
 #K.<b> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
 #phi = L.hom([b**2])
 P1 = [x^2 - 1, -3]
@@ -68,19 +70,18 @@ b2 = P2[1].change_ring(L)
 can_div1 = [(s1,t1), (s1,-t1)]
 can_div2 = [(s2,t2), (s2,-t2)]
 
-
 good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
 rlist = [o for o, e in f.change_ring(L).roots()]
 for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)]):
     S = sigma(S0)
     to_inf, to_zero, to_one = S
     Sc = [r for r in rlist if r not in S]
-    assert(len(Sc) == 3)
+    assert(len(Sc) == 3), len(Sc)
     try:
         new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
         newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-    except(NotImplementedError):
-        print('OOps')
+    except NotImplementedError as e:
+        print('OOps:', e)
         continue
     print('!!!!')
     assert newpol == x*(x-1)*prod(x - o for o in new_r)
@@ -88,12 +89,12 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     # print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     try:
         print(dij(new_r,0,1), dij(new_r,1,0))
-        X = MumfordCurve(newpol, base = L)
+        X = MumfordCurve(newpol, base = L, embedding=phi)
         break
     except (ValueError,AssertionError,IndexError) as e:
         continue
 
-    
+
 X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 m = 30
 X.initialize_groups(m)
