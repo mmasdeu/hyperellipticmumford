@@ -34,5 +34,4 @@ E = [x,y]
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
-ht1
-
+print(ht1)

@@ -20,6 +20,7 @@ from sage.misc.persist import save, load
 from copy import deepcopy
 from itertools import product,chain,groupby,islice,tee,starmap
 from tqdm import tqdm
+from random import choice
 
 #############################################################################
 
@@ -37,14 +38,8 @@ sage: X1 = MumfordCurve(f, initial_fixed_points=ifplist[1])
 
 sage: X0.initialize_groups(8)
 sage: X1.initialize_groups(8)
-sage: genlist0 = X0.Gamma.generators()
-sage: genlist1 = X1.Gamma.generators()
-
-sage: for _, gi in X0.Gamma.all_elements_up_to_length(8):
-....:   if matrices_conjugate_to_prec(gi, genlist1[0], 5):
-....:       print('!!')
-....:       break
-!!
+sage: genlist0 = X0.generators()
+sage: genlist1 = X1.generators()
 
 '''
 
@@ -319,11 +314,12 @@ def gens_to_fixed_points(gens):
     return tuple(ans)
 
 def local_cyclotomic_hom(x):
+    if x == 0:
+        raise ValueError('x (=%s) should not be zero'%x)
     try:
         return ((x.norm()).unit_part()).log() / x.parent().degree()
     except AttributeError:
-        print(x)
-        assert x != 0
+        print(f'{x = }')
         return None
 
 # The code we wrote together
@@ -463,15 +459,20 @@ class MumfordCurve(SageObject):
         else:
             if embedding.domain() is not K:
                 raise ValueError(f'The domain of the embedding should be K (= {K})')
+            self.emb = embedding
             def coerce_Omega(x):
                 try:
+                    if x.parent() is self.emb.codomain():
+                        return x
                     return self.emb(x)
                 except TypeError:
                     return x
+                except AttributeError:
+                    return self.emb(x)
             self.Omega = coerce_Omega
             KK = embedding.codomain()
             KK.embedding_from_subfield = embedding
-            self.emb = embedding
+
 
         assert pol(0) == pol(1) == 0
 
@@ -489,6 +490,8 @@ class MumfordCurve(SageObject):
         fixed_points_file = kwds.pop('fixed_points_file', None)
         if fixed_points_file is not None:
             self._fixed_points = deepcopy(load(fixed_points_file))
+            for i in range(len(self._fixed_points)):
+                self._fixed_points[i] = [K(o) for o in self._fixed_points[i]]
         else:
             if initial_fixed_points is None:
                 if len(self._roots) != 3:
@@ -497,7 +500,7 @@ class MumfordCurve(SageObject):
                 initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
             else:
                 initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
-            fixed_points_prec = 1 + initial_fixed_points[1].valuation()
+            fixed_points_prec = 1 + initial_fixed_points[1].valuation() # DEBUG
             verbose(f'{fixed_points_prec = }')
             self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
 
@@ -543,19 +546,20 @@ class MumfordCurve(SageObject):
         verbose(f'Kadziela, prec = {t}')
         K = self.base_field()
         fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
+        genus = ZZ((len(fixed_points)+3)//2) - 1
         K = self.base_field()
         pp = K.uniformizer()
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points])):
             new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
             generators = fixed_points_to_gens(new_fixed_points)
-            s1 = generators[1]
-            Gamma = DiscontinuousGroup(generators, 'Gamma') # DEBUG
-            Gamma.emb = K.hom([K.gen()])
-            Gamma.Omega = self.base_field()
+            sg = generators[-1]
+            gens_W = [generators[i] * sg for i in range(genus)]
+            W = DiscontinuousGroup(gens_W, 'W')
+            W.emb = K.hom([K.gen()])
+            W.Omega = self.base_field()
             try:
-                # test = all(Gamma.theta(x, t-1,s=s1).is_equal_to(r, t) for x, r in zip(new_fixed_points, self.roots()))
-                test = all(Gamma.theta(x, t-1).is_equal_to(r, t) for x, r in zip(new_fixed_points, self.roots()))
+                test = all(W.theta(x, t-1, s=sg).is_equal_to(r, t) for x, r in zip(new_fixed_points, self.roots()))
             except PrecisionError:
                 test = False
             if test:
@@ -603,11 +607,8 @@ class MumfordCurve(SageObject):
 
     def initialize_groups(self, m=-1):
         gens = self.generators(m)
-        self.Gamma = DiscontinuousGroup(gens, 'Gamma')
-        self.Gamma.emb = self.emb
-        self.Gamma.Omega = self.Omega
-        s1 = gens[1]
-        gens_W = [gj * s1 for j, gj in enumerate(gens) if j != 1]
+        sg = gens[-1]
+        gens_W = [gens[i] * sg for i in range(self.genus())]
         self.W = DiscontinuousGroup(gens_W, 'W')
         self.W.emb = self.emb
         self.W.Omega = self.Omega
@@ -618,8 +619,8 @@ class MumfordCurve(SageObject):
 
     def cocycle(self, g, z, m, a=ZZ(0), b=ZZ(1)): # Answer shouldn't depend on z
         generators = self.generators(m)
-        s1 = generators[1]
-        F = lambda o : self.W.theta(o, m, a, b, s=s1)
+        sg = generators[-1]
+        F = lambda o : self.W.theta(o, m, a, b, s=sg)
         return F(act(g,z)) / F(z)
 
     def check_cocycle_invariance(self, z = None, a = 0, b = 1):
@@ -661,8 +662,7 @@ class MumfordCurve(SageObject):
         """
         generators = self.generators(m)
         fixed_points = self.fixed_points(m)
-        sz = act(generators[0], z)
-        ans = self.W.theta(z, m, a, b, s=generators[0], **kwargs) #self.Gamma.theta(z, m, a, b, **kwargs) # TODO: FIXME!
+        ans = self.W.theta(z, m, a, b, s=generators[-1], **kwargs)
         if ans is Infinity:
             return ans
         else:
@@ -680,7 +680,6 @@ class MumfordCurve(SageObject):
 
 
     def H_fc(self, z, m, a, max_length=-1):
-        generators = self.Gamma.generators()
         fixed_points = [0] + self.fixed_points()
         g = self.genus()
         ag = ZZ(1)
@@ -733,43 +732,36 @@ class MumfordCurve(SageObject):
         return ans.add_bigoh(m)
 
     def _initial_lift_Omega(self, x, a=0, b=1, **kwargs):
-        m = ZZ(kwargs.pop('m',None))
+        m = ZZ(4)
         max_length = kwargs.get('max_length', -1)
         valuation_range = kwargs.pop('valuation_range',[0])
-        pol = self.polynomial(m, a, b, **kwargs).map_coefficients(self.Omega)
-        s1 = self.Gamma.generators()[1]
+        sg = self.generators()[-1]
         x = self.Omega(x)
         L = x.parent()
         pi = L.uniformizer()
-        print(f'{L = }, {pi = }')
         ans_list = []
-        zlist = []
-        for i in valuation_range:
-            for z00, z01 in cartesian_product_iterator(2*[L.residue_system()]):
-                z0 = z00.lift_to_precision(self._max_prec) + pi * z01.lift_to_precision(self._max_prec)
-                # print(f'{z0 = }')
-                zlist.append(pi**(x.valuation()+i) * z0)
-        # zlist = list(set(zlist))
+        initial_lift = kwargs.pop('initial_lift', None)
+        if initial_lift is not None:
+            zlist = [initial_lift]
+        else:
+            zlist = []
+        for z00, z01 in cartesian_product_iterator([L.residue_system() for _ in [0,1]]):
+            z0 = z00.lift_to_precision(self._max_prec) + pi * z01.lift_to_precision(self._max_prec)
+            zlist.extend([pi**i * z0 for i in valuation_range])
         for z in zlist:
-                # z += pi**2 + pi**3 + pi**4 + pi**5 + pi**6 + pi**7
-                print(f'Trying with {z = }')
-                try:
-                    num0 = self.F_fc(z, m, a, b, max_length=max_length)
-                    num = num0 - num0.parent()(x)
-                    den = self.W.theta_derivative((z,sz), m, a, b, max_length=max_length)
-                except (ZeroDivisionError, PrecisionError):
-                    continue
-                # Check Hensel condition
-                # if num.abs() >= num.parent()(z).abs() * den.abs():
-                #     continue
-                if num.parent()(z).abs() != (z - num/den).abs():
-                    continue
-                if num.abs() < den.abs()**2: # DEBUG
-                    verbose('Found lift: %s'%z)
-                    verbose(f' {num0 = } {num0.abs() = }')
-                    verbose(f' {num = } {num.abs() = }')
-                    verbose(f' {den = } {den.abs()**2 = }')
-                    ans_list.append(z)
+            print(f'Trying with {z = }')
+            try:
+                A, B = self.W.theta(z,m,a,b,max_length=max_length, derivative=True, s=sg)
+                num = A - A.parent()(x)
+                den = B
+            except (ZeroDivisionError, PrecisionError):
+                continue
+            # Check Hensel condition
+            if num.abs() < den.abs()**2 and num != 0: # DEBUG
+                verbose('Found lift: %s'%z)
+                verbose(f' {num = } {num.abs() = }')
+                verbose(f' {den = } {den.abs()**2 = }')
+                ans_list.append(z)
         if len(ans_list) == 0:
             raise RuntimeError('Could not find initial lift')
         else:
@@ -778,8 +770,7 @@ class MumfordCurve(SageObject):
             return ans_list
 
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
-        max_length = kwargs.get('max_length',-1)
-        initial_lift = kwargs.pop('initial_lift', None)
+        max_length = kwargs.get('max_length', -1)
         FF = self.emb.codomain().residue_field()
         if FF.degree() > 2:
             raise NotImplementedError
@@ -789,10 +780,15 @@ class MumfordCurve(SageObject):
             FF2 = FF
         verbose(f'{a = } {b = }')
         verbose(f'{xy = }')
-        x, y = self.Omega(xy[0]), self.Omega(xy[1])
-        # We use Hensel lifting
+        x = self.Omega(xy[0])
+        y = xy[1]
         pol = self.polynomial(m, a, b).map_coefficients(self.Omega)
         px = pol(x)
+        if y is not None:
+            y = self.Omega(y)
+            if not (y**2 - px).is_equal_to(self.Omega(0), m):
+                raise ValueError('(x,y) should be a point on the curve')
+        # We use Hensel lifting
         if px == 0 or x in [ZZ(0), ZZ(1)]: # Lifting of a Weierstrass point
             if x == 0:
                 return self.Omega(0)
@@ -802,40 +798,44 @@ class MumfordCurve(SageObject):
                 i = next(i for i, o in enumerate(self._roots) if x == o)
                 return self.fixed_points(m)[i].add_bigoh(m)
 
-        if initial_lift is None:
-            kwargs['m'] = m
-            z = self.Omega(self._initial_lift_Omega(x,a,b,**kwargs)[0])
-        else:
-            z = self.Omega(initial_lift)
-
-        s1 = self.generators(m)[1]
-        while True:
-            verbose(f'{z = }')
-            num = self.Omega(self.F_fc(z, m, a, b, max_length=max_length, s=s1)) - x
-            verbose(f'{num = }')
-            if num == ZZ(0):
-                break
-            den = self.W.theta_derivative(z, m, a, b, max_length=max_length, s=s1)
-            verbose(f'{den = }')
-            z = z - num/den
-        if y is None:
-            return z
-        if not (y**2 - px).is_equal_to(self.Omega(0), m):
-            warnings.warn('(x,y) should be a point on the curve') # DEBUG
-            # raise ValueError('(x,y) should be a point on the curve') # DEBUG
-        Hz0 = self.H_fc(z, 5, 0, max_length=max_length) # DEBUG the 5
-        cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length))))
-        Hz = FF2(FF(Hz0)) / cc.sqrt()
-        y = FF2(FF(self.Omega(y)))
-        if Hz == y:
-            ans = z
-        else:
-            assert Hz == -y
-            sg = self.Gamma.generators()[-1]
-            ans = act(sg,z)
-        return ans
-
-
+        initial_lifts = self._initial_lift_Omega(x,a,b,**kwargs)
+        for initial_lift in initial_lifts:
+            try:
+                sg = self.generators()[-1]
+                z = self.Omega(initial_lift)
+                iterates = []
+                while True:
+                    verbose(f'{z = }')
+                    A, B = self.W.theta(z, m, a, b, max_length=max_length, derivative=True, s=sg)
+                    num = self.Omega(A) - x
+                    den = self.Omega(B)
+                    verbose(f'{num = }')
+                    verbose(f'{den = }')
+                    if num == ZZ(0):
+                        break
+                    zold = z
+                    z = z - num/den
+                    if z in iterates\
+                       or (z - zold).valuation() < len(iterates)\
+                       or zold.valuation() != z.valuation():
+                        raise RuntimeError('Will not converge')
+                    iterates.append(z)
+                if y is None:
+                    return z
+                Hz0 = self.H_fc(z, 5, 0, max_length=max_length) # DEBUG the 5
+                cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length))))
+                Hz = FF2(FF(Hz0)) / cc.sqrt()
+                y = FF2(FF(self.Omega(y)))
+                if Hz == y:
+                    ans = z
+                else:
+                    assert Hz == -y
+                    sg = self.generators()[-1]
+                    ans = act(sg,z)
+                return ans
+            except RuntimeError:
+                pass
+        raise RuntimeError('Did not converge for any lift')
 
     @cached_method
     def periods(self, m, test=None):
@@ -1040,59 +1040,11 @@ class DiscontinuousGroup(SageObject):
         return [v**-1 for v in self.generators()]
 
     def theta(self, z, m, a=ZZ(0), b=ZZ(1), **kwargs):
-        r'''
-        g = genus
-
-        CASE 1) fixed_points = [b0, a1,b1 ,..., a{g-1},b{g-1}] s.t.
-                   0 < |b0| < |a1| ≤ ... ≤ |b{g-1}| < 1.
-        The function gives [s0,s1,...,s{g-1},sinf] such that
-        1) Each has order 2.
-        2) Fixed points of s0 are 0 and b0.
-        3) Fixed points of s{i} are a{i} and b{i} for i = 1,2,...,g-1.
-        4) sinf = Matrix([[1,-2],[0,-1]]), its fixed points are 1 and ∞.
-
-        CASE 2) fixed_points = [a0,b0 , a1,b1 ,..., a{g},b{g}] s.t. 
-        each entry is finite. The function gives [s0,s1,...,s{g}] such that
-        1) Each has order 2.
-        2) Fixed points of s{i} are a{i} and b{i} for i = 0,1,2,...,g.
-
-        Note: The length of fixed_points in the first (resp. second) case is
-        odd (resp. even). This is how we distingush.
-
-        TESTS ::
-
-        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
-        sage: X = MumfordCurve(pol, Qp(5, 30))
-        sage: X.initialize_groups(15) # long
-        sage: s1 = X.generators()[1]
-        sage: theta = X.W.theta
-        sage: fpoints = X.fixed_points()
-        sage: for fp, root in zip(fpoints, X.roots()):
-        ....:     assert theta((fp, act(s1, fp)), 14).is_equal_to(root, 14)
-        sage: theta((fpoints[0], act(s1, fpoints[0]), 14).is_equal_to(5^3, 14)
-        True
-
-        sage: ram1 = [0, 1] + [theta((z, act(s1,z)), 15) for z in fpoints]
-        sage: ig1 = igusa_invariants_from_ramification(ram1)
-        sage: ig1[0] == 3*5^-8 + 5^-7 + 5^-6 + 2*5^-4 + 3*5^-3 + 5^-2 + 5^-1 + 2 + 2*5 + 2*5^2 + 3*5^3 + 3*5^4 + O(5^5)
-        True
-
-        sage: ram2 = [theta((z, act(s1,z)), 15,0,-5) for z in [0, 1] + fpoints]
-        sage: ig2 = igusa_invariants_from_ramification(ram2+[1])
-        sage: ig1 == ig2
-        True
-
-        sage: LL = Qq(5**4, 30, names='a')
-        sage: a = LL.gen()
-        sage: b = a**2
-        sage: ram3 = [theta((z, act(s1, z)), 15, a, b) for z in [0, 1] + fpoints]
-        sage: ig3 = igusa_invariants_from_ramification(ram3+[1])
-        sage: ig1 == ig3
-        True
-        '''
-        # print('Theta, m = %s'%m)
+        derivative = kwargs.pop('derivative', False)
+        # print(f'{derivative = }')
         max_length = kwargs.get('max_length', -1)
         base_field = kwargs.get('base_field', None)
+        verbose(f'Theta, {m = }, {max_length = }, {derivative = }')
         try:
             z = self.Omega(z)
         except ValueError:
@@ -1102,80 +1054,100 @@ class DiscontinuousGroup(SageObject):
                 pass
         if z is Infinity:
             if self.Omega is None:
-                return 1
+                return (1, 0) if derivative else 1
             else:
-                return self.Omega(1)
+                return (self.Omega(1), self.Omega(0)) if derivative else self.Omega(1)
 
-        alist = [a]
-        blist = [b]
-        s = kwargs.get('s', None)
+        s = kwargs.pop('s', None)
         if s is not None:
-            alist.append(act(s, a))
-            blist.append(act(s, b))
+            if not derivative:
+                A = self.theta(z, m, a, b,  **kwargs)
+                B = self.theta(z, m, act(s,a), act(s,b), **kwargs)
+                return A * B
+            else:
+                A, Ap = self.theta(z, m, a, b, derivative=True, **kwargs)
+                B, Bp = self.theta(z, m, act(s,a), act(s,b), derivative=True, **kwargs)
+                return (A*B, Ap*B + A * Bp)
 
         K = self.emb.codomain()
         pi = K.uniformizer()
         num = K(1)
         den = K(1)
+        der = K(0)
+        old_der = Infinity
+        old_theta = K(1)
+        second_term = K(0)
         can_stop = False
         for i in NN:
             new_num = K(1)
             new_den = K(1)
-            if i >= 3 and max_length == -1:
+            if i >= 3:
                 can_stop = True
             for _, g in self.enumerate_group_elements(i):
-                galist = [act(g,a) for a in alist]
-                tmp1 = prod(K(1) if  ga is Infinity else z - self.Omega(ga) for ga in galist)
-                gblist = [act(g,b) for b in blist]
-                tmp2 = prod(K(1) if gb is Infinity else z - self.Omega(gb) for gb in gblist)
+                ga = act(g,a)
+                gb = act(g,b)
+                tmp1 = K(1) if ga is Infinity else z - self.Omega(ga)
+                tmp2 = K(1) if gb is Infinity else z - self.Omega(gb)
                 new_num *= tmp1
                 new_den *= tmp2
-                try:
-                    val = (tmp1/tmp2 - K(1)).valuation()
-                except (ZeroDivisionError, PrecisionError):
-                    return Infinity
-                if val < m - tmp1.valuation():
-                    can_stop = False
+                if tmp1 != tmp2:
+                    if ga != 0 and ga is not Infinity:
+                        der += 1/tmp1
+                    if gb != 0 and gb is not Infinity:
+                        der -= 1/tmp2
+
             num *= new_num
             den *= new_den
+            try:
+                val = (num/den / old_theta -1).valuation()
+            except (ZeroDivisionError, PrecisionError):
+                if num == 0:
+                    val = Infinity
+                else:
+                    val = -Infinity
+            # verbose(f'{val = }')
+            if not derivative:
+                valder = m
+            else:
+                try:
+                    valder = (der-old_der).valuation()
+                except (ZeroDivisionError, PrecisionError, TypeError):
+                    valder = -Infinity
+            if val < m or valder < m:
+                can_stop = False
+            old_theta = num / den
+            old_der = der
             if can_stop or i == max_length:
                 break
-        ans = num / den
-        return ans
 
-    def theta_derivative(self, z, m, a, b, **kwargs):
-        max_length = kwargs.get('max_length', -1)
-        base_field = kwargs.get('base_field', None)
+        ans = num / den
+        der *= ans
+        if derivative:
+            der = self.theta_derivative(z, m, a, b, max_length=max_length)
+        return (ans, der) if derivative else ans
+
+    def theta_derivative(self, z, m, a, b, max_length=-1, base_field=None):
         z = self.Omega(z)
         num = self.Omega(1)
         den = self.Omega(1)
-        alist = [a]
-        blist = [b]
-        s = kwargs.get('s', None)
-        if s is not None:
-            alist.append(act(s, a))
-            blist.append(act(s, b))
 
         second_term = self.Omega(0)
         old_ans = self.Omega(1)
         val = 0
         for i in NN:
-            # verbose(f'{i = }')
+            verbose(f'{i = }')
             for _, g in self.enumerate_group_elements(i):
-                galist = [self.Omega(act(g, a)) for a in alist]
-                gblist = [self.Omega(act(g, b)) for b in blist]
-                new_num = prod((z - ga for ga in galist), self.Omega(1))
-                new_den = prod((z - gb for gb in gblist), self.Omega(1))
+                ga = self.Omega(act(g, a))
+                gb = self.Omega(act(g, b))
+                new_num = z - ga
+                new_den = z - gb
                 num *= new_num
                 den *= new_den
                 new_second_term = (ga - gb) / self.Omega(new_num * new_den)
                 second_term += new_second_term
             new_ans = (num / den) * second_term
-            can_stop = (i > 0 and val >= (new_ans / old_ans -1).valuation())
-            if i == max_length or (max_length == -1 and can_stop):
+            if i == max_length or (i > 0 and val >= (new_ans / old_ans -1).valuation()):
                 break
             old_ans = new_ans
             val = (new_ans / old_ans -1).valuation()
         return new_ans.add_bigoh(val+new_ans.valuation())
-
-

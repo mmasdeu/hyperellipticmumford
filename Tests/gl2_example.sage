@@ -105,33 +105,12 @@ tt0 = lambda D : apply_iso_to_divisor(D, iso)
 z = K.gen()**3 + K.gen() + K.gen()**7+1
 x = X.F_fc(z,30, a,b)
 # print(f'Initial lift = {X._initial_lift_Omega(x, m=10)}')
-z1 = X.lift_to_Omega((x,None), 30,a,b, valuation_range=[2])
-sg = X.Gamma.generators()[-1]
+z1 = X.lift_to_Omega((x,None), 30,a,b)
+sg = X.generators()[-1]
 z2 = act(sg, z1)
 print((X.F_fc(z1,30, a, b) - x).valuation())
 print((z1 - z).valuation())
 print((z2 - z).valuation())
-
-set_verbose(0)
-xy = tt0(D2)[0]
-print(xy)
-lifts = X._initial_lift_Omega(phi(xy[0]), a, b, valuation_range=[-10..10])
-for z0 in lifts:
-    try:
-        print('')
-        print(f'TRYING {z0 = }')
-        print('')
-        try:
-            X.lift_to_Omega((phi(xy[0]),None), m, a,b, initial_lift=z0,max_length=12)
-        except TypeError:
-            print('DID NOT WORK')
-            continue
-        print('SUCCESS!!!!')
-    except KeyboardInterrupt:
-        print('BREAK')
-        sleep(1)
-        continue
-
 
 
 h1 = 0
