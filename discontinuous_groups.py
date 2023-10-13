@@ -150,6 +150,7 @@ def find_good_model(F, to_inf, to_zero, to_one):
         print(e2)
         print(e2.parent())
         print(e2.minimal_polynomial().degree())
+        raise NotImplementedError('Polynomial should have a square leading coefficient')
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
     iso = lambda xi, eta : ((aa*xi + bb)/(denom := (cc*xi + dd)), (e * eta) / denom**3)
@@ -550,7 +551,7 @@ class MumfordCurve(SageObject):
         K = self.base_field()
         pp = K.uniformizer()
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
-        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points])):
+        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={t:02}'):
             new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
             generators = fixed_points_to_gens(new_fixed_points)
             sg = generators[-1]
@@ -695,14 +696,14 @@ class MumfordCurve(SageObject):
             G *= Gi_first * Gi_second
         return (u * G).add_bigoh(m)
 
-    def c_factor(self, m, a, b, w):
+    def c_factor(self, m, a, b, w, **kwargs):
         K = a.parent()
         if not hasattr(K,'prime'):
             K = b.parent()
         assert hasattr(K,'prime')
         z = 7 * self.good_a() - 2 # DEBUG
-        num = self.W.theta(z, m, a, b)
-        den = self.W.theta(act(w, z), m, a, b)
+        num = self.W.theta(z, m, a, b, **kwargs)
+        den = self.W.theta(act(w, z), m, a, b, **kwargs)
         return (num/den).add_bigoh(m)
 
     def polynomial(self, m, a=ZZ(0), b=ZZ(1), **kwargs):
@@ -748,8 +749,8 @@ class MumfordCurve(SageObject):
         for z00, z01 in cartesian_product_iterator([L.residue_system() for _ in [0,1]]):
             z0 = z00.lift_to_precision(self._max_prec) + pi * z01.lift_to_precision(self._max_prec)
             zlist.extend([pi**i * z0 for i in valuation_range])
-        for z in zlist:
-            print(f'Trying with {z = }')
+        for z in tqdm(zlist, desc='Trying possible z\'s'):
+            # print(f'Trying with {z = }')
             try:
                 A, B = self.W.theta(z,m,a,b,max_length=max_length, derivative=True, s=sg)
                 num = A - A.parent()(x)
@@ -766,7 +767,6 @@ class MumfordCurve(SageObject):
             raise RuntimeError('Could not find initial lift')
         else:
             print('FOUND %s LIFTS'%len(ans_list))
-            print('-----------')
             return ans_list
 
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
@@ -824,13 +824,12 @@ class MumfordCurve(SageObject):
                 if y is None:
                     return z
                 Hz0 = self.H_fc(z, 5, 0, max_length=max_length) # DEBUG the 5
-                cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length))))
-                Hz = FF2(FF(Hz0)) / cc.sqrt()
-                y = FF2(FF(self.Omega(y)))
-                if Hz == y:
+                cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length)))).sqrt()
+                Hz_over_y = FF2(FF(Hz0 / self.Omega(y)))
+                if Hz_over_y == cc:
                     ans = z
                 else:
-                    assert Hz == -y
+                    assert Hz_over_y == -cc
                     sg = self.generators()[-1]
                     ans = act(sg,z)
                 return ans
@@ -839,7 +838,7 @@ class MumfordCurve(SageObject):
         raise RuntimeError('Did not converge for any lift')
 
     @cached_method
-    def periods(self, m, test=None):
+    def periods(self, m, test=None, **kwargs):
         Wgens = self.W.generators()
         g = self.genus()
         if test is not None:
@@ -847,11 +846,11 @@ class MumfordCurve(SageObject):
         else:
             t1, t2 = 3, -2
         a = t1 * self.good_a() + t2
-        return [[self.c_factor(m, a, act(wi, a), wj) for wi in Wgens] for wj in Wgens]
+        return [[self.c_factor(m, a, act(wi, a), wj, **kwargs) for wi in Wgens] for wj in Wgens]
 
 
-    def half_period_matrix(self,m):
-        lambdas = self.periods(m)
+    def half_period_matrix(self,m, **kwargs):
+        lambdas = self.periods(m, **kwargs)
         # if this doesn't work, need to take the compositum of the fields.
         return Matrix([[l.sqrt() for l in li] for li in lambdas])
 
@@ -941,7 +940,7 @@ class MumfordCurve(SageObject):
         g = self.genus()
         if m_periods is None:
             m_periods = m
-        lambdas = self.periods(m_periods)
+        lambdas = self.periods(m_periods, **kwargs)
         # P = self.half_period_matrix(m_periods)
         mat = Matrix(g, g, lambdas).apply_map(lambda x : rho(x) / 2)
         print(f'{(mat.determinant()).valuation() = }')
@@ -955,17 +954,24 @@ class MumfordCurve(SageObject):
         x_lift = self.lift_to_Omega(x, m, **kwargs)
         y_lift = self.lift_to_Omega(y, m, **kwargs)
 
-        num = self.W.theta(x_lift, m, d_lift, e_lift, base_field=K)
-        den = self.W.theta(y_lift, m, d_lift, e_lift, base_field=K)
-        first_term = rho(num/den)
+        num = self.W.theta(x_lift, m, d_lift, e_lift, base_field=K, **kwargs)
+        den = self.W.theta(y_lift, m, d_lift, e_lift, base_field=K, **kwargs)
+        try:
+            first_term = rho(num/den)
+        except ValueError:
+            print(f'Seems that we got an unexpected zero ({m = })')
+            print(f'{x_lift = }')
+            print(f'{d_lift = }')
+            print(f'{e_lift = }')
+            raise ValueError('')
 
         # M = mat**(-1)
         Wgens = self.W.generators()
         mat_adj = mat.adjugate()
-        chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen)) for gen in Wgens])*mat_adj).list()
+        chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen, **kwargs)) for gen in Wgens])*mat_adj).list()
         # print([rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)])
         # print([chis[i] for i in range(g)])
-        second_term = sum([chis[i]*rho(self.c_factor(m, d_lift, e_lift, Wgens[i])) for i in range(g)]) # / mat.determinant()
+        second_term = sum([chis[i]*rho(self.c_factor(m, d_lift, e_lift, Wgens[i], **kwargs)) for i in range(g)]) # / mat.determinant()
         print(f'{mat = }')
         print(f'{mat_adj = }')
         print(f'{second_term = }')
@@ -974,7 +980,7 @@ class MumfordCurve(SageObject):
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):
-            rhs = 2 * rho(self.c_factor(m, x_lift, y_lift, Wgens[j])) * mat.determinant()
+            rhs = 2 * rho(self.c_factor(m, x_lift, y_lift, Wgens[j], **kwargs)) * mat.determinant()
             # The factor 2 is not in Werner
             lhs = sum([chis[i]*rho(lambdas[j][i]) for i in range(g)])
             if lhs != rhs:
@@ -1045,7 +1051,7 @@ class DiscontinuousGroup(SageObject):
         # print(f'{derivative = }')
         max_length = kwargs.get('max_length', -1)
         base_field = kwargs.get('base_field', None)
-        verbose(f'Theta, {m = }, {max_length = }, {derivative = }')
+        # verbose(f'Theta, {m = }, {max_length = }, {derivative = }')
         try:
             z = self.Omega(z)
         except ValueError:
@@ -1091,11 +1097,11 @@ class DiscontinuousGroup(SageObject):
                 tmp2 = K(1) if gb is Infinity else z - self.Omega(gb)
                 new_num *= tmp1
                 new_den *= tmp2
-                if tmp1 != tmp2:
-                    if ga != 0 and ga is not Infinity:
-                        der += 1/tmp1
-                    if gb != 0 and gb is not Infinity:
-                        der -= 1/tmp2
+                # if tmp1 != tmp2:
+                #     if ga != 0 and ga is not Infinity:
+                #         der += 1/tmp1
+                #     if gb != 0 and gb is not Infinity:
+                #         der -= 1/tmp2
 
             num *= new_num
             den *= new_den
@@ -1107,7 +1113,7 @@ class DiscontinuousGroup(SageObject):
                 else:
                     val = -Infinity
             # verbose(f'{val = }')
-            if not derivative:
+            if True: # not derivative:
                 valder = m
             else:
                 try:

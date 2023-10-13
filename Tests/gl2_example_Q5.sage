@@ -24,7 +24,8 @@ def apply_iso_to_divisor_list(Dlist, iso):
 
 
 p = 5
-prec = 30
+m = 20
+prec = 50
 L = Qp(p,prec)
 x = polygen(L)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
@@ -85,10 +86,9 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     except AssertionError as e:
         continue
 
-#X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 #X = MumfordCurve(newpol, base = L, embedding=phi)
 X = MumfordCurve(newpol, base = L)
-m = 20
+
 X.initialize_groups(m)
 
 
@@ -119,9 +119,8 @@ for D in zip(tt0(D1), tt0(can_div1)):
     for E in zip(tt0(D1minus), tt0(can_div2)):
         print('...')
         h1 += X.height(D, E, m, local_cyclotomic_hom, max_length=6)
-# PrecisionError: cannot divide by something indistinguishable from zero
 
-h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 
