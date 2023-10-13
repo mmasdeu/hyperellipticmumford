@@ -817,6 +817,7 @@ class MumfordCurve(SageObject):
                     z = z - num/den
                     if z in iterates\
                        or (z - zold).valuation() < len(iterates)\
+                       or (z-1).valuation() > m // 2 \
                        or zold.valuation() != z.valuation():
                         raise RuntimeError('Will not converge')
                     iterates.append(z)

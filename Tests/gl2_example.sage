@@ -120,6 +120,11 @@ for D in zip(tt0(D1), tt0(can_div1)):
         h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=6)
 
 
+# To debug: try lifting examples where we know the z
+# Key is probably to have a good initial lift:
+# - how many digits are needed (1 is not enough)
+# - what about valuation_range?
+
 h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
