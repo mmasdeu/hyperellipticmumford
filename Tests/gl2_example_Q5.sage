@@ -24,8 +24,8 @@ def apply_iso_to_divisor_list(Dlist, iso):
 
 
 p = 5
-m = 20
-prec = 50
+m = 30
+prec = 80
 L = Qp(p,prec)
 x = polygen(L)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
@@ -86,7 +86,6 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     except AssertionError as e:
         continue
 
-#X = MumfordCurve(newpol, base = L, embedding=phi)
 X = MumfordCurve(newpol, base = L)
 
 X.initialize_groups(m)
@@ -102,27 +101,16 @@ a, b = 0, 1
 tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
 tt0 = lambda D : apply_iso_to_divisor(D, iso)
 
-###
-#z = L.gen()**3 + L.gen() + L.gen()**7+0
-#x = X.F_fc(z,13, a,b)
-# print(f'Initial lift = {X._initial_lift_Omega(x, m=10)}')
-#z1 = X.lift_to_Omega((x,None), 13,a,b)
-#sg = X.generators()[-1]
-#z2 = act(sg, z1)
-#print((X.F_fc(z1,13, a, b) - x).valuation())
-#print((z1 - z).valuation())
-#print((z2 - z).valuation())
-
-
-h1 = 0
-for D in zip(tt0(D1), tt0(can_div1)):
-    for E in zip(tt0(D1minus), tt0(can_div2)):
-        print('...')
-        h1 += X.height(D, E, m, local_cyclotomic_hom, max_length=6)
-
 h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h3 = X.height_list(tt([(D2, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+print(f'{h1 = }')
+print(f'{h2 = }')
+print(f'{h3 = }')
+
+# It happens that tt0(D2)[0][0] == tt0(D2minus)[0][0].
+# This makes D[0][0] == E[0][0] for one of the pairs
+# After lifting, somehow y_lift == e_lift, and this errs.
 
 # The sum of the heights away from 3 are (up to consistent sign):
 #

@@ -19,7 +19,10 @@ from sage.misc.prandom import randint
 from sage.misc.persist import save, load
 from copy import deepcopy
 from itertools import product,chain,groupby,islice,tee,starmap
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except ModuleNotFoundError:
+    tqdm = lambda x,**kwargs : x
 from random import choice
 
 #############################################################################
