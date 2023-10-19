@@ -93,7 +93,7 @@ X.initialize_groups(m)
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>
 # h2 = <D1 - can_div_1, D2minus - can_div2>
-# h3 = <D2 - can_div_2, D2minus - can_div2>
+# h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
 
 a, b = 0, 1
@@ -124,7 +124,7 @@ for D in zip(tt0(D1), tt0(can_div1)):
 
 h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h3 = X.height_list(tt([(D2, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 
 heights_at_p = [h1,h2,h3]
 # The sum of the heights away from 3 are:
