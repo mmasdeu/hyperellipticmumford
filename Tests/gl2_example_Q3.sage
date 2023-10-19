@@ -126,10 +126,16 @@ h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 
-# The sum of the heights away from 3 are (up to consistent sign):
+heights_at_p = [h1,h2,h3]
+# The sum of the heights away from 3 are:
+away_heights = [L(10867836272953*3), L(19874553409459*3^2), L(-1752522331640*3^2)]
+heights = [heights_at_p[i]+away_heights[i] for i in range(3)]
+index = 6
+# <P1,P2> has index 6 in J(Q)/tors
+regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
+
 #
 #
 # intersections:
 #[ [ 2, 4 ] ], [ [ 2, 3 ] ], [ [ 2, 19/2 ], [ 5, 1 ], [ 47, -1 ] ]
 
-# <P1,P2> has index 6 in J(Q)/tors

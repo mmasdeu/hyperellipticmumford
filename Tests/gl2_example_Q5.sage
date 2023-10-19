@@ -107,15 +107,17 @@ h3 = X.height_list(tt([(D2, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1
 print(f'{h1 = }')
 print(f'{h2 = }')
 print(f'{h3 = }')
+heights_at_p = [h1,h2,h3]
+away_heights = [L(71347154923141839458*5), L( -34902326221988805838*5), L( 77041676323532064217*5)]
+heights = [heights_at_p[i]+away_heights[i] for i in range(3)]
+index = 4
+# <P1,P2> has index 4 in J(Q)/tors
+regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
 
 # It happens that tt0(D2)[0][0] == tt0(D2minus)[0][0].
 # This makes D[0][0] == E[0][0] for one of the pairs
-# After lifting, somehow y_lift == e_lift, and this errs.
-
-# The sum of the heights away from 3 are (up to consistent sign):
-#
+# 
 #
 # intersections:
 #[ [ 3, 4 ], [ 2, -2 ] ], [ [ 3, 2 ] ], [ [ 3, -1 ], [ 53, 1 ], [ 7, -1 ], [ 11, -1 ] ]
 
-# <P1,P2> has index 4 in J(Q)/tors
