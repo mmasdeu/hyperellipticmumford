@@ -24,6 +24,7 @@ try:
 except ModuleNotFoundError:
     tqdm = lambda x,**kwargs : x
 from random import choice
+from divisors import *
 
 #############################################################################
 
@@ -857,15 +858,17 @@ class MumfordCurve(SageObject):
         # if this doesn't work, need to take the compositum of the fields.
         return Matrix([[l.sqrt() for l in li] for li in lambdas])
 
-    def height_list(self, Dlist, Elist, m, rho, m_periods=None, **kwargs):
+    def height_list(self, D, E, m, rho, m_periods=None, **kwargs):
         ans = 0
         i = 0
+        Dlist = D.as_list_of_differences()
+        Elist = E.as_list_of_differences()
         total = len(Dlist)*len(Elist)
-        for D, cD in Dlist:
-            for E, cE in Elist:
+        for P1Q1 in Dlist:
+            for P2Q2 in Elist:
                 i += 1
                 verbose(f'{i = } / {total}')
-                ans += cD * cE * self.height(D, E, m, rho, m_periods, **kwargs)
+                ans += self.height(P1Q1, P2Q2, m, rho, m_periods, **kwargs)
         return ans
 
     def height(self, D, E, m, rho, m_periods=None, **kwargs):

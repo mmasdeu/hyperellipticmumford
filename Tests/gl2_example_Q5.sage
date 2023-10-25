@@ -24,7 +24,7 @@ def apply_iso_to_divisor_list(Dlist, iso):
 
 
 p = 5
-m = 20
+m = 15
 prec = 50
 L = Qp(p,prec)
 x = polygen(L)
@@ -57,8 +57,11 @@ a2 = P2[0].change_ring(L)
 b1 = P1[1].change_ring(L)
 b2 = P2[1].change_ring(L)
 
+Div = Divisors(L)
+
 can_div1 = [(s1,t1), (s1,-t1)]
 can_div2 = [(s2,t2), (s2,-t2)]
+
 
 
 good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()

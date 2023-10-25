@@ -24,17 +24,15 @@ def apply_iso_to_divisor_list(Dlist, iso):
 
 
 p = 3
-prec = 50
-L = Qp(p,prec)
+prec = 80
+L = Qq(p**2,prec,names='a')
 x = polygen(L)
 f = 16*x^6 - 72*x^5 + 37*x^4 + 114*x^3 - 35*x^2 - 24*x
 P1 = [x^2 - 2*x + 1, -11*x + 5]
 P2 = [x^2 - 51/20*x + 5/4, 186/25*x - 6]
 s1 = 2
 s2 = 4
-
-
-
+phi = L.hom([L.gen()])
 
 
 fL = f.change_ring(L)
@@ -65,11 +63,11 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     to_inf, to_zero, to_one = S
     Sc = [r for r in rlist if r not in S]
     print(Sc)
-    assert(len(Sc) == 3)
+    assert len(Sc) == 3 and len(S) == 3
     try:
         new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
         newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-    except(NotImplementedError):
+    except NotImplementedError:
         print('OOps')
         continue
     print('!!!!')
@@ -81,11 +79,12 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
         X = MumfordCurve(newpol, base = L)
         break
     except AssertionError as e:
+        print('OOOhh!')
         continue
 
 #X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 #X = MumfordCurve(newpol, base = L, embedding=phi)
-X = MumfordCurve(newpol, base = L)
+X = MumfordCurve(newpol, base = L, embedding=phi)
 m = 20
 X.initialize_groups(m)
 
@@ -99,28 +98,6 @@ X.initialize_groups(m)
 a, b = 0, 1
 tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
 tt0 = lambda D : apply_iso_to_divisor(D, iso)
-
-###
-#z = K.gen()**3 + K.gen() + K.gen()**7+0 # Not in Omega
-#x = X.F_fc(z,13, a,b)
-## print(f'Initial lift = {X._initial_lift_Omega(x, m=10)}')
-#z1 = X.lift_to_Omega((x,None), 13,a,b)
-#sg = X.generators()[-1]
-#z2 = act(sg, z1)
-#print((X.F_fc(z1,13, a, b) - x).valuation())
-#print((z1 - z).valuation())
-#print((z2 - z).valuation())
-
-
-h1 = 0
-for D in zip(tt0(D1), tt0(can_div1)):
-    for E in zip(tt0(D1minus), tt0(can_div2)):
-        print('...')
-        h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=6)
-
-# NameError: cannot access free variable 'e' where it is not associated with a value in enclosing scope
-
-
 
 h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
