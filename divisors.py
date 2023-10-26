@@ -27,13 +27,6 @@ import operator
 from itertools import product,chain,groupby,islice,tee,starmap
 from collections import defaultdict
 
-class MatrixAction(Action):
-    def __init__(self,G,M):
-        Action.__init__(self,G,M,is_left = True,op = operator.mul)
-
-    def _act_(self,g,v):
-        return v.left_act_by_matrix(g)
-
 class Scaling(Action):
     def __init__(self,G,M):
         Action.__init__(self,G,M,is_left = True,op = operator.mul)
@@ -98,16 +91,16 @@ class DivisorsElement(ModuleElement):
             self._data.update(data)
             self._ptdict.update(ptdata)
         else:
-            if data != Infinity:
-                P = self.parent().base_field()(data)
-            else:
-                P = data
+            P = data
             hP = _hash(P)
             self._data[hP] = 1
             self._ptdict[hP] = P
 
     def apply_map(self, f):
         return self.parent()([(n, f(self._ptdict[hP])) for hP, n in self._data.items()])
+
+    def minus(self):
+        return self.apply_map(lambda P : (P[0], -P[1]))
 
     def restrict(self, condition):
         return self.parent()([(n, self._ptdict[hP]) for hP, n in self._data.items() if condition(self._ptdict[hP])])
@@ -158,12 +151,6 @@ class DivisorsElement(ModuleElement):
                 new_ptdata[hP] = right._ptdict[hP]
         return self.__class__(self.parent(),newdict,ptdata = new_ptdata)
 
-    def radius(self):
-        ans = 0
-        for P,n in self:
-            ans = max(ans,point_radius(P))
-        return ans
-
     def _sub_(self,right):
         newdict = defaultdict(ZZ)
         newdict.update(self._data)
@@ -198,30 +185,6 @@ class DivisorsElement(ModuleElement):
             newdict[P] = a * n
         return self.__class__(self.parent(),newdict,ptdata = new_ptdata)
 
-    def left_act_by_matrix(self,g): # divisors
-        a,b,c,d = g.list()
-        gp = self.parent()
-        K = self.parent().base_ring()
-        newdict = defaultdict(ZZ)
-        new_ptdata = {}
-        for P,n in self:
-            if P == Infinity:
-                try:
-                    new_pt = K(a)/K(c)
-                except ZeroDivisionError:
-                    new_pt = Infinity
-            else:
-                new_pt = (K(a)*P+K(b))/(K(c)*P+K(d))
-            hnew_pt = _hash(new_pt)
-            newdict[hnew_pt] += n
-            new_ptdata[hnew_pt] = new_pt
-            if newdict[hnew_pt] == 0:
-                del newdict[hnew_pt]
-                del new_ptdata[hnew_pt]
-            else:
-                new_ptdata[hnew_pt] = new_pt
-        return gp(newdict,ptdata = new_ptdata)
-
     @cached_method
     def degree(self):
         return sum(self._data.values())
@@ -243,16 +206,6 @@ class DivisorsElement(ModuleElement):
     def __setitem__(self, P, val):
         self._ptdict[P] = val
 
-    def pair_with(self, D):
-        rat = self.rational_function(as_map = True)
-        return prod((rat(P)**n for P, n in D), self.parent().base_ring()(1)).log(0)
-
-    def rational_function(self, as_map = False):
-        if as_map:
-            return lambda z: prod(((1 - z/P)**n for P, n in self), z.parent()(1))
-        else:
-            z = PolynomialRing(self.parent()._field, names='z').gen()
-            return prod(((1 - z/P)**n for P, n in self), z.parent()(1))
     def as_list_of_differences(self):
         if self.degree() != 0:
             raise ValueError('The degree of the divisor should be zero')
@@ -261,42 +214,38 @@ class DivisorsElement(ModuleElement):
         while len(newdata) > 0 :
             P = next(P for P, n in newdata.items() if n > 0)
             Q = next(Q for Q, n in newdata.items() if n < 0)
-            ans.append((P,Q))
-            newdata[P]-=1
+            newdata[P] -= 1
             if newdata[P] == 0:
                 del newdata[P]
-            newdata[Q]+=1
+            newdata[Q] += 1
             if newdata[Q] == 0:
                 del newdata[Q]
+            ans.append((self._ptdict[P],self._ptdict[Q]))
         return ans
 
 class Divisors(Parent, CachedRepresentation):
     Element = DivisorsElement
 
-    def __init__(self,field):
-        self._field = field
+    def __init__(self, base):
+        self._base = base
         Parent.__init__(self)
         self._unset_coercions_used()
         self.register_action(Scaling(ZZ,self))
-        self.register_action(MatrixAction(MatrixSpace(self._field,2,2),self))
 
     def _an_element_(self):
-        return self.element_class(self,[(3,self._field._an_element_())])
+        return self.element_class(self,[(3,self._base._an_element_())])
 
     def _element_constructor_(self,data,ptdata = None):
         return self.element_class(self,data,ptdata)
 
     def _coerce_map_from_(self,S):
         if isinstance(S,self.__class__):
-            return S._field is self._field
+            return S._base is self._base
         else:
             return False
 
-    def base_field(self):
-        return self._field
-
-    def base_ring(self):
-        return self._field
+    def base(self):
+        return self._base
 
     def _repr_(self):
-        return 'Group of divisors over ' + self._field._repr_()
+        return 'Group of divisors over ' + repr(self._base)

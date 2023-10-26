@@ -1,28 +1,5 @@
 # https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
 from discontinuous_groups import *
-def mumford_rep_to_div(P, L = None):
-    if L != None:
-      P[0] = P[0].change_ring(L)
-      P[1] = P[1].change_ring(L)
-    a = P[0]
-    rts = a.roots()
-    #assert len(rts) == a.degree()  # fails for multiple roots
-    assert sum([rt[1] for rt in rts]) == a.degree()
-    divisor = []
-    for rt in rts:
-        x_coord = rt[0]
-        y_coord = P[1](x_coord)
-        divisor.append((x_coord, y_coord))
-    return divisor
-
-
-def apply_iso_to_divisor(D, iso):
-    return [iso(*P) for P in D]
-
-def apply_iso_to_divisor_list(Dlist, iso):
-    return [(apply_iso_to_divisor(D, iso), nD) for D, nD in Dlist]
-
-
 p = 3
 prec = 80
 L = Qq(p**2,prec,names='a')
@@ -38,10 +15,11 @@ phi = L.hom([L.gen()])
 fL = f.change_ring(L)
 assert len(fL.roots()) >= 5
 
-D1 = mumford_rep_to_div(P1, L)  
+D1 = 2*mumford_rep_to_div(P1, L)
 D2 = mumford_rep_to_div(P2, L)
-D1minus = [(t[0], -t[1]) for t in D1]
-D2minus = [(t[0], -t[1]) for t in D2]
+D1minus = D1.minus()
+D2minus = D2.minus()
+
 assert fL(s1).is_square() 
 assert fL(s2).is_square()
 t1 = fL(s1).square_root()
@@ -52,8 +30,9 @@ a2 = P2[0].change_ring(L)
 b1 = P1[1].change_ring(L)
 b2 = P2[1].change_ring(L)
 
-can_div1 = [(s1,t1), (s1,-t1)]
-can_div2 = [(s2,t2), (s2,-t2)]
+Div = Divisors(L.cartesian_product(L))
+can_div1 = Div((s1,t1)) + Div((s1,-t1))
+can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 
 good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
@@ -82,10 +61,8 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
         print('OOOhh!')
         continue
 
-#X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
-#X = MumfordCurve(newpol, base = L, embedding=phi)
 X = MumfordCurve(newpol, base = L, embedding=phi)
-m = 20
+m = 10
 X.initialize_groups(m)
 
 
@@ -96,12 +73,10 @@ X.initialize_groups(m)
 # Note that the heights are independent of changes of model.
 
 a, b = 0, 1
-tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
-tt0 = lambda D : apply_iso_to_divisor(D, iso)
 
-h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h3 = X.height_list(tt([(D2, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 
 heights_at_p = [h1,h2,h3]
 # The sum of the heights away from 3 are:

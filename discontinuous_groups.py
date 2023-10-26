@@ -157,7 +157,7 @@ def find_good_model(F, to_inf, to_zero, to_one):
         raise NotImplementedError('Polynomial should have a square leading coefficient')
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
-    iso = lambda xi, eta : ((aa*xi + bb)/(denom := (cc*xi + dd)), (e * eta) / denom**3)
+    iso = lambda xieta : ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (e * xieta[1]) / denom**3)
     return monic_ans, iso
 
 def all_elements_up_to_length(self, N):
@@ -773,6 +773,7 @@ class MumfordCurve(SageObject):
             print('FOUND %s LIFTS'%len(ans_list))
             return ans_list
 
+    @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         max_length = kwargs.get('max_length', -1)
         FF = self.emb.codomain().residue_field()
@@ -859,6 +860,10 @@ class MumfordCurve(SageObject):
         return Matrix([[l.sqrt() for l in li] for li in lambdas])
 
     def height_list(self, D, E, m, rho, m_periods=None, **kwargs):
+        iso = kwargs.pop('iso', None)
+        if iso is not None:
+            D = D.apply_map(iso)
+            E = E.apply_map(iso)
         ans = 0
         i = 0
         Dlist = D.as_list_of_differences()
@@ -980,9 +985,7 @@ class MumfordCurve(SageObject):
         second_term = sum([chis[i]*rho(self.c_factor(m, d_lift, e_lift, Wgens[i], **kwargs)) for i in range(g)]) # / mat.determinant()
         print(f'{mat = }')
         print(f'{mat_adj = }')
-        print(f'{second_term = }')
         second_term /= mat.determinant()
-        print(f'{second_term = }')
 
         # sanity check: test Werner, Theorem 3.2
         for j in range(g):
@@ -996,8 +999,8 @@ class MumfordCurve(SageObject):
                 print(f'{rhs = }')
                 print(25 * '*')
 
-        verbose(f'{first_term = }')
-        verbose(f'{second_term = }')
+        print(f'{first_term = }')
+        print(f'{second_term = }')
         return first_term + second_term
 
 
@@ -1164,3 +1167,35 @@ class DiscontinuousGroup(SageObject):
             old_ans = new_ans
             val = (new_ans / old_ans -1).valuation()
         return new_ans.add_bigoh(val+new_ans.valuation())
+
+def mumford_rep_to_div(P, L = None):
+    if L != None:
+      P[0] = P[0].change_ring(L)
+      P[1] = P[1].change_ring(L)
+    a = P[0]
+    rts = a.roots()
+    #assert len(rts) == a.degree()  # fails for multiple roots
+    assert sum([rt[1] for rt in rts]) == a.degree()
+    base_field = rts[0][0].parent()
+    Div = Divisors(base_field.cartesian_product(base_field))
+    D = Div(0)
+    for rt in rts:
+        x_coord = rt[0]
+        y_coord = P[1](x_coord)
+        D += Div((x_coord, y_coord))
+    return D
+
+def find_eigenspace(M, data, target_dimension=2):
+   V = None
+   for p, Plam, Tp in data:
+       print('Cutting out with prime ',p)
+       if V is None:
+           V = Plam(Tp).kernel()
+       else:
+           V = V.intersection(Plam(Tp).kernel())
+       print('..dimension=',V.dimension())
+       if V.dimension() <= target_dimension:
+           return M.submodule(V.basis_matrix() * M.free_module().basis_matrix(), check=False)
+   print('Final dimension is', V.dimension())
+   print('Need more primes to reach target dimension?')
+   return None
