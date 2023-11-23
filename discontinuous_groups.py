@@ -1,6 +1,8 @@
 from sage.rings.padics.precision_error import PrecisionError
 from sage.rings.integer_ring import Z as ZZ
 from sage.matrix.constructor import Matrix
+from sage.combinat.subset import powerset as subsets
+from sage.groups.perm_gps.permgroup_named import SymmetricGroup
 from sage.rings.all import NN, QQ, FiniteField
 from sage.misc.misc_c import prod
 from sage.misc.mrange import cartesian_product_iterator
@@ -63,7 +65,12 @@ sage: X = MumfordCurve(f, initial_fixed_points=ifplist[0])
 '''
 
 def frac_trans(z, to_inf, to_zero, to_one):
-    return (z - to_zero) / (z - to_inf) * (to_one - to_inf) / (to_one - to_zero)
+    if to_inf == Infinity:
+        A = 1 / (to_one - to_zero)
+        B = -A * to_zero
+        return A*z + B
+    else:
+        return (z - to_zero) / (z - to_inf) * (to_one - to_inf) / (to_one - to_zero)
 
 def our_sqrt(xx,K = None,return_all = False):
     if K is None:
@@ -151,9 +158,6 @@ def find_good_model(F, to_inf, to_zero, to_one):
     try:
         e = e2.sqrt()
     except (NotImplementedError, ValueError):
-        print(e2)
-        print(e2.parent())
-        print(e2.minimal_polynomial().degree())
         raise NotImplementedError('Polynomial should have a square leading coefficient')
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
@@ -485,29 +489,33 @@ class MumfordCurve(SageObject):
             badroots = [r for r,_ in pol.roots(K) if r not in [0,1]]
             ans = sorted(badroots, key = lambda x : K(x).abs())
 
-        assert 0 < K(ans[0]).abs() < K(ans[1]).abs(), '1'
-        assert all( K(ans[i]).abs() <= K(ans[i+1]).abs() for i in range(1, ZZ(len(ans))-1) ), '2'
-        assert K(ans[-1]).abs() < 1, '3'
+        c1 = 0 < K(ans[0]).abs() < K(ans[1]).abs()
+        c2 = all( K(ans[i]).abs() <= K(ans[i+1]).abs() for i in range(1, ZZ(len(ans))-1) )
+        c3 = K(ans[-1]).abs() < 1
+        if not (c1 and c2 and c3):
+            raise ValueError('Polynomial has roots in wrong position')
         self._base_field = K
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
         self._polynomial = {(K(0)._cache_key(),K(1)._cache_key()) : (pol, self._max_prec)}
         fixed_points_file = kwds.pop('fixed_points_file', None)
         if fixed_points_file is not None:
-            self._fixed_points = deepcopy(load(fixed_points_file))
-            for i in range(len(self._fixed_points)):
-                self._fixed_points[i] = [K(o) for o in self._fixed_points[i]]
+            try:
+                self._fixed_points = deepcopy(load(fixed_points_file))
+                for i in range(len(self._fixed_points)):
+                    self._fixed_points[i] = [K(o) for o in self._fixed_points[i]]
+                return
+            except FileNotFoundError: pass
+        if initial_fixed_points is None:
+            if len(self._roots) != 3:
+                raise NotImplementedError("Can't find initial fixed points for genus != 2")
+            fixed_points_index = kwds.pop('fixed_points_index',0)
+            initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
         else:
-            if initial_fixed_points is None:
-                if len(self._roots) != 3:
-                    raise NotImplementedError("Can't find initial fixed points for genus != 2")
-                fixed_points_index = kwds.pop('fixed_points_index',0)
-                initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
-            else:
-                initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
-            fixed_points_prec = 1 + initial_fixed_points[1].valuation() # DEBUG
-            verbose(f'{fixed_points_prec = }')
-            self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
+            initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
+        fixed_points_prec = 1 + initial_fixed_points[1].valuation() # DEBUG
+        verbose(f'{fixed_points_prec = }')
+        self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
 
     def save_fixed_points(self, name):
         save(self._fixed_points, name)
@@ -736,10 +744,29 @@ class MumfordCurve(SageObject):
         ans = self.H_fc(z, m, 0, max_length=max_length)**2 / self.polynomial(m,a,b).map_coefficients(self.Omega)(Ffc)
         return ans.add_bigoh(m)
 
+    def _initial_lift_Omega_slopes(self, x, a=0, b=1, irange=2, **kwargs):
+        sg = self.generators()[-1]
+        x = self.Omega(x)
+        L = x.parent()
+        pi = L.uniformizer()
+        sa = act(sg,a)
+        sb = act(sg,b)
+        H = 1
+        t = L['x'].gen()
+        for i in range(irange):
+            for _, g in self.W.enumerate_group_elements(i):
+                ga = self.Omega(act(g, a))
+                gsa = self.Omega(act(g, sa))
+                gb = self.Omega(act(g, b))
+                gsb = self.Omega(act(g, sb))
+                H *= (t - ga) * (t-gsa) / (t - gb) / (t - gsb)
+        return [ZZ(o) for o in (H-x).numerator().newton_slopes(repetition=False)]
+
     def _initial_lift_Omega(self, x, a=0, b=1, **kwargs):
         m = ZZ(4)
         max_length = kwargs.get('max_length', -1)
-        valuation_range = kwargs.pop('valuation_range',[0])
+        valuation_range = self._initial_lift_Omega_slopes(x, a=a, b=b, **kwargs)
+        # valuation_range = kwargs.pop('valuation_range',[0])
         sg = self.generators()[-1]
         x = self.Omega(x)
         L = x.parent()
@@ -767,6 +794,35 @@ class MumfordCurve(SageObject):
                 verbose(f' {num = } {num.abs() = }')
                 verbose(f' {den = } {den.abs()**2 = }')
                 ans_list.append(z)
+        if len(ans_list) == 0:
+            raise RuntimeError('Could not find initial lift')
+        else:
+            print('FOUND %s LIFTS'%len(ans_list))
+            return ans_list
+
+    def _initial_lift_Omega_new(self, x, a=0, b=1, **kwargs):
+        m = ZZ(4)
+        max_length = kwargs.get('max_length', -1)
+        valuation_range = self._initial_kwargs.pop('valuation_range',[0])
+        sg = self.generators()[-1]
+        x = self.Omega(x)
+        L = x.parent()
+        pi = L.uniformizer()
+        ans_list = []
+        sa = act(sg,a)
+        sb = act(sg,b)
+        H = 1
+        Lx = L['x']
+        t = Lx.gen()
+        for i in range(2):
+            for _, g in self.W.enumerate_group_elements(i):
+                ga = self.Omega(act(g, a))
+                gsa = self.Omega(act(g, sa))
+                gb = self.Omega(act(g, b))
+                gsb = self.Omega(act(g, sb))
+                H *= (t - ga) * (t-gsa) / (t - gb) / (t - gsb)
+
+        ans_list = [L(o) for o, e in (H - x).numerator().roots()]
         if len(ans_list) == 0:
             raise RuntimeError('Could not find initial lift')
         else:
@@ -803,7 +859,11 @@ class MumfordCurve(SageObject):
                 i = next(i for i, o in enumerate(self._roots) if x == o)
                 return self.fixed_points(m)[i].add_bigoh(m)
 
-        initial_lifts = self._initial_lift_Omega(x,a,b,**kwargs)
+        initial_lift = kwargs.pop('initial_lift', None)
+        if initial_lift is None:
+            initial_lifts = self._initial_lift_Omega(x,a,b,**kwargs)
+        else:
+            initial_lifts = [initial_lift]
         for initial_lift in initial_lifts:
             try:
                 sg = self.generators()[-1]
@@ -820,17 +880,32 @@ class MumfordCurve(SageObject):
                         break
                     zold = z
                     z = z - num/den
+                    try:
+                        cval = (z / zold - 1).ordp()
+                        verbose(f'Convergence = {cval}')
+                        if cval >= m :
+                           break
+                    except:
+                        pass
                     if z in iterates\
-                       or (z - zold).valuation() < len(iterates)\
-                       or (z-1).valuation() > m // 2 \
-                       or zold.valuation() != z.valuation():
+                       or (z / zold - 1).ordp() < len(iterates):
+                       # or (z-1).ordp() > m // 2:
+                       # or zold.valuation() != z.valuation():
                         raise RuntimeError('Will not converge')
                     iterates.append(z)
                 if y is None:
                     return z
-                Hz0 = self.H_fc(z, 5, 0, max_length=max_length) # DEBUG the 5
+                Hz0 = self.H_fc(z, 8, 0, max_length=max_length) # DEBUG the 5
                 cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length)))).sqrt()
-                Hz_over_y = FF2(FF(Hz0 / self.Omega(y)))
+                try:
+                    Hz_over_y = FF2(FF(Hz0 / self.Omega(y)))
+                except ValueError:
+                    # raise RuntimeError
+                    print('!!!!!!!! DEBUG THIS !!!!!!!!!!!!!!!')
+                    print(Hz0 / self.Omega(y))
+                    print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
+                    raise RuntimeError
+                    return z
                 if Hz_over_y == cc:
                     ans = z
                 else:
@@ -838,7 +913,8 @@ class MumfordCurve(SageObject):
                     sg = self.generators()[-1]
                     ans = act(sg,z)
                 return ans
-            except RuntimeError:
+            except RuntimeError as e:
+                print(str(e))
                 pass
         raise RuntimeError('Did not converge for any lift')
 
@@ -1097,7 +1173,7 @@ class DiscontinuousGroup(SageObject):
         for i in NN:
             new_num = K(1)
             new_den = K(1)
-            if i >= 3:
+            if i >= 5: # DEBUG! with 3, it sometimes breaks
                 can_stop = True
             for _, g in self.enumerate_group_elements(i):
                 ga = act(g,a)
@@ -1199,3 +1275,51 @@ def find_eigenspace(M, data, target_dimension=2):
    print('Final dimension is', V.dimension())
    print('Need more primes to reach target dimension?')
    return None
+
+
+def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
+    if base is None:
+        base = f.parent().base_ring()
+    x = f.parent().gen()
+    good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
+    rlist = [o for o, e in f.change_ring(base).roots()]
+    if len(rlist) < 5:
+        raise NotImplementedError('Base not extended automatically')
+    if rlist == 5:
+        for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 2], SymmetricGroup(2)])):
+            S = sigma(S0)
+            to_zero, to_one = S
+            Sc = [r for r in rlist if r not in S]
+            assert len(Sc) == 3
+            try:
+                new_r = [frac_trans(o, Infinity, to_zero, to_one) for o in Sc]
+                newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
+            except(NotImplementedError):
+                continue
+            assert newpol == x*(x-1)*prod(x - o for o in new_r)
+            ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
+            print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
+            try:
+                X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
+                return X, iso
+            except AssertionError as e:
+                continue
+    else:
+        for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)])):
+            print('j =',j)
+            S = sigma(S0)
+            to_inf, to_zero, to_one = S
+            Sc = [r for r in rlist if r not in S]
+            assert len(Sc) == 3
+            try:
+                new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
+                newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
+            except(NotImplementedError):
+                continue
+            assert newpol == x*(x-1)*prod(x - o for o in new_r)
+            ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
+            try:
+                X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
+                return X, iso
+            except AssertionError as e:
+                continue

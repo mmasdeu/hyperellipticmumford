@@ -1,8 +1,8 @@
 from discontinuous_groups import *
 
 p = 3
-m = 17
-prec = 50
+m = 25
+prec = 100
 K = Qp(p,prec)
 x = polygen(K)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33;
@@ -20,39 +20,20 @@ phi = L.hom([u**2])
 fL = f.change_ring(L)
 assert len(fL.roots()) == 6
 
-good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
-rlist = [o for o, e in fL.roots()]
-for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)])):
-    print('j =',j)
-    S = sigma(S0)
-    to_inf, to_zero, to_one = S
-    Sc = [r for r in rlist if r not in S]
-    print(Sc)
-    assert(len(Sc) == 3)
-    try:
-        new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-        newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-    except(NotImplementedError):
-        print('OOps')
-        continue
-    print('!!!!')
-    assert newpol == x*(x-1)*prod(x - o for o in new_r)
-    ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-    print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
-    try:
-        X = MumfordCurve(newpol, base = L, embedding=phi)
-        break
-    except AssertionError as e:
-        continue
-
+X, iso = MumfordCurve_from_polynomial(f, base=L, embedding=phi, fixed_points_file=f'nonsplitgl2example_{m}.sobj')
 X.initialize_groups(m)
- 
+# X.save_fixed_points(f'nonsplitgl2example_{m}.sobj')
+
 P = iso(P)
 wP = iso(wP)
 Q = iso(Q)
 wQ = iso(wQ)
 D = [P,wP]
 E = [Q,wQ]
+
+# z0 = 1+u+2*u^3+u^5; xtest = X.F_fc(z0,m,0,1)
+# X.lift_to_Omega((xtest,None), m, initial_lift=z0)
+# X.lift_to_Omega((P[0],None), m)
 
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)

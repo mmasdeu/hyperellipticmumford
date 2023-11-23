@@ -1,33 +1,5 @@
 # https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
 from discontinuous_groups import *
-def mumford_rep_to_div(P, L = None):
-    if L != None:
-      P[0] = P[0].change_ring(L)
-      P[1] = P[1].change_ring(L)
-    a = P[0]
-    rts = a.roots()
-    assert len(rts) == a.degree()
-    divisor = []
-    for rt in rts:
-        x_coord = rt[0]
-        y_coord = P[1](x_coord)
-        divisor.append((x_coord, y_coord))
-    return divisor
-
-def local_cyclotomic_hom(x):
-    try:
-        return ((x.norm()).unit_part()).log() / x.parent().degree()
-    except AttributeError:
-        print(x)
-        assert x != 0
-        return None
-
-def apply_iso_to_divisor(D, iso):
-    return [iso(*P) for P in D]
-
-def apply_iso_to_divisor_list(Dlist, iso):
-    return [(apply_iso_to_divisor(D, iso), nD) for D, nD in Dlist]
-
 
 p = 3
 prec = 50
@@ -62,31 +34,8 @@ b2 = P2[1].change_ring(L)
 can_div1 = [(s1,t1), (s1,-t1)]
 can_div2 = [(s2,t2), (s2,-t2)]
 
+X, iso = MumfordCurve_from_polynomial(f, base=L, embedding=phi, fixed_points_file='gl2.sobj')
 
-good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
-rlist = [o for o, e in f.change_ring(L).roots()]
-for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)]):
-    S = sigma(S0)
-    to_inf, to_zero, to_one = S
-    Sc = [r for r in rlist if r not in S]
-    assert(len(Sc) == 3)
-    try:
-        new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-        newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-    except(NotImplementedError):
-        print('OOps')
-        continue
-    print('!!!!')
-    assert newpol == x*(x-1)*prod(x - o for o in new_r)
-    ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-    print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
-    try:
-        X = MumfordCurve(newpol, base = L, embedding=phi)
-        break
-    except AssertionError as e:
-        continue
-
-X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 m = 30
 X.initialize_groups(m)
 
@@ -96,10 +45,6 @@ X.initialize_groups(m)
 # h2 = <D1 - can_div_1, D2minus - can_div2>
 # h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
-
-a, b = 0, 1
-tt = lambda Dlist : apply_iso_to_divisor_list(Dlist, iso)
-tt0 = lambda D : apply_iso_to_divisor(D, iso)
 
 ##
 z = K.gen()**3 + K.gen() + K.gen()**7+1

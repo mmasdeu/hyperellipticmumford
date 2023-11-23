@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 p = 3
 prec = 80
-L = Qq(p**2,prec,names='a')
+L.<a> = Qq(p**2,prec)
 x = polygen(L)
 f = 16*x^6 - 72*x^5 + 37*x^4 + 114*x^3 - 35*x^2 - 24*x
 P1 = [x^2 - 2*x + 1, -11*x + 5]
@@ -20,7 +20,7 @@ D2 = mumford_rep_to_div(P2, L)
 D1minus = D1.minus()
 D2minus = D2.minus()
 
-assert fL(s1).is_square() 
+assert fL(s1).is_square()
 assert fL(s2).is_square()
 t1 = fL(s1).square_root()
 t2 = fL(s2).square_root()
@@ -54,14 +54,14 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
     ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
     print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
     try:
-        #X = MumfordCurve(newpol, base = L, embedding=phi)
-        X = MumfordCurve(newpol, base = L)
+        X = MumfordCurve(newpol, base = L, embedding=phi)
+        # X = MumfordCurve(newpol, base = L)
         break
-    except AssertionError as e:
+    except ValueError as e:
         print('OOOhh!')
         continue
 
-X = MumfordCurve(newpol, base = L, embedding=phi)
+X = MumfordCurve(newpol, base = L)
 m = 10
 X.initialize_groups(m)
 

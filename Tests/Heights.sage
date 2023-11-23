@@ -1,7 +1,7 @@
 from discontinuous_groups import *
 
 pp = 5
-prec = 15
+prec = 20
 K = Qp(pp,prec)
 m = 11
 
@@ -10,6 +10,13 @@ pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
 X = MumfordCurve(pol, K)
 X.initialize_groups(m)
+
+
+### Test lifting
+z = X.lift_to_Omega(X.lift_x(7,m),m,max_length=8)
+
+# z = 3 + 5^2 + 4*5^4 + 5^5 + 4*5^6 + 5^7 + 2*5^10 + 4*5^11 + 3*5^12 + O(5^13)
+X._initial_lift_Omega(7)
 
 # First test: points defined over Qp, no Weierstrass points
 D = [X.lift_x(7), X.lift_x(10)]
