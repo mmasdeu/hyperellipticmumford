@@ -765,7 +765,9 @@ class MumfordCurve(SageObject):
     def _initial_lift_Omega(self, x, a=0, b=1, **kwargs):
         m = ZZ(4)
         max_length = kwargs.get('max_length', -1)
-        valuation_range = self._initial_lift_Omega_slopes(x, a=a, b=b, **kwargs)
+        valuation_range = kwargs.pop('valuation_range', None)
+        if valuation_range is None:
+            valuation_range = self._initial_lift_Omega_slopes(x, a=a, b=b, **kwargs)
         # valuation_range = kwargs.pop('valuation_range',[0])
         sg = self.generators()[-1]
         x = self.Omega(x)
@@ -831,7 +833,6 @@ class MumfordCurve(SageObject):
 
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
-        max_length = kwargs.get('max_length', -1)
         FF = self.emb.codomain().residue_field()
         if FF.degree() > 2:
             raise NotImplementedError
@@ -865,28 +866,32 @@ class MumfordCurve(SageObject):
         else:
             initial_lifts = [initial_lift]
         for initial_lift in initial_lifts:
+            numordp = -1000000000
             try:
                 sg = self.generators()[-1]
                 z = self.Omega(initial_lift)
                 iterates = []
                 while True:
                     verbose(f'{z = }')
-                    A, B = self.W.theta(z, m, a, b, max_length=max_length, derivative=True, s=sg)
+                    A, B = self.W.theta(z, m, a, b, derivative=True, s=sg, **kwargs)
                     num = self.Omega(A) - x
+                    if num.ordp() < numordp:
+                        raise RuntimeError('Will not converge (moving away)')
+                    numordp = num.ordp()
                     den = self.Omega(B)
                     verbose(f'{num = }')
                     verbose(f'{den = }')
-                    if num == ZZ(0):
+                    if num == 0 or num.ordp() >= m:
                         break
                     zold = z
                     z = z - num/den
-                    try:
-                        cval = (z / zold - 1).ordp()
-                        verbose(f'Convergence = {cval}')
-                        if cval >= m :
-                           break
-                    except:
-                        pass
+                    # try:
+                    #     cval = (z / zold - 1).ordp()
+                    #     verbose(f'Convergence = {cval}')
+                    #     if cval >= m :
+                    #        break
+                    # except:
+                    #     pass
                     if z in iterates\
                        or (z / zold - 1).ordp() < len(iterates):
                        # or (z-1).ordp() > m // 2:
@@ -895,8 +900,8 @@ class MumfordCurve(SageObject):
                     iterates.append(z)
                 if y is None:
                     return z
-                Hz0 = self.H_fc(z, 8, 0, max_length=max_length) # DEBUG the 5
-                cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, max_length=max_length)))).sqrt()
+                Hz0 = self.H_fc(z, 8, 0, **kwargs) # DEBUG the 5
+                cc = FF2(FF(self.Omega(self.scaling_factor(m, a, b, **kwargs)))).sqrt()
                 try:
                     Hz_over_y = FF2(FF(Hz0 / self.Omega(y)))
                 except ValueError:
@@ -1135,6 +1140,8 @@ class DiscontinuousGroup(SageObject):
         derivative = kwargs.pop('derivative', False)
         # print(f'{derivative = }')
         max_length = kwargs.get('max_length', -1)
+        min_length = kwargs.get('min_length', 5)
+        # verbose(f'{min_length = }')
         base_field = kwargs.get('base_field', None)
         # verbose(f'Theta, {m = }, {max_length = }, {derivative = }')
         try:
@@ -1173,7 +1180,7 @@ class DiscontinuousGroup(SageObject):
         for i in NN:
             new_num = K(1)
             new_den = K(1)
-            if i >= 5: # DEBUG! with 3, it sometimes breaks
+            if i >= min_length:
                 can_stop = True
             for _, g in self.enumerate_group_elements(i):
                 ga = act(g,a)
@@ -1323,3 +1330,21 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
                 return X, iso
             except AssertionError as e:
                 continue
+
+
+# computes the p-adic L-invariant
+# A = <gamma_1,gamma_1>
+# B = <gamma_1,gamma_2>
+# D = <gamma_2,gamma_2>
+# Tmatrix is the matrix of the T_ell operator with respect to the basis (gamma_1,gamma_2)
+# the output is (a,b), where L_p = a + bT
+def p_adic_l_invariant(A,B, Tmatrix):
+    return p_adic_l_invariant_additive(A.log(0),B.log(0),A.ordp(),B.ordp(),Tmatrix)
+
+def p_adic_l_invariant_additive(logA,logB, alpha, beta, Tmatrix):
+    K = logA.parent()
+    logA, logB = K(logA), K(logB)
+    x,y,z,t = Tmatrix.change_ring(K).list()
+    M = Matrix(K,2,2,[alpha,x*alpha+z*beta,beta, y*alpha+t*beta])
+    n  = Matrix(K,2,1,[logA, logB])
+    return M.solve_right(n).list()

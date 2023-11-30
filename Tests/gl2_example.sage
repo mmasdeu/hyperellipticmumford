@@ -13,14 +13,15 @@ P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 s1 = 3
 s2 = 5
+Div = Divisors(L.cartesian_product(L))
 
 fL = f.change_ring(L)
 assert len(fL.roots()) == 6
 
 D1 = mumford_rep_to_div(P1, L)
 D2 = mumford_rep_to_div(P2, L)
-D1minus = [(t[0], -t[1]) for t in D1]
-D2minus = [(t[0], -t[1]) for t in D2]
+D1minus = D1.minus()
+D2minus = D2.minus()
 assert fL(s1).is_square()
 assert fL(s2).is_square()
 t1 = fL(s1).square_root()
@@ -31,8 +32,8 @@ a2 = P2[0].change_ring(L)
 b1 = P1[1].change_ring(L)
 b2 = P2[1].change_ring(L)
 
-can_div1 = [(s1,t1), (s1,-t1)]
-can_div2 = [(s2,t2), (s2,-t2)]
+can_div1 = Div((s1,t1)) + Div((s1,-t1))
+can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 X, iso = MumfordCurve_from_polynomial(f, base=L, embedding=phi, fixed_points_file='gl2.sobj')
 
@@ -47,32 +48,38 @@ X.initialize_groups(m)
 # Note that the heights are independent of changes of model.
 
 ##
-z = K.gen()**3 + K.gen() + K.gen()**7+1
+a=0;b=1
+u = K.gen()
+# z = 1 + u + u^3 + u^7
+# z = 1 + u^2 + 2*u^5
+# z = u + u^6 + 2*u^7
+# z = 2 + u + u^2 + u^3
+z = u^-1 + 1 + u + u^3 + u^5
 x = X.F_fc(z,30, a,b)
-# print(f'Initial lift = {X._initial_lift_Omega(x, m=10)}')
-z1 = X.lift_to_Omega((x,None), 30,a,b)
+y = X.H_fc(z,30, a,max_length=20)
+sc = X.scaling_factor(30, a, b, max_length=20)
+# y^2 == sc * f(x)
+z1 = X.lift_to_Omega((x,None), 20,a,b)
 sg = X.generators()[-1]
 z2 = act(sg, z1)
-print((X.F_fc(z1,30, a, b) - x).valuation())
-print((z1 - z).valuation())
-print((z2 - z).valuation())
+print((X.F_fc(z1,30,a,b) - x).valuation())
+print((X.F_fc(z2,30,a,b) - x).valuation())
 
+###
+x,y = (D1-can_div1).apply_map(iso).as_list_of_differences()[0][0]
+# X.lift_to_Omega((x,None), 30, a,b)
+z1 = X.lift_to_Omega((x,None),15,a,b,initial_lift=z)
+sg = X.generators()[-1]
+z2 = act(sg, z1)
+x1 = X.F_fc(z1, 20,a,b,max_length=20)
+x2 = X.F_fc(z2, 20,a,b,max_length=20)
+y10 = X.H_fc(z1,15,a)
 
-h1 = 0
-for D in zip(tt0(D1), tt0(can_div1)):
-    for E in zip(tt0(D1minus), tt0(can_div2)):
-        print('...')
-        h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=6)
+#####
+h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
+h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
+h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
 
-
-# To debug: try lifting examples where we know the z
-# Key is probably to have a good initial lift:
-# - how many digits are needed (1 is not enough)
-# - what about valuation_range?
-
-h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h3 = X.height_list(tt([(D2, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 
 # The sum of the heights away from 3 are (up to consistent sign):
 # [ -19874553409459*3 + O(3^30), 

@@ -39,32 +39,7 @@ can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 
-
-good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
-rlist = [o for o, e in f.change_ring(L).roots()]
-for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)])):
-    print('j =',j)
-    S = sigma(S0)
-    to_inf, to_zero, to_one = S
-    Sc = [r for r in rlist if r not in S]
-    print(Sc)
-    assert(len(Sc) == 3)
-    try:
-        new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-        newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-    except(NotImplementedError):
-        print('OOps')
-        continue
-    print('!!!!')
-    assert newpol == x*(x-1)*prod(x - o for o in new_r)
-    ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-    print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
-    try:
-        X = MumfordCurve(newpol, base = L)
-        break
-    except AssertionError as e:
-        continue
-
+X, iso = MumfordCurve_from_polynomial(f, base=L)
 X.initialize_groups(m)
 
 # For the regulator, we need the following heights:
