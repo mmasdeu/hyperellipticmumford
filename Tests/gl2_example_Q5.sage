@@ -64,6 +64,11 @@ index = 4
 # <P1,P2> has index 4 in J(Q)/tors
 regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
 # 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
+#
+# L-value:  2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + O(5^8) (or some rational
+# multiple...)
+
+
 
 # intersections:
 #[ [ 3, 4 ], [ 2, -2 ] ], [ [ 3, 2 ] ], [ [ 3, -1 ], [ 53, 1 ], [ 7, -1 ], [ 11, -1 ] ]
