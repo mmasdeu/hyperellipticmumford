@@ -7,6 +7,17 @@ prec = 40
 L = Qp(p,prec)
 x = polygen(L)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
+
+
+X, iso = MumfordCurve_from_polynomial(f, base=L)
+X.initialize_groups(m)
+
+# For the regulator, we need the following heights:
+# h1 = <D1 - can_div_1, D1minus - can_div2>
+# h2 = <D1 - can_div_1, D2minus - can_div2>
+# h3 = <D2 - can_div_1, D2minus - can_div2>
+# Note that the heights are independent of changes of model.
+"""
 P1 = [x^2 - 2/3*x + 1/9, 2*x - 5/3]
 P2 = [x^2 - 11/15*x + 1/30, -189/50*x + 26/25] 
 s1 = 1
@@ -38,16 +49,6 @@ b2 = P2[1].change_ring(L)
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-
-X, iso = MumfordCurve_from_polynomial(f, base=L)
-X.initialize_groups(m)
-
-# For the regulator, we need the following heights:
-# h1 = <D1 - can_div_1, D1minus - can_div2>
-# h2 = <D1 - can_div_1, D2minus - can_div2>
-# h3 = <D2 - can_div_1, D2minus - can_div2>
-# Note that the heights are independent of changes of model.
-
 a, b = 0, 1
 
 h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
@@ -65,8 +66,21 @@ index = 4
 regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
 # 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
 #
-# L-value:  2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + 3*5^8 + 3*5^9 + 4*5^10 + 4*5^11 + O(5^12) # (or some rational
-# multiple...)
+"""
+
+reg = 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
+lval = 2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + 3*5^8 + 3*5^9 + 4*5^10 + 4*5^11 + O(5^12) # (correct up to a power of 2...)
+tam = 28 # or a divisor thereof
+# [#ComponentGroup(RegularModel(C, p)) : p in BadPrimes(C)];
+sha = 1 # Computed by Timo. Fits p-adic BSD at p=7 (good ordinary)
+tors = 2
+# TorsionSubgroup(Jacobian(C));
+# Compute A,B,Tmatrix
+linv = p_adic_l_invariant(A, B, Tmatrix)
+
+pbsd_linv = Lval*tors^2 / (sha*reg*tam)
+# Check whether this equals the L-invariant -- up to a rational factor
+
 
 
 
