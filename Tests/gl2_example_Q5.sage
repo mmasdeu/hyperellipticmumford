@@ -65,7 +65,7 @@ index = 4
 regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
 # 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
 #
-# L-value:  2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + O(5^8) (or some rational
+# L-value:  2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + 3*5^8 + 3*5^9 + 4*5^10 + 4*5^11 + O(5^12) # (or some rational
 # multiple...)
 
 
