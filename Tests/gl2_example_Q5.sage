@@ -8,7 +8,6 @@ L = Qp(p,prec)
 x = polygen(L)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
 
-
 X, iso = MumfordCurve_from_polynomial(f, base=L)
 X.initialize_groups(m)
 
@@ -76,9 +75,13 @@ sha = 1 # Computed by Timo. Fits p-adic BSD at p=7 (good ordinary)
 tors = 2
 # TorsionSubgroup(Jacobian(C));
 # Compute A,B,Tmatrix
+A, B = X.periods(m)[0]
+Tmatrix = Matrix(ZZ,2,2,[-1,0,0,-1])
 linv = p_adic_l_invariant(A, B, Tmatrix)
+assert linv[1] == 0
+linv = linv[0]
 
-pbsd_linv = Lval*tors^2 / (sha*reg*tam)
+pbsd_linv = lval*tors^2 / (sha*reg*tam)
 # Check whether this equals the L-invariant -- up to a rational factor
 
 

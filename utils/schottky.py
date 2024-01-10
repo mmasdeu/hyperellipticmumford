@@ -751,17 +751,6 @@ class Ball(Element):
         except ZeroDivisionError:
             inf_in_image = False
 
-        # if self.is_open:
-        #     if (-d / c - x).valuation() > self.radius:
-        #         inf_in_image = True
-        #     else:
-        #         inf_in_image = False
-        # else:
-        #     if (-d / c - x).valuation() >= self.radius:
-        #         inf_in_image = True
-        #     else:
-        #         inf_in_image = False
-
         if inf_in_image:
             gpx = (g.determinant() / c**2).valuation()
             radius = -self.radius + gpx

@@ -54,21 +54,51 @@ u = K.gen()
 # z = 1 + u^2 + 2*u^5
 # z = u + u^6 + 2*u^7
 # z = 2 + u + u^2 + u^3
-z = u^-1 + 1 + u + u^3 + u^5
-x = X.F_fc(z,30, a,b)
-y = X.H_fc(z,30, a,max_length=20)
-sc = X.scaling_factor(30, a, b, max_length=20)
+# z = u^-1 + 1 + u + u^3 + u^5
+zlist = []
+for z0,z1,z2,z3 in tqdm(cartesian_product(4*[range(p)])):
+    z = z0 + z1 * u + z2 * u * u + z3*u*u*u
+    if z == 0:
+        continue
+    try:
+        x = X.F_fc(z,20, a,b)
+    except PrecisionError:
+        continue
+    zlist.append((z,x))
+
+set_verbose(0)
+failures = []
+for i, (z, x) in enumerate(zlist):
+    print(f'{i = }')
+    try:
+        z1 = X.lift_to_Omega((x,None), 20,a,b, max_length=5)
+        print(((X.F_fc(z1, 20, a,b,max_length=6) / x) - 1).valuation())
+        print('...')
+    except (RuntimeError,PrecisionError):
+        failures.append(i)
+
+
+# z, x = zlist[26] # 27, 34, 35, 36, 37, 38, 39, fails as well
+
+# y = X.H_fc(z,20, a,max_length=10)
+# sc = X.scaling_factor(20, a, b, max_length=10)
 # y^2 == sc * f(x)
-z1 = X.lift_to_Omega((x,None), 20,a,b)
+# valuation_range = X._initial_lift_Omega_slopes(x,a,b)
+# initial_lifts = X._initial_lift_Omega(x,a,b,max_length=5)
+
+z = 1 + u^3 + O(u^200)
+x = 2*u^-6 + u^-2 + 1 + u^2 + u^4 + 2*u^6
+set_verbose(1)
+z1 = X.lift_to_Omega((x,None), 20,a,b, max_length=5)#,initial_lift=tuple(initial_lifts))
+
 sg = X.generators()[-1]
 z2 = act(sg, z1)
-print((X.F_fc(z1,30,a,b) - x).valuation())
-print((X.F_fc(z2,30,a,b) - x).valuation())
+# print((X.F_fc(z1,20,a,b) - x).valuation())
+print((X.F_fc(z2,20,a,b) - x).valuation())
 
 ###
 x,y = (D1-can_div1).apply_map(iso).as_list_of_differences()[0][0]
-# X.lift_to_Omega((x,None), 30, a,b)
-z1 = X.lift_to_Omega((x,None),15,a,b,initial_lift=z)
+z1 = X.lift_to_Omega((x,None),15,a,b)
 sg = X.generators()[-1]
 z2 = act(sg, z1)
 x1 = X.F_fc(z1, 20,a,b,max_length=20)

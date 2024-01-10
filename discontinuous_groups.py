@@ -760,7 +760,10 @@ class MumfordCurve(SageObject):
                 gb = self.Omega(act(g, b))
                 gsb = self.Omega(act(g, sb))
                 H *= (t - ga) * (t-gsa) / (t - gb) / (t - gsb)
-        return [ZZ(o) for o in (H-x).numerator().newton_slopes(repetition=False)]
+        Hxnum = (H-x).numerator()
+        Hxnum = Hxnum.monic()
+        verbose(f'{[o.valuation() for o in Hxnum]}')
+        return sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:x.abs())
 
     def _initial_lift_Omega(self, x, a=0, b=1, **kwargs):
         m = ZZ(4)
@@ -779,19 +782,27 @@ class MumfordCurve(SageObject):
             zlist = [initial_lift]
         else:
             zlist = []
-        for z00, z01 in cartesian_product_iterator([L.residue_system() for _ in [0,1]]):
-            z0 = z00.lift_to_precision(self._max_prec) + pi * z01.lift_to_precision(self._max_prec)
-            zlist.extend([pi**i * z0 for i in valuation_range])
-        for z in tqdm(zlist, desc='Trying possible z\'s'):
-            # print(f'Trying with {z = }')
+        # for z00, z01 in cartesian_product_iterator([L.residue_system() for _ in [0,1]]):
+        #     z0 = z00.lift_to_precision(self._max_prec) + pi * z01.lift_to_precision(self._max_prec)
+        #     zlist.extend([pi**i * z0 for i in valuation_range])
+        for i in valuation_range:
+            for z00 in L.residue_system():
+                z0 = z00.lift_to_precision(self._max_prec)
+                zlist.append(pi**i * z0)
+
+        for z in tqdm(zlist, desc='Trying possible zs'):
+            verbose(f'Trying with {z = }')
             try:
                 A, B = self.W.theta(z,m,a,b,max_length=max_length, derivative=True, s=sg)
                 num = A - A.parent()(x)
                 den = B
             except (ZeroDivisionError, PrecisionError):
                 continue
+            ans_list.append(z) # DEBUG
+            continue # DEBUG
             # Check Hensel condition
-            if num.abs() < den.abs()**2 and num != 0: # DEBUG
+            verbose(f'{num = }, {den = }')
+            if num.abs() < den.abs()**2: # DEBUG
                 verbose('Found lift: %s'%z)
                 verbose(f' {num = } {num.abs() = }')
                 verbose(f' {den = } {den.abs()**2 = }')
@@ -893,9 +904,13 @@ class MumfordCurve(SageObject):
                     # except:
                     #     pass
                     if z in iterates\
-                       or (z / zold - 1).ordp() < len(iterates):
+                       or (z / zold - 1).valuation() < 2*len(iterates): # DEBUG the 2
                        # or (z-1).ordp() > m // 2:
                        # or zold.valuation() != z.valuation():
+                        print(f'{z = } {zold = }')
+                        print(f'{z / zold -1 = }')
+                        print(f'{(z / zold - 1).valuation() = }')
+                        print(f'{len(iterates) = }')
                         raise RuntimeError('Will not converge')
                     iterates.append(z)
                 if y is None:
@@ -1309,7 +1324,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X, iso
-            except AssertionError as e:
+            except (AssertionError, ValueError) as e:
                 continue
     else:
         for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)])):
@@ -1328,7 +1343,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X, iso
-            except AssertionError as e:
+            except (AssertionError, ValueError) as e:
                 continue
 
 
