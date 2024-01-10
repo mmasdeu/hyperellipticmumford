@@ -66,8 +66,8 @@ regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
 # 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
 #
 """
-
-reg = 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
+gamma = L(1+p)
+reg_gamma = (4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13))/log(gamma)^2
 lval = 2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + 3*5^8 + 3*5^9 + 4*5^10 + 4*5^11 + O(5^12) # (correct up to a power of 2...)
 tam = 28 # or a divisor thereof
 # [#ComponentGroup(RegularModel(C, p)) : p in BadPrimes(C)];
@@ -80,8 +80,11 @@ Tmatrix = Matrix(ZZ,2,2,[-1,0,0,-1])
 linv = p_adic_l_invariant(A, B, Tmatrix)
 assert linv[1] == 0
 linv = linv[0]
+linv = 2*5 + 4*5^3 + 4*5^7 + 4*5^8 + 4*5^9 + 3*5^10 + 2*5^11 + O(5^12)
+linv_gamma = linv/(log(gamma))
 
-pbsd_linv = lval*tors^2 / (sha*reg*tam)
+pbsd_linv = lval*tors^2 / (sha*reg_gamma*tam)
+quo = pbsd_linv/linv_gamma
 # Check whether this equals the L-invariant -- up to a rational factor
 
 
