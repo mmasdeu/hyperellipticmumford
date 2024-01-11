@@ -1268,8 +1268,7 @@ class DiscontinuousGroup(SageObject):
 
 def mumford_rep_to_div(P, L = None):
     if L != None:
-      P[0] = P[0].change_ring(L)
-      P[1] = P[1].change_ring(L)
+        P = (P[0].change_ring(L), P[1].change_ring(L))
     a = P[0]
     rts = a.roots()
     #assert len(rts) == a.degree()  # fails for multiple roots

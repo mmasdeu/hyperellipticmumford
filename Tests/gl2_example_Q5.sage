@@ -17,8 +17,8 @@ X.initialize_groups(m)
 # h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
 """
-P1 = [x^2 - 2/3*x + 1/9, 2*x - 5/3]
-P2 = [x^2 - 11/15*x + 1/30, -189/50*x + 26/25] 
+P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)
+P2 = (x^2 - 11/15*x + 1/30, -189/50*x + 26/25)
 s1 = 1
 s2 = 2
 Div = Divisors(L.cartesian_product(L))
@@ -33,11 +33,9 @@ D2 = mumford_rep_to_div(P2, L)
 D1minus = D1.minus()
 D2minus = D2.minus()
 
-#assert fL(s1).is_square() # PrecisionError: The coefficient of x^0 has not enough precision
+assert fL(s1).is_square()
 assert fL(s2).is_square()
-#t1 = fL(s1).square_root()  # PrecisionError: The coefficient of x^0 has not enough precision
-# fl(s1) = 5^2
-t1 = L(5)
+t1 = fL(s1).square_root()
 t2 = fL(s2).square_root()
 
 a1 = P1[0].change_ring(L)
@@ -50,14 +48,14 @@ can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 a, b = 0, 1
 
-h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
-h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 2*5^2 + 2*5^3 + 5^4 + 5^5 + 4*5^6 + 4*5^8 + 4*5^9 + 2*5^10 + O(5^12)
-h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 3*5^2 + 2*5^3 + 4*5^4 + 2*5^5 + 5^6 + 2*5^9 + 2*5^10 + 4*5^11 + O(5^12)
+hP1P1 = -X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
+hP1P2 = -X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 2*5^2 + 2*5^3 + 5^4 + 5^5 + 4*5^6 + 4*5^8 + 4*5^9 + 2*5^10 + O(5^12)
+hP2P2 = -X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 3*5^2 + 2*5^3 + 4*5^4 + 2*5^5 + 5^6 + 2*5^9 + 2*5^10 + 4*5^11 + O(5^12)
 
-print(f'{h1 = }')
-print(f'{h2 = }')
-print(f'{h3 = }')
-heights_at_p = [h1,h2,h3]
+print(f'{hP1P1 = }')
+print(f'{hP1P2 = }')
+print(f'{hP2P2 = }')
+heights_at_p = [hP1P1,hP1P2,hP2P2]
 away_heights = [L(71347154923141839458*5), L( -34902326221988805838*5), L( 77041676323532064217*5)]
 heights = [heights_at_p[i]+away_heights[i] for i in range(3)]
 index = 4
