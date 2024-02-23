@@ -20,8 +20,8 @@ assert len(fL.roots()) == 6
 
 D1 = mumford_rep_to_div(P1, L)
 D2 = mumford_rep_to_div(P2, L)
-D1minus = D1.minus()
-D2minus = D2.minus()
+D1minus = minus(D1)
+D2minus = minus(D2)
 assert fL(s1).is_square()
 assert fL(s2).is_square()
 t1 = fL(s1).square_root()

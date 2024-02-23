@@ -28,10 +28,10 @@ assert len(fL.roots()) >= 5
 
 #D1 = mumford_rep_to_div(P1, L)  # PrecisionError: The coefficient of x^0 has not enough precision
 
-D1 = 2 * Div((L(1/3),-1)) # computed in magma
+D1 = 2 * Div((L(1/3),L(-1))) # computed in magma
 D2 = mumford_rep_to_div(P2, L)
-D1minus = D1.minus()
-D2minus = D2.minus()
+D1minus = minus(D1)
+D2minus = minus(D2)
 
 assert fL(s1).is_square()
 assert fL(s2).is_square()

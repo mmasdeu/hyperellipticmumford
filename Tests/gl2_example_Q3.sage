@@ -9,16 +9,14 @@ P1 = [x^2 - 2*x + 1, -11*x + 5]
 P2 = [x^2 - 51/20*x + 5/4, 186/25*x - 6]
 s1 = 2
 s2 = 4
-phi = L.hom([L.gen()])
-
 
 fL = f.change_ring(L)
 assert len(fL.roots()) >= 5
 
 D1 = 2*mumford_rep_to_div(P1, L)
 D2 = mumford_rep_to_div(P2, L)
-D1minus = D1.minus()
-D2minus = D2.minus()
+D1minus = minus(D1)
+D2minus = minus(D2)
 
 assert fL(s1).is_square()
 assert fL(s2).is_square()
@@ -34,37 +32,9 @@ Div = Divisors(L.cartesian_product(L))
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-
-good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
-rlist = [o for o, e in f.change_ring(L).roots()]
-for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)]):
-    S = sigma(S0)
-    to_inf, to_zero, to_one = S
-    Sc = [r for r in rlist if r not in S]
-    print(Sc)
-    assert len(Sc) == 3 and len(S) == 3
-    try:
-        new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-        newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-    except NotImplementedError:
-        print('OOps')
-        continue
-    print('!!!!')
-    assert newpol == x*(x-1)*prod(x - o for o in new_r)
-    ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-    print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
-    try:
-        X = MumfordCurve(newpol, base = L, embedding=phi)
-        # X = MumfordCurve(newpol, base = L)
-        break
-    except ValueError as e:
-        print('OOOhh!')
-        continue
-
-X = MumfordCurve(newpol, base = L)
+X, iso = MumfordCurve_from_polynomial(f, base=L, fixed_points_file='fixed_points_gl2_example_Q3.sobj')
 m = 10
 X.initialize_groups(m)
-
 
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>
@@ -77,6 +47,10 @@ a, b = 0, 1
 h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+
+# h1 = 3 + 2*3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 2*3^10 + O(3^11)
+# h2 = 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 3^7 + 3^8 + 2*3^9 + O(3^11)
+# h3 = 2*3 + 2*3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 3^6 + 3^7 + 3^9 + 2*3^10 + O(3^11)
 
 heights_at_p = [h1,h2,h3]
 # The sum of the heights away from 3 are:

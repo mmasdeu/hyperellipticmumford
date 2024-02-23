@@ -1,37 +1,30 @@
 from discontinuous_groups import *
 
 pp = 5
-prec = 20
+prec = 100
 K = Qp(pp,prec)
-m = 11
+m = 20
 
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(pol, K)
+X = MumfordCurve(pol, K)#, fixed_points_file='testing.sobj')
 X.initialize_groups(m)
 
-
-### Test lifting
-z = X.lift_to_Omega(X.lift_x(7,m),m,max_length=8)
-
-# z = 3 + 5^2 + 4*5^4 + 5^5 + 4*5^6 + 5^7 + 2*5^10 + 4*5^11 + 3*5^12 + O(5^13)
-X._initial_lift_Omega(7)
-
 # First test: points defined over Qp, no Weierstrass points
-D = [X.lift_x(7), X.lift_x(10)]
-E = [X.lift_x(-3), X.lift_x(-18)]
+D = [X.lift_x(7,m), X.lift_x(10,m)]
+E = [X.lift_x(-3,m), X.lift_x(-18,m)]
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
-assert ht1 == ht2
-ht1
+assert ht1.is_equal_to(ht2,m)
+ht1 # 2*5 + 4*5^2 + 3*5^3 + 3*5^5 + 2*5^7 + O(5^8)
 
 ## Second test: points defined over Qp, no Weierstrass points --
 ## Computed but height not symmetric
-x = [1,0]
-y = [0,0]
+x = (K(1),K(0))
+y = (K(0),K(0))
 E = [x,y]
-X.lift_to_Omega(m, -5,0) # Does not work now
+# X.lift_to_Omega((K(-5),None), m, -5,a=0,b=1)
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht1 # 2*5 + 5^2 + 3*5^3 + 2*5^4 + O(5^5)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
@@ -50,3 +43,23 @@ D = [X.lift_x(7), X.lift_x(10)]
 E = [X.lift_x(L(3)), X.lift_x(-18)]
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
+
+## Sanity check 0: test equation
+from darmonpoints.padicperiods import *
+fp = X.fixed_points(m)
+roots = [X.F_fc(z,m,0,1) for z in fp]
+
+## Sanity check: test periods
+# [[Ag, Bg], [_, Dg]] = X.periods(20)
+# q1inv = (Bg * Dg) ** -1
+# q2inv = (Bg * Ag) ** -1
+# q3inv = Bg
+[[q1, q2], [q22, q3]] = X.periods(15)
+p1 = q1.sqrt()
+p2 = q2.sqrt()
+p3 = q3.sqrt()
+xv = xvec_padic(p1, p2, p3, q1, q2, q3, 15)
+j1, j2, j3 = igusa_clebsch_absolute_from_xvec(xv)
+
+Hf = HyperellipticCurve(pol)
+j1g, j2g, j3g = Hf.absolute_igusa_invariants_wamelen()

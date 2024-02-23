@@ -1,5 +1,6 @@
 # https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
 from discontinuous_groups import *
+from darmonpoints.padicperiods import *
 
 p = 5
 m = 20
@@ -23,8 +24,8 @@ assert len(fL.roots()) >= 5
 
 D1 = 2 * Div((L(1/3),-1)) # computed in magma
 D2 = mumford_rep_to_div(P2, L)
-D1minus = D1.minus()
-D2minus = D2.minus()
+D1minus = minus(D1)
+D2minus = minus(D2)
 
 t1 = L(5)
 t2 = fL(s2).sqrt()
@@ -49,3 +50,14 @@ eps = prod(F(P[0])**n for P, n in (D1minus-can_div2))
 
 assert h1+eps.log() == h1prime
 
+
+## Sanity check: test periods
+[[q1inv, q2inv], [_, q3inv]] = X.periods(20)
+p1 = q1inv.sqrt()
+p2 = q2inv.sqrt()
+p3 = q3inv.sqrt()
+Js = set([])
+jlist = igusa_clebsch_absolute_from_xvec(xvec_padic(p1, p2, p3, q1inv, q2inv, q3inv, 20))
+
+Hf = HyperellipticCurve(f)
+j1g, j2g, j3g = Hf.absolute_igusa_invariants_kohel()

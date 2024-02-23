@@ -1,9 +1,9 @@
 from discontinuous_groups import *
 
 pp = 5
-prec = 30
+prec = 100
 K = Qp(pp,prec)
-m = 13
+m = 20
 
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
