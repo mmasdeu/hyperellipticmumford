@@ -9,6 +9,7 @@ g = f.change_ring(Qp(p,50)).factor()[3][0]
 L.<w> = Qp(3,prec).extension(g) # deg 2
 K.<u> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
 phi = L.hom([u**2])
+K.register_coercion(phi)
 P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 s1 = 3
@@ -35,7 +36,7 @@ b2 = P2[1].change_ring(L)
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, embedding=phi, fixed_points_file='gl2.sobj')
+X, iso = MumfordCurve_from_polynomial(f, base=K, embedding=K.hom([K.gen()]), fixed_points_file = 'fixed_points_gl2_example_30.sobj')
 
 m = 30
 X.initialize_groups(m)
@@ -46,6 +47,12 @@ X.initialize_groups(m)
 # h2 = <D1 - can_div_1, D2minus - can_div2>
 # h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
+
+#####
+h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
+h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
+h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
+
 
 ##
 a=0;b=1
@@ -105,10 +112,6 @@ x1 = X.F_fc(z1, 20,a,b,max_length=20)
 x2 = X.F_fc(z2, 20,a,b,max_length=20)
 y10 = X.H_fc(z1,15,a)
 
-#####
-h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
-h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
-h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
 
 
 # The sum of the heights away from 3 are (up to consistent sign):

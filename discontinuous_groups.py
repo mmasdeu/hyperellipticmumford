@@ -564,7 +564,11 @@ class MumfordCurve(SageObject):
                 if t < 7: # DEBUG
                     Th = lambda z : self.W.theta_naive(t,a=0,b=1,z=z,max_length=t) * self.W.theta_naive(t-1, a=sg0, b=sg1, z=z,max_length=t)
                 else:
-                    Th = self.W.theta(t, a=0,b=1,s=sg, improve=True)
+                    try:
+                        Th = self.W.theta(t, a=0,b=1,s=sg, improve=True)
+                        print('.')
+                    except (AssertionError, RuntimeError):
+                        Th = lambda z : self.W.theta_naive(t,a=0,b=1,z=z,max_length=t) * self.W.theta_naive(t-1, a=sg0, b=sg1, z=z,max_length=t)
             except PrecisionError:
                 continue
             try:
@@ -629,31 +633,6 @@ class MumfordCurve(SageObject):
     def genus(self):
         return ZZ((len(self._fixed_points[0])+3)//2) - 1
 
-    def cocycle(self, g, z, m, a=ZZ(0), b=ZZ(1)): # Answer shouldn't depend on z
-        generators = self.generators(m)
-        sg = generators[-1]
-        F = lambda o : self.W.theta(m, a, b, s=sg, z=o)
-        return F(act(g,z)) / F(z)
-
-    def check_cocycle_invariance(self, z = None, a = 0, b = 1):
-        r'''
-
-        TESTS ::
-
-        sage: X = MumfordCurve(x*(x-1)*(x+5)*(x-125)*(x-195), Qp(5, 20))
-        sage: X.initialize_groups(10)
-        sage: X.check_cocycle_invariance()
-        The following should all be "large" valuations:
-        [11, 12, 12]
-
-        '''
-        gens = self.generators()
-        if z is None:
-            K = self.base_field()
-            z = 7 * self.good_a() - 2
-        print('The following should all be "large" valuations:')
-        print([(self.cocycle(s, z, 10, a, b) - 1).valuation() for s in gens])
-
     def F_fc(self, z, m, a, b, **kwargs):
         """
         TO DO: MODIFY the explanation
@@ -681,9 +660,7 @@ class MumfordCurve(SageObject):
             return ans.add_bigoh(m)
 
     def H_fc(self, z, m, **kwargs):
-        ag = ZZ(1)
-        bg = Infinity
-        G = self.W.theta_naive(m, a=bg, b=ag, z=z)
+        G = self.W.theta_naive(m, a=Infinity, b=ZZ(1), z=z)
         return G * self.H_fc0(z,m)
 
     def H_fc0(self, z, m):
@@ -695,15 +672,24 @@ class MumfordCurve(SageObject):
         g = self.genus()
         assert len(fixed_points) == 2*g
         ag = ZZ(1)
-        dg = Wgens[0]**3 # DEBUG Wgens[0]**3
-        D = sum((DK(act(dg,P)) for P in fixed_points), (-len(fixed_points))*DK(act(dg,K(ag))))
-        G = self.W.theta(m,a=D,b=None,z=z)
+        G = 1
+        for P in fixed_points:
+            G *= self.W.theta_naive(m, a=P, b = ag, z=z)
         return (u * G).add_bigoh(m)
 
     def c_factor(self, m, a, b, w, **kwargs):
-        Ua = self.W.u_function(w, prec=m, z=a,**kwargs)
-        Ub = self.W.u_function(w, prec=m, z=b,**kwargs)
-        return Ua / Ub
+        verbose(f'{a = }')
+        verbose(f'{b = }')
+        a0, wa = self.W.to_fundamental_domain(a)
+        b0, wb = self.W.to_fundamental_domain(b)
+        ww = self.W.word_problem(w)
+        ans = self.W.period(wa,ww, m, **kwargs) / self.W.period(wb,ww, m, **kwargs)
+        verbose(f'{ans = }')
+        verbose(f'{a0 = }')
+        verbose(f'{b0 = }')
+        Ua = self.W.u_function(w, prec=m, z=a0,recursive=True,**kwargs)
+        Ub = self.W.u_function(w, prec=m, z=b0,recursive=True,**kwargs)
+        return ans * Ua / Ub
 
     def polynomial(self, m, a=ZZ(0), b=ZZ(1), **kwargs):
         K = self.base_field() #Omega
@@ -726,9 +712,9 @@ class MumfordCurve(SageObject):
         '''
         verbose(f'{a = } {b = }')
         if z is None:
-            z = 21313551 * self.good_a() - 12343 # DEBUG
+            z = 123451 * self.good_a() - 12343 # DEBUG
         Ffc = self.Omega(self.F_fc(z, m, a, b, max_length=max_length))
-        ans = self.H_fc(z, m)**2 / self.polynomial(m,a,b).change_ring(self.Omega)(Ffc)
+        ans = self.H_fc(z, m)**2 / self.polynomial(m,a,b).change_ring(self.emb)(Ffc)
         return ans.add_bigoh(m)
 
     def _initial_lift_Omega_slopes(self, x, a=0, b=1, irange=2, **kwargs):
@@ -775,7 +761,7 @@ class MumfordCurve(SageObject):
         for i in valuation_range:
             for z00 in L.residue_system():
                 z0 = z00.lift_to_precision(self._max_prec)
-                zlist.append(pi**i * z0)
+                zlist.append(pi**i * (z0+pi)) # DEBUG the 5
         return zlist
         for z in tqdm(zlist, desc='Trying possible zs'):
             verbose(f'Trying with {z = }')
@@ -842,9 +828,17 @@ class MumfordCurve(SageObject):
             FF2 = FF
         verbose(f'{a = } {b = }')
         verbose(f'{xy = }')
-        x = self.Omega(xy[0])
-        y = xy[1]
-        pol = self.polynomial(m, a, b).change_ring(self.Omega)
+        x, y = xy
+        try:
+            x = self.emb(x)
+        except TypeError:
+            pass
+        if y is not None:
+            try:
+                y = self.emb(xy[1])
+            except TypeError:
+                pass
+        pol = self.polynomial(m, a, b).change_ring(self.emb)
         px = pol(x)
         if y is not None:
             y = self.Omega(y)
@@ -893,8 +887,25 @@ class MumfordCurve(SageObject):
                     iterates.append(z)
                 if y is None:
                     return z
-                Hz0 = self.H_fc(z, 5, **kwargs) # DEBUG the 5
-                cc = FF2(FF(self.Omega(self.scaling_factor(5, a, b, **kwargs)))).sqrt()
+                # print('!!!')
+                prec_aux = 5
+                try:
+                    Hz0 = self.H_fc(z, prec_aux, **kwargs) # DEBUG the 5
+                    while Hz0 == 0:
+                        prec_aux += 1
+                        Hz0 = self.H_fc(z, prec_aux, **kwargs)
+                except Exception as e:
+                    print(e)
+                    assert 0
+                # print(Hz0)
+                scaling_factor = self.scaling_factor(5, a, b, **kwargs)
+                # print(scaling_factor)
+                while scaling_factor.valuation() < 0:
+                    zaux = x.parent().random_element()
+                    scaling_factor = self.scaling_factor(5,a,b,z=zaux)
+                cc = FF2(FF(self.Omega(scaling_factor))).sqrt()
+                # print(cc)
+                # print('=========')
                 try:
                     Hz_over_y = FF2(FF(Hz0 / self.Omega(y)))
                 except ValueError:
@@ -914,6 +925,7 @@ class MumfordCurve(SageObject):
             except (RuntimeError, PrecisionError) as e:
                 verbose(str(e))
                 pass
+        print(f'{xy = }')
         raise RuntimeError('Did not converge for any lift')
 
     @cached_method
@@ -1039,8 +1051,17 @@ class MumfordCurve(SageObject):
         x_lift = self.lift_to_Omega(x, m, **kwargs)
         y_lift = self.lift_to_Omega(y, m, **kwargs)
 
+        verbose(f'{d_lift = }')
+        verbose(f'{e_lift = }')
+        verbose(f'{x_lift = }')
         num = self.W.theta(m, d_lift, e_lift, z=x_lift, **kwargs)
+        verbose(f'{num = }')
+
+        verbose(f'{d_lift = }')
+        verbose(f'{e_lift = }')
+        verbose(f'{y_lift = }')
         den = self.W.theta(m, d_lift, e_lift, z=y_lift, **kwargs)
+        verbose(f'{den = }')
         try:
             first_term = rho(num/den)
         except ValueError:
@@ -1050,7 +1071,12 @@ class MumfordCurve(SageObject):
         Wgens = self.gens_W
         mat_adj = mat.adjugate()
         chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen, **kwargs)) for gen in Wgens])*mat_adj).list()
-        second_term = sum([chis[i]*rho(self.c_factor(m, d_lift, e_lift, Wgens[i], **kwargs)) for i in range(g)])
+        cfactors = []
+        for i in range(g):
+            cf = self.c_factor(m, d_lift, e_lift, Wgens[i], **kwargs)
+            verbose(f'{cf = }')
+            cfactors.append(cf)
+        second_term = sum([chi * rho(cf) for chi, cf in zip(chis, cfactors)])
         print(f'{mat = }')
         print(f'{mat_adj = }')
         second_term /= mat.determinant()
@@ -1300,7 +1326,6 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
                 continue
     else:
         for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)])):
-            print('j =',j)
             S = sigma(S0)
             to_inf, to_zero, to_one = S
             Sc = [r for r in rlist if r not in S]

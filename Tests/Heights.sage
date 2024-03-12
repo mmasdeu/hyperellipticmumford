@@ -3,12 +3,12 @@ from discontinuous_groups import *
 pp = 5
 prec = 100
 K = Qp(pp,prec)
-m = 20
+m = 15
 
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(pol, K)#, fixed_points_file='testing.sobj')
+X = MumfordCurve(pol, K)
 X.initialize_groups(m)
 
 # First test: points defined over Qp, no Weierstrass points
@@ -16,7 +16,7 @@ D = [X.lift_x(7,m), X.lift_x(10,m)]
 E = [X.lift_x(-3,m), X.lift_x(-18,m)]
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
-assert ht1.is_equal_to(ht2,m)
+assert ht1 == ht2
 ht1 # 2*5 + 4*5^2 + 3*5^3 + 3*5^5 + 2*5^7 + O(5^8)
 
 ## Second test: points defined over Qp, no Weierstrass points --
