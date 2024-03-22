@@ -2,13 +2,14 @@ from discontinuous_groups import *
 
 pp = 5
 prec = 100
-K = Qp(pp,prec)
-m = 15
-
+x = QQ['x'].gen()
+K = Qp(pp, prec)
+Cp.<t> = K.extension(x^2-pp)
+m = 30
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(pol, K)
+X = MumfordCurve(pol, K, Cp = Cp)
 X.initialize_groups(m)
 
 # First test: points defined over Qp, no Weierstrass points

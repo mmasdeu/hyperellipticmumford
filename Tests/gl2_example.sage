@@ -36,7 +36,7 @@ b2 = P2[1].change_ring(L)
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-X, iso = MumfordCurve_from_polynomial(f, base=K, embedding=K.hom([K.gen()]), fixed_points_file = 'fixed_points_gl2_example_30.sobj')
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = K, fixed_points_file = 'fixed_points_gl2_example_30.sobj')
 
 m = 30
 X.initialize_groups(m)
@@ -53,65 +53,9 @@ h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_ho
 h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
 h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
 
-
-##
-a=0;b=1
-u = K.gen()
-# z = 1 + u + u^3 + u^7
-# z = 1 + u^2 + 2*u^5
-# z = u + u^6 + 2*u^7
-# z = 2 + u + u^2 + u^3
-# z = u^-1 + 1 + u + u^3 + u^5
-zlist = []
-for z0,z1,z2,z3 in tqdm(cartesian_product(4*[range(p)])):
-    z = z0 + z1 * u + z2 * u * u + z3*u*u*u
-    if z == 0:
-        continue
-    try:
-        x = X.F_fc(z,20, a,b)
-    except PrecisionError:
-        continue
-    zlist.append((z,x))
-
-set_verbose(0)
-failures = []
-for i, (z, x) in enumerate(zlist):
-    print(f'{i = }')
-    try:
-        z1 = X.lift_to_Omega((x,None), 20,a,b, max_length=5)
-        print(((X.F_fc(z1, 20, a,b,max_length=6) / x) - 1).valuation())
-        print('...')
-    except (RuntimeError,PrecisionError):
-        failures.append(i)
-
-
-# z, x = zlist[26] # 27, 34, 35, 36, 37, 38, 39, fails as well
-
-# y = X.H_fc(z,20, a,max_length=10)
-# sc = X.scaling_factor(20, a, b, max_length=10)
-# y^2 == sc * f(x)
-# valuation_range = X._initial_lift_Omega_slopes(x,a,b)
-# initial_lifts = X._initial_lift_Omega(x,a,b,max_length=5)
-
-z = 1 + u^3 + O(u^200)
-x = 2*u^-6 + u^-2 + 1 + u^2 + u^4 + 2*u^6
-set_verbose(1)
-z1 = X.lift_to_Omega((x,None), 20,a,b, max_length=5)#,initial_lift=tuple(initial_lifts))
-
-sg = X.generators()[-1]
-z2 = act(sg, z1)
-# print((X.F_fc(z1,20,a,b) - x).valuation())
-print((X.F_fc(z2,20,a,b) - x).valuation())
-
-###
-x,y = (D1-can_div1).apply_map(iso).as_list_of_differences()[0][0]
-z1 = X.lift_to_Omega((x,None),15,a,b)
-sg = X.generators()[-1]
-z2 = act(sg, z1)
-x1 = X.F_fc(z1, 20,a,b,max_length=20)
-x2 = X.F_fc(z2, 20,a,b,max_length=20)
-y10 = X.H_fc(z1,15,a)
-
+### DEBUG: can't lift this guy
+x = 2*w^7 + 2*w^8 + w^12 + 2*w^13 + w^16 + 2*w^17 + 2*w^19 + 2*w^21 + 2*w^22 + 2*w^23 + 2*w^25 + w^26 + 2*w^27 + w^28 + 2*w^29 + 2*w^32 + w^33 + w^34 + 2*w^35 + w^36 + w^37 + 2*w^38 + 2*w^39 + w^40 + 2*w^41 + 2*w^43 + w^44 + w^46 + w^47 + w^48 + w^49 + 2*w^50 + 2*w^51 + w^52 + 2*w^53 + 2*w^54 + 2*w^55 + w^59 + w^60 + w^61 + 2*w^62 + 2*w^63 + 2*w^64 + w^66 + 2*w^69 + w^70 + 2*w^71 + 2*w^73 + w^74 + 2*w^75 + w^76 + w^77 + w^79 + 2*w^80 + w^81 + 2*w^82 + w^83 + 2*w^84 + 2*w^87 + 2*w^88 + w^90 + 2*w^94 + w^95 + w^96 + O(w^99)
+X.lift_x_to_Omega(x, m,0,1)
 
 
 # The sum of the heights away from 3 are (up to consistent sign):
