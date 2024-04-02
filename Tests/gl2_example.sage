@@ -49,13 +49,21 @@ X.initialize_groups(m)
 # Note that the heights are independent of changes of model.
 
 #####
-h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
-h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
-h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20)
+h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+
+# DEBUG
+x = 2 + w + 2*w^3 + 2*w^4 + 2*w^5 + w^6 + 2*w^10 + w^11 + w^12 + w^14 + w^15 + w^17 + 2*w^18 + 2*w^19 + w^21 + w^22 + 2*w^27 + w^28 + 2*w^29 + w^30 + w^31 + 2*w^33 + w^34 + 2*w^36 + 2*w^37 + w^39 + w^41 + 2*w^42 + 2*w^43 + 2*w^45 + w^47 + w^49 + w^50 + 2*w^51 + w^52 + w^53 + 2*w^54 + 2*w^57 + w^58 + w^61 + w^63 + w^65 + 2*w^69 + 2*w^70 + 2*w^72 + 2*w^73 + w^74 + w^75 + w^76 + w^77 + 2*w^78 + w^80 + w^82 + w^83 + 2*w^84 + 2*w^85 + w^86 + 2*w^88 + w^89 + w^90 + 2*w^92 + w^93 + w^94 + w^95 + 2*w^96 + w^97 + O(w^98)
+y = 1 + 2*w + 2*w^2 + w^3 + w^6 + 2*w^7 + 2*w^8 + w^9 + 2*w^11 + 2*w^13 + 2*w^15 + w^16 + 2*w^17 + w^18 + w^19 + 2*w^20 + 2*w^22 + 2*w^23 + w^26 + w^27 + w^28 + w^30 + 2*w^31 + w^32 + w^33 + w^34 + w^35 + 2*w^36 + 2*w^39 + 2*w^40 + 2*w^41 + 2*w^43 + 2*w^44 + w^45 + 2*w^47 + w^48 + 2*w^50 + w^51 + w^52 + w^53 + w^54 + 2*w^55 + w^56 + w^58 + 2*w^59 + 2*w^60 + 2*w^61 + 2*w^62 + w^64 + 2*w^65 + 2*w^66 + w^67 + 2*w^68 + 2*w^70 + w^71 + 2*w^75 + w^76 + 2*w^77 + w^78 + w^81 + w^82 + 2*w^84 + 2*w^85 + 2*w^87 + w^89 + w^91 + w^92 + w^93 + 2*w^94 + w^95 + w^96 + 2*w^97 + O(w^98)
+
+
+z = X.lift_x_to_Omega(x, m, 0, 1)
+
 
 ### DEBUG: can't lift this guy
 x = 2*w^7 + 2*w^8 + w^12 + 2*w^13 + w^16 + 2*w^17 + 2*w^19 + 2*w^21 + 2*w^22 + 2*w^23 + 2*w^25 + w^26 + 2*w^27 + w^28 + 2*w^29 + 2*w^32 + w^33 + w^34 + 2*w^35 + w^36 + w^37 + 2*w^38 + 2*w^39 + w^40 + 2*w^41 + 2*w^43 + w^44 + w^46 + w^47 + w^48 + w^49 + 2*w^50 + 2*w^51 + w^52 + 2*w^53 + 2*w^54 + 2*w^55 + w^59 + w^60 + w^61 + 2*w^62 + 2*w^63 + 2*w^64 + w^66 + 2*w^69 + w^70 + 2*w^71 + 2*w^73 + w^74 + 2*w^75 + w^76 + w^77 + w^79 + 2*w^80 + w^81 + 2*w^82 + w^83 + 2*w^84 + 2*w^87 + 2*w^88 + w^90 + 2*w^94 + w^95 + w^96 + O(w^99)
-X.lift_x_to_Omega(x, m,0,1)
+X.lift_to_Omega(x, 12,0,1)
 
 
 # The sum of the heights away from 3 are (up to consistent sign):

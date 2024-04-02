@@ -19,6 +19,7 @@ from sage.rings.big_oh import O as big_oh
 from sage.misc.prandom import randint
 from sage.misc.persist import save, load
 from copy import deepcopy
+from time import sleep
 from itertools import product,chain,groupby,islice,tee,starmap
 try:
     from tqdm import tqdm
@@ -27,6 +28,22 @@ except ModuleNotFoundError:
 from random import choice
 from darmonpoints.divisors import *
 from darmonpoints.schottky import *
+
+
+def timer_wrap(func):
+    def wrapper(*args, **kwargs):
+        self = args[0]
+        start_t = time.time()
+        ans = func(*args, **kwargs)
+        stop_t = time.time()
+        name = func.__name__
+        if not hasattr(self, "_timers"):
+            setattr(self, "_timers", {})
+        if not name in self._timers:
+            self._timers[name] = 0
+        self._timers[name] += stop_t - start_t
+        return ans
+    return wrapper
 
 #############################################################################
 
@@ -63,6 +80,39 @@ sage: x = polygen(QQ)
 sage: f = x*(x-1)*prod((x - r) for r in rlist)
 sage: X = MumfordCurve(f, initial_fixed_points=ifplist[0])
 '''
+
+def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
+    if z is None:
+        raise ValueError('Need to pass an value to z')
+    if z is Infinity:
+        return 1
+    pi = K.uniformizer()
+    num = K(1)
+    den = K(1)
+    can_stop = False
+    for i in NN:
+        new_num = K(1)
+        new_den = K(1)
+        if i > 2 and max_length == -1:
+            can_stop = True
+        for _, g in enumerate_group_elements_involutions(gens, i):
+            ga = act(g,a)
+            gb = act(g,b)
+            tmp1 = 1 if ga is Infinity else z - ga
+            tmp2 = 1 if gb is Infinity else z - gb
+            new_num *= tmp1
+            new_den *= tmp2
+        try:
+            val = (new_num/new_den - 1).valuation()
+        except TypeError:
+            val = -Infinity
+        if val < m:
+            can_stop = False
+        num *= new_num
+        den *= new_den
+        if can_stop or i == max_length:
+            break
+    return num / den
 
 def frac_trans(z, to_inf, to_zero, to_one):
     if to_inf == Infinity:
@@ -163,6 +213,18 @@ def find_good_model(F, to_inf, to_zero, to_one):
     assert monic_ans.leading_coefficient() == 1
     iso = lambda xieta : ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (e * xieta[1]) / denom**3)
     return monic_ans, iso
+
+def enumerate_group_elements_involutions(V, length):
+    if length == 0:
+        yield [], V[0].parent()(1)
+    elif length == 1:
+        for i, v in enumerate(V):
+            yield [i], v
+    else:
+        for wd, g in enumerate_group_elements_involutions(V, length - 1):
+            for i, v in enumerate(V):
+                if i != wd[-1]:
+                    yield wd + [i], g * v
 
 def all_elements_up_to_length(self, N):
     return chain(*[self.enumerate_group_elements(i) for i in range(N+1)])
@@ -293,7 +355,10 @@ def local_cyclotomic_hom(x):
     if x == 0:
         raise ValueError('x (=%s) should not be zero'%x)
     try:
-        return ((x.norm()).unit_part()).log() / x.parent().degree()
+        nm = x.absolute_norm() if hasattr(x, 'absolute_norm') else x.norm()
+        K = x.parent()
+        deg = K.absolute_degree() if hasattr(K, 'absolute_degree') else K.degree()
+        return (nm.unit_part()).log() / deg
     except AttributeError:
         print(f'{x = }')
         return None
@@ -471,6 +536,13 @@ class MumfordCurve(SageObject):
         fixed_points_prec = 1 + initial_fixed_points[1].valuation()
         verbose(f'{fixed_points_prec = }')
         self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
+        if fixed_points_file is not None:
+            self.save(fixed_points_file)
+
+    def sg(self, glist=None):
+        if glist is None:
+            glist = self.generators()
+        return glist[-1]
 
     def save_fixed_points(self, name):
         save((self._fixed_points, self.gens_W), name)
@@ -485,7 +557,7 @@ class MumfordCurve(SageObject):
         3) ∞ is not in Γa
 
         """
-        return 2 + self.Cp.uniformizer()
+        return 3 + self.Cp.gen() + self.Cp.uniformizer()**3
 
     def max_prec(self):
         return self._max_prec
@@ -503,13 +575,16 @@ class MumfordCurve(SageObject):
         '''
         if prec is None:
             prec = self.max_prec()
-        return (x, self.polynomial(prec, **kwargs)(x).sqrt())
+        return (x, self.polynomial()(x).sqrt())
 
-    def _improve(self, aggressive=True):
+    def _improve(self, naive=False, aggressive=True):
         """
         Digit by digit improvement as in Kadziela's algorithm.
         TODO: Add stopping condition. Here and/or in theta?
         """
+        if naive:
+            aggressive = False
+
         t = len(self._fixed_points) # precision
         K = self.base_field()
         fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
@@ -517,14 +592,14 @@ class MumfordCurve(SageObject):
         pp = K.uniformizer()
         k = self.Cp(pp).valuation()
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
-        ascii = " ▖▘▝▗▚▞█" if aggressive else "==>"
+        ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
         for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={t:02}', ascii=ascii):
             new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
             generators = fixed_points_to_gens(new_fixed_points)
-            sg = generators[-1]
+            sg = self.sg(generators)
             sg0 = act(sg, 0)
             sg1 = act(sg, 1)
-            gens_W = [si * sg for si in generators[:-1]]
+            gens_W = [si * sg for si in generators if si != sg]
             if aggressive:
                 balls = self.balls
                 transf = self._transformation
@@ -541,11 +616,12 @@ class MumfordCurve(SageObject):
                 gens_W = gens_W
                 keep_gens = False
             G = SchottkyGroup(self.Cp, gens_W, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
-            if t > 4:
+            if k * t <= 6:
+                naive = True
+            if not naive:
                 try:
-                    Bs = G.balls()
+                    Bs = G.balls() # This changes generators for G!
                     test_fundamental_domain(G.generators(), Bs)
-                    naive = False
                 except RuntimeError:
                     if aggressive:
                         raise RuntimeError
@@ -556,16 +632,15 @@ class MumfordCurve(SageObject):
 
             if naive:
                 # verbose(f'warning: Naive lifting at prec= {t}')
-                Th = lambda z, recursive=False : G.theta_naive(k*t,a=0,b=1,z=z,max_length=t) * G.theta_naive(k*t, a=sg0, b=sg1, z=z,max_length=t)
+                Th = lambda z, recursive=False : theta(K, generators, k*t, a=0,b=1,z=z)
             else:
                 Th = G.theta(k*t, a=0,b=1, s=sg, improve=True)
             try:
                 test = all((Th(self.Cp(x), recursive=False)-r).valuation() >= k * t for x, r in zip(new_fixed_points, self.roots()))
             except (PrecisionError, ZeroDivisionError) as e:
-                print('!! e =', str(e))
                 test = False
             if test:
-                self.gens_W = deepcopy([si * sg for si in generators[:-1]])
+                self.gens_W = deepcopy(gens_W)
                 self.balls = G.balls()
                 self._transformation = G._transformation
                 self.W = G
@@ -592,12 +667,22 @@ class MumfordCurve(SageObject):
 
     # m denotes the target precision, -1 means available one
     def fixed_points(self, m=-1):
+        K = self.base_field()
+        pp = K.uniformizer()
+        k = self.Cp(pp).valuation()
+        naive = True
         while len(self._fixed_points) < m + 1:
-            aggressive = len(self._fixed_points) > 5
+            aggressive = True
             try:
-                ans = self._improve(aggressive=aggressive)
+                ans = self._improve(naive=naive, aggressive=aggressive)
             except (RuntimeError, AttributeError):
-                ans = self._improve(aggressive=False)
+                aggressive = False
+                continue
+            except KeyboardInterrupt:
+                naive = not naive
+                print(f'Switching to {"naive" if naive else "overconvergent"}...')
+                sleep(1)
+                continue
             self._fixed_points.append(ans)
         return self._fixed_points[m]
 
@@ -662,45 +747,23 @@ class MumfordCurve(SageObject):
         generators = self.generators(m)
         fixed_points = self.fixed_points(m)
         z = self.W.to_fundamental_domain(z)[0]
-        ans = self.W.theta(m, a, b, z=z, s=generators[-1], **kwargs)
+        ans = self.W.theta(m, a, b, z=z, s=self.sg(generators), **kwargs)
         return ans
 
-    def H_fc_old(self, z, m, max_length=-1):
-        z = self.W.to_fundamental_domain(z)[0]
-        fixed_points = [0] + self.fixed_points()
-        g = self.genus()
-        ag = ZZ(1)
-        bg = Infinity
-        Wgens = self.W.generators()
-        u = self.W.theta_naive(m, 0, act(prod(Wgens),0), z=z, max_length=max_length)
-        G = self.W.theta_naive(m, bg, ag, z=z, max_length=max_length)
-        for i in range(g):
-            ai = fixed_points[2*i]
-            bi = fixed_points[2*i+1]
-            Gi_first = self.W.theta_naive(m, ai, ag, z=z, max_length=max_length)
-            Gi_second = self.W.theta_naive(m, bi, ag, z=z, max_length=max_length)
-            G *= Gi_first * Gi_second
-        return u * G
-
-    def _H_fc(self, z, m, **kwargs):
+    def G(self, z, m, **kwargs):
         K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
         DK = Divisors(K)
-        Wgens = self.gens_W
         fixed_points = [Infinity, 0] + self.fixed_points()
-        G = 1
-        for P in fixed_points:
-            newG = self.W.theta(m, a=P, b=1, z=z)
-            verbose(f'{newG = }')
-            G *= newG
-        return G
+        D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), K(1))])
+        return self.W.theta(m, a=D, z=z)
 
     def H_fc(self, z, m, **kwargs):
+        K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
         Wgens = self.gens_W
         u = prod(self.W.u_function(gamma, m, z=z) for gamma in Wgens)
-        verbose(f'{u = }')
-        return u * self._H_fc(z,m,**kwargs)
+        return u * self.G(z,m,**kwargs)
 
     def c_factor(self, m, a, b, w, **kwargs):
         verbose(f'{a = }')
@@ -730,18 +793,25 @@ class MumfordCurve(SageObject):
         x = polygen(self.Cp)
         return  (x-ZZ(1)) * x * pd
 
+    # @cached_method
+    def scaling_factor_debug(self):
+        '''
+        Returns c such that H^2 = c f(F)
+        '''
+        return self.polynomial_depleted()(1)**-1
+
     @cached_method
     def scaling_factor(self, m=None, a=ZZ(0), b=ZZ(1), z=None):
         '''
         Returns c such that H^2 = c f(F)
         '''
         if z is None:
-            return self.polynomial_depleted()(1)**-1
-        else:
-            return self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,0,1))
+            z = self.good_a()
+        ans = self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,0,1))
+        return ans
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
-        sg = self.generators()[-1]
+        sg = self.sg()
         L = self.Cp
         pi = L.uniformizer()
         sa = act(sg,a)
@@ -767,7 +837,7 @@ class MumfordCurve(SageObject):
         ndigits = kwargs.pop('ndigits', 1)
         if valuation_range is None:
             valuation_range = self._possible_slopes(x, a=a, b=b, **kwargs)
-        sg = self.generators()[-1]
+        sg = self.sg()
         x = x
         L = self.Cp
         pi = L.uniformizer()
@@ -784,9 +854,8 @@ class MumfordCurve(SageObject):
                     zlist.append(z0 + pi**(i + ndigits + 10))
         return zlist
 
-    @cached_method
-    def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
-        pol = self.polynomial(m, a, b)
+    def lift_weierstrass(self, x):
+        pol = self.polynomial()
         px = pol(x)
         if px == 0 or x in [ZZ(0), ZZ(1)]: # Lifting of a Weierstrass point
             if x == 0:
@@ -796,7 +865,14 @@ class MumfordCurve(SageObject):
             else:
                 i = next(i for i, o in enumerate(self._roots) if x == o)
                 return self.fixed_points(m)[i]
+        else:
+            return None
 
+    @cached_method
+    def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
+        ans = self.lift_weierstrass(x)
+        if ans is not None:
+            return ans
         # We use Hensel lifting
         ndigits = kwargs.pop('ndigits', 1)
         while True:
@@ -809,7 +885,7 @@ class MumfordCurve(SageObject):
             for initial_lift in tqdm(initial_lifts, desc='Lifting'):
                 numordp = -1000000000
                 try:
-                    sg = self.generators()[-1]
+                    sg = self.sg()
                     z = initial_lift
                     z = self.W.to_fundamental_domain(z)[0]
                     iterates = []
@@ -822,13 +898,17 @@ class MumfordCurve(SageObject):
                         if A == 1 or A == 0:
                             raise RuntimeError('We are not lifting 0 or 1!')
                         B = Th.eval_derivative(z)
+                        if B.valuation() < -2*m:
+                            raise RuntimeError('Derivative approaching infinity')
                         num = A - x
                         numordp = num.ordp()
                         den = B
                         verbose(f'{num = }')
                         verbose(f'{den = }')
-                        if num == 0 or num.ordp() >= m:
-                            return z.add_bigoh(m)
+                        cc = num.valuation() - m - den.valuation()
+                        verbose(f'{cc = }')
+                        if (num == 0 or cc >= 0) and z.add_bigoh(m) != 1:
+                            return z
                         zold = z
                         z -= num/den
                         if z in iterates:
@@ -843,7 +923,6 @@ class MumfordCurve(SageObject):
                     pass
             ndigits += 1
 
-
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         FF = self.Cp.residue_field()
         if FF.degree() > 2:
@@ -853,27 +932,33 @@ class MumfordCurve(SageObject):
         else:
             FF2 = FF
         x, y = xy
-        pol = self.polynomial(m, a, b)
-        px = pol(x)
-        # if y is not None:
-        #     if not (y**2 - px).is_equal_to(0, m):
-        #         raise ValueError('(x,y) should be a point on the curve')
+        ans = self.lift_weierstrass(x)
+        if ans is not None:
+            return ans
         z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
-        prec_aux = 10 # DEBUG the 5
-        Hz0 = self.H_fc(z, prec_aux, **kwargs)
+        Hz0 = self.H_fc(z, m, **kwargs)
         scaling_factor = self.scaling_factor(m, a, b)
-        cc = scaling_factor.sqrt()
-        try:
-            Hz_over_cc = Hz0 / cc
-        except ValueError as e:
-            raise RuntimeError(e)
-        sg = self.generators()[-1]
-        if (Hz_over_cc - y).valuation() > (Hz_over_cc + y).valuation():
+        cc = FF2(scaling_factor.residue()).sqrt()
+        Hz_over_cc = Hz0.residue() / cc
+        sg = self.sg()
+        if Hz_over_cc == y.residue():
             return z
-        else:
+        elif Hz_over_cc == -y.residue():
             return act(sg, z)
+        else:
+            print(f'x = {xy[0]}')
+            print(f'y = {xy[1]}')
+            print(f'z1 = {z}')
+            print(f'z2 = {act(sg, z)}')
+            print(f'sc = {scaling_factor}')
+            print(f'{Hz0 = }')
+            print(f'{y = }')
+            assert 0
+        # if (Hz_over_cc - y).valuation() > (Hz_over_cc + y).valuation():
+        #     return z
+        # else:
+        #     return act(sg, z)
 
-    @cached_method
     def periods(self, m, test=None, **kwargs):
         Wgens = [self.W.word_problem(o) for o in self.gens_W]
         M = self.W.period_matrix(m,**kwargs)
@@ -888,8 +973,12 @@ class MumfordCurve(SageObject):
                 ans[j+i,i] = aMb
         return ans
 
-    def half_period_matrix(self,m, **kwargs):
-        return self.periods(m,**kwargs).apply_map(lambda o : o.sqrt())
+    def half_periods(self, m, **kwargs):
+        A, B, _, D = self.periods(m, **kwargs).list()
+        q1 = D * B**-1
+        q2 = A * B**-1
+        q3 = B
+        return (o.sqrt() for o in [q1, q2, q3])
 
     def height_list(self, D, E, m, rho, m_periods=None, **kwargs):
         iso = kwargs.pop('iso', None)
@@ -985,7 +1074,16 @@ class MumfordCurve(SageObject):
             m_periods = m
         lambdas = self.periods(m_periods, **kwargs)
         mat = lambdas.apply_map(lambda x : rho(x) / 2)
-        print(f'{(mat.determinant()).valuation() = }')
+        mat_adj = mat.adjugate()
+        print(f'{mat.determinant() = }')
+        print(f'{mat.determinant() = }')
+        print(f'{mat.determinant().valuation() = }')
+        print(f'{mat = }')
+        print(f'{mat_adj = }')
+        try:
+            mdetinv = mat.determinant()**-1
+        except PrecisionError:
+            raise ValueError('Height cannot be computed, Lambda-invertibility fails')
         assert (mat.determinant()).valuation() < m  # Lambda-invertible
         K = self.base_field()
 
@@ -999,13 +1097,13 @@ class MumfordCurve(SageObject):
         verbose(f'{d_lift = }')
         verbose(f'{e_lift = }')
         verbose(f'{x_lift = }')
-        num = self.W.theta(m, d_lift, e_lift, z=x_lift, recursive=False, **kwargs)
+        num = self.W.theta(m, d_lift, e_lift, z=x_lift, recursive=True, **kwargs)
         verbose(f'{num = }')
 
         verbose(f'{d_lift = }')
         verbose(f'{e_lift = }')
         verbose(f'{y_lift = }')
-        den = self.W.theta(m, d_lift, e_lift, z=y_lift, recursive=False, **kwargs)
+        den = self.W.theta(m, d_lift, e_lift, z=y_lift, recursive=True, **kwargs)
         verbose(f'{den = }')
         try:
             first_term = rho(num/den)
@@ -1014,7 +1112,7 @@ class MumfordCurve(SageObject):
             raise ValueError('')
 
         Wgens = self.gens_W
-        mat_adj = mat.adjugate()
+
         chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen, **kwargs)) for gen in Wgens])*mat_adj).list()
         cfactors = []
         for i in range(g):
@@ -1022,8 +1120,6 @@ class MumfordCurve(SageObject):
             verbose(f'{cf = }')
             cfactors.append(cf)
         second_term = sum([chi * rho(cf) for chi, cf in zip(chis, cfactors)])
-        print(f'{mat = }')
-        print(f'{mat_adj = }')
         second_term /= mat.determinant()
 
         # sanity check: test Werner, Theorem 3.2

@@ -32,8 +32,9 @@ Div = Divisors(L.cartesian_product(L))
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, fixed_points_file='fixed_points_gl2_example_Q3.sobj')
-m = 10
+Cp.<t> = L.extension(x^2-p)
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, fixed_points_file='fixed_points_gl2_example_Q3_30.sobj')
+m = 35
 X.initialize_groups(m)
 
 # For the regulator, we need the following heights:
@@ -43,10 +44,14 @@ X.initialize_groups(m)
 # Note that the heights are independent of changes of model.
 
 a, b = 0, 1
-
+m = 35
 h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+
+h1 = 3 + 3^3 + 3^4 + 2*3^8 + 3^10 + 2*3^11 + 2*3^13 + 3^14 + 3^15 + 2*3^16 + 3^17 + O(3^18) # Computed on March 31, 2024
+h2 = 2*3^2 + 3^3 + 3^5 + 3^6 + 3^7 + 3^8 + 2*3^9 + 3^11 + 2*3^12 + 3^13 + 2*3^16 + O(3^18)  # Computed on March 31, 2024
+h3 = 3 + 2*3^2 + 3^3 + 3^6 + 3^8 + 3^10 + 2*3^12 + 3^13 + 3^14 + O(3^18)  # Computed on March 31, 2024
 
 # h1 = 3 + 2*3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 2*3^10 + O(3^11)
 # h2 = 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 3^7 + 3^8 + 2*3^9 + O(3^11)
