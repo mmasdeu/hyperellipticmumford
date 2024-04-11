@@ -28,6 +28,7 @@ except ModuleNotFoundError:
 from random import choice
 from darmonpoints.divisors import *
 from darmonpoints.schottky import *
+from darmonpoints.padicperiods import *
 
 
 def timer_wrap(func):
@@ -515,15 +516,22 @@ class MumfordCurve(SageObject):
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
         x = K['x'].gen()
-        # self._polynomial = {(K(0)._cache_key(),K(1)._cache_key()) : (prod(x - o for o in ans), self._max_prec)}
         self._polynomial = prod(x - o for o in ans)
         fixed_points_file = kwds.pop('fixed_points_file', None)
         if fixed_points_file is not None:
             try:
-                self._fixed_points, self.gens_W = load(fixed_points_file)
+                tmp = load(fixed_points_file)
+                if len(tmp) == 2:
+                    self._fixed_points, _ = tmp
+                else:
+                    self._fixed_points = tmp
                 for i in range(len(self._fixed_points)):
                     self._fixed_points[i] = [K(o) for o in self._fixed_points[i]]
+                gens_Gamma = fixed_points_to_gens(self._fixed_points[-1])
+                sg = self.sg(gens_Gamma)
+                self.gens_W = [si * sg for si in gens_Gamma if si != sg]
                 self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+                balls = self.W.balls()
                 return
             except FileNotFoundError: pass
         if initial_fixed_points is None:
@@ -568,14 +576,14 @@ class MumfordCurve(SageObject):
     def roots(self):
         return self._roots
 
-    def lift_x(self, x, prec=None, **kwargs):
+    def lift_x(self, x, prec=None, sign=1):
         r'''
         Lifts x to a point on the curve, to the given precision.
         Is no precision s given, lifts to the maximal precision.
         '''
         if prec is None:
             prec = self.max_prec()
-        return (x, self.polynomial()(x).sqrt())
+        return (x, sign * self.polynomial()(x).sqrt())
 
     def _improve(self, naive=False, aggressive=True):
         """
@@ -591,32 +599,33 @@ class MumfordCurve(SageObject):
         genus = ZZ((len(fixed_points)+3)//2) - 1
         pp = K.uniformizer()
         k = self.Cp(pp).valuation()
+        kt = k * t
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
         for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={t:02}', ascii=ascii):
             new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
-            generators = fixed_points_to_gens(new_fixed_points)
-            sg = self.sg(generators)
+            gens_Gamma = fixed_points_to_gens(new_fixed_points)
+            sg = self.sg(gens_Gamma)
             sg0 = act(sg, 0)
             sg1 = act(sg, 1)
-            gens_W = [si * sg for si in generators if si != sg]
+            gens_W = [si * sg for si in gens_Gamma if si != sg]
             if aggressive:
                 balls = self.balls
                 transf = self._transformation
                 parameters = None
                 verb_level = get_verbose()
                 set_verbose(0)
-                gens_W = [wd(gens_W) for wd in transf]
+                gens = [wd(gens_W) for wd in transf]
                 set_verbose(verb_level)
                 keep_gens = True
             else:
                 balls = None
                 transf = None
                 parameters = None
-                gens_W = gens_W
+                gens = gens_W
                 keep_gens = False
-            G = SchottkyGroup(self.Cp, gens_W, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
-            if k * t <= 6:
+            G = SchottkyGroup(self.Cp, gens, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
+            if kt <= 6:
                 naive = True
             if not naive:
                 try:
@@ -632,11 +641,11 @@ class MumfordCurve(SageObject):
 
             if naive:
                 # verbose(f'warning: Naive lifting at prec= {t}')
-                Th = lambda z, recursive=False : theta(K, generators, k*t, a=0,b=1,z=z)
+                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
             else:
-                Th = G.theta(k*t, a=0,b=1, s=sg, improve=True)
+                Th = G.theta(kt, a=0,b=1, s=sg, improve=True)
             try:
-                test = all((Th(self.Cp(x), recursive=False)-r).valuation() >= k * t for x, r in zip(new_fixed_points, self.roots()))
+                test = all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(new_fixed_points, self.roots()))
             except (PrecisionError, ZeroDivisionError) as e:
                 test = False
             if test:
@@ -654,6 +663,7 @@ class MumfordCurve(SageObject):
         genus = ZZ((len(fixed_points)+3)//2) - 1
         pp = K.uniformizer()
         k = self.Cp(pp).valuation()
+        kt = k * t
         balls = self.balls
         transf = self._transformation
         parameters = None
@@ -662,8 +672,8 @@ class MumfordCurve(SageObject):
         gens_W = [wd(gens_W) for wd in transf]
         set_verbose(verb_level)
         keep_gens = True
-        Th = G.theta(k*t, a=0,b=1, s=sg, improve=True)
-        return all((Th(self.Cp(x), recursive=False)-r).valuation() >= k * t for x, r in zip(fixed_points, self.roots()))
+        Th = G.theta(kt, a=0,b=1, s=sg, improve=True)
+        return all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(fixed_points, self.roots()))
 
     # m denotes the target precision, -1 means available one
     def fixed_points(self, m=-1):
@@ -750,6 +760,14 @@ class MumfordCurve(SageObject):
         ans = self.W.theta(m, a, b, z=z, s=self.sg(generators), **kwargs)
         return ans
 
+    def Gi(self, z, m, i, **kwargs):
+        K = self.Cp
+        z = self.W.to_fundamental_domain(K(z))[0]
+        DK = Divisors(K)
+        fixed_points = [Infinity, 0] + self.fixed_points()
+        D = DK([(1, fixed_points[i]), (-1, K(1))])
+        return self.W.theta(m, a=D, z=z)
+
     def G(self, z, m, **kwargs):
         K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
@@ -761,11 +779,18 @@ class MumfordCurve(SageObject):
     def H_fc(self, z, m, **kwargs):
         K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
-        Wgens = self.gens_W
-        u = prod(self.W.u_function(gamma, m, z=z) for gamma in Wgens)
+        glist = self.gens_W
+        u = prod(self.W.u_function(gamma, m, z=z) for gamma in glist)
         return u * self.G(z,m,**kwargs)
 
-    def c_factor(self, m, a, b, w, **kwargs):
+
+    def c_factor(self, g, m, a, b=None, **kwargs):
+        ans = self.W.u_function(g, m, z=a)
+        if b is not None:
+            ans /= self.W.u_function(g, m, z=b)
+        return ans
+
+    def c_factor_old(self, m, a, b, w, **kwargs):
         verbose(f'{a = }')
         verbose(f'{b = }')
         a0, wa = self.W.to_fundamental_domain(a)
@@ -792,13 +817,6 @@ class MumfordCurve(SageObject):
         pd = self.polynomial_depleted()
         x = polygen(self.Cp)
         return  (x-ZZ(1)) * x * pd
-
-    # @cached_method
-    def scaling_factor_debug(self):
-        '''
-        Returns c such that H^2 = c f(F)
-        '''
-        return self.polynomial_depleted()(1)**-1
 
     @cached_method
     def scaling_factor(self, m=None, a=ZZ(0), b=ZZ(1), z=None):
@@ -923,6 +941,7 @@ class MumfordCurve(SageObject):
                     pass
             ndigits += 1
 
+    @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         FF = self.Cp.residue_field()
         if FF.degree() > 2:
@@ -936,15 +955,15 @@ class MumfordCurve(SageObject):
         if ans is not None:
             return ans
         z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
-        Hz0 = self.H_fc(z, m, **kwargs)
+        Hz0 = self.H_fc(z, 3, **kwargs) # DEBUG: do we fix the 3?
         scaling_factor = self.scaling_factor(m, a, b)
-        cc = FF2(scaling_factor.residue()).sqrt()
-        Hz_over_cc = Hz0.residue() / cc
+        cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
+        ratio = (Hz0 / y).residue() / cc
         sg = self.sg()
-        if Hz_over_cc == y.residue():
-            return z
-        elif Hz_over_cc == -y.residue():
-            return act(sg, z)
+        if ratio == 1:
+            return self.W.to_fundamental_domain(z)[0]
+        elif ratio == -1:
+            return self.W.to_fundamental_domain(act(sg, z))[0]
         else:
             print(f'x = {xy[0]}')
             print(f'y = {xy[1]}')
@@ -954,10 +973,6 @@ class MumfordCurve(SageObject):
             print(f'{Hz0 = }')
             print(f'{y = }')
             assert 0
-        # if (Hz_over_cc - y).valuation() > (Hz_over_cc + y).valuation():
-        #     return z
-        # else:
-        #     return act(sg, z)
 
     def periods(self, m, test=None, **kwargs):
         Wgens = [self.W.word_problem(o) for o in self.gens_W]
@@ -980,24 +995,11 @@ class MumfordCurve(SageObject):
         q3 = B
         return (o.sqrt() for o in [q1, q2, q3])
 
-    def height_list(self, D, E, m, rho, m_periods=None, **kwargs):
-        iso = kwargs.pop('iso', None)
-        if iso is not None:
-            D = D.apply_map(iso)
-            E = E.apply_map(iso)
-        ans = 0
-        i = 0
-        Dlist = D.as_list_of_differences()
-        Elist = E.as_list_of_differences()
-        total = len(Dlist)*len(Elist)
-        for P1Q1 in Dlist:
-            for P2Q2 in Elist:
-                i += 1
-                verbose(f'{i = } / {total}')
-                ans += self.height(P1Q1, P2Q2, m, rho, m_periods, **kwargs)
-        return ans
+    def igusa_clebsch_absolute_from_half_periods(self, m, **kwargs):
+        hp = self.half_periods(m,**kwargs)
+        return igusa_clebsch_absolute_from_half_periods(*hp,prec=m)
 
-    def height(self, D, E, m, rho, m_periods=None, **kwargs):
+    def height(self, D, E, m, rho, **kwargs):
         r'''
 
         TESTS ::
@@ -1069,74 +1071,23 @@ class MumfordCurve(SageObject):
         sage: ht1
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
         '''
-        g = self.genus()
-        if m_periods is None:
-            m_periods = m
-        lambdas = self.periods(m_periods, **kwargs)
-        mat = lambdas.apply_map(lambda x : rho(x) / 2)
-        mat_adj = mat.adjugate()
-        print(f'{mat.determinant() = }')
-        print(f'{mat.determinant() = }')
-        print(f'{mat.determinant().valuation() = }')
-        print(f'{mat = }')
-        print(f'{mat_adj = }')
+        iso = kwargs.pop('iso', None)
+        if iso is not None:
+            D = D.apply_map(iso)
+            E = E.apply_map(iso)
+        mat = self.W.period_matrix(m, **kwargs).apply_map(lambda x : rho(x))
         try:
             mdetinv = mat.determinant()**-1
         except PrecisionError:
             raise ValueError('Height cannot be computed, Lambda-invertibility fails')
-        assert (mat.determinant()).valuation() < m  # Lambda-invertible
-        K = self.base_field()
 
-        d, e = D
-        x, y = E
-        d_lift = self.lift_to_Omega(d, m, **kwargs)
-        e_lift = self.lift_to_Omega(e, m, **kwargs)
-        x_lift = self.lift_to_Omega(x, m, **kwargs)
-        y_lift = self.lift_to_Omega(y, m, **kwargs)
+        Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
+        El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
+        v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in self.W.generators()])
+        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in self.W.generators()])
+        return rho(self.W.theta(m, z = Dl, a=El, **kwargs)) - v1 * ~mat * v2
 
-        verbose(f'{d_lift = }')
-        verbose(f'{e_lift = }')
-        verbose(f'{x_lift = }')
-        num = self.W.theta(m, d_lift, e_lift, z=x_lift, recursive=True, **kwargs)
-        verbose(f'{num = }')
-
-        verbose(f'{d_lift = }')
-        verbose(f'{e_lift = }')
-        verbose(f'{y_lift = }')
-        den = self.W.theta(m, d_lift, e_lift, z=y_lift, recursive=True, **kwargs)
-        verbose(f'{den = }')
-        try:
-            first_term = rho(num/den)
-        except ValueError:
-            print(f'Seems that we got an unexpected zero ({m = })')
-            raise ValueError('')
-
-        Wgens = self.gens_W
-
-        chis = (Matrix([rho(self.c_factor(m, x_lift, y_lift, gen, **kwargs)) for gen in Wgens])*mat_adj).list()
-        cfactors = []
-        for i in range(g):
-            cf = self.c_factor(m, d_lift, e_lift, Wgens[i], **kwargs)
-            verbose(f'{cf = }')
-            cfactors.append(cf)
-        second_term = sum([chi * rho(cf) for chi, cf in zip(chis, cfactors)])
-        second_term /= mat.determinant()
-
-        # sanity check: test Werner, Theorem 3.2
-        for j in range(g):
-            rhs = 2 * rho(self.c_factor(m, x_lift, y_lift, Wgens[j], **kwargs)) * mat.determinant()
-            # The factor 2 is not in Werner
-            lhs = sum([chis[i]*rho(lambdas[j,i]) for i in range(g)])
-            if lhs != rhs:
-                print(25 * '*')
-                print('Warning! Werner Theorem 3.2 not satisfied...')
-                print(f'{lhs = }')
-                print(f'{rhs = }')
-                print(25 * '*')
-
-        print(f'{first_term = }')
-        print(f'{second_term = }')
-        return first_term + second_term
+    height_list = height
 
 def mumford_rep_to_div(P, L = None):
     if L != None:

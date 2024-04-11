@@ -47,19 +47,19 @@ can_div3 = Div((s3,t3)) + Div((s3,-t3))
 
 a, b = 0, 1
 
-h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-h1prime = X.height_list((D1 - can_div3), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-h2 = X.height_list((can_div1 - can_div3), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+E = D1minus - can_div2
+h1 = X.height_list((D1 - can_div1), E, m, local_cyclotomic_hom, iso=iso)
+h1prime = X.height_list((D1 - can_div3), E, m, local_cyclotomic_hom, iso=iso)
+h2 = X.height_list((can_div1 - can_div3), E, m, local_cyclotomic_hom, iso=iso)
 
 F = lambda x : (x - s1) / (x - s3)
-eps = prod(F(P[0])**n for P, n in (D1minus-can_div2))
+eps = prod(F(P[0])**n for P, n in E)
 
-
-assert h1+eps.log() == h1prime # FAILS!
-
+assert h2 == eps.log()
+assert h1+eps.log() == h1prime
 
 ## Sanity check: test periods
-j1, j2, j3 = igusa_clebsch_absolute_from_half_periods(*X.half_periods(m),prec=m)
+j1, j2, j3 = X.igusa_clebsch_absolute_from_half_periods(m)
 j1g, j2g, j3g = HyperellipticCurve(f).absolute_igusa_invariants_wamelen()
 assert j1g == j1
 assert j2g == j2
