@@ -779,8 +779,9 @@ class MumfordCurve(SageObject):
     def H_fc(self, z, m, **kwargs):
         K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
-        glist = self.gens_W
-        u = prod(self.W.u_function(gamma, m, z=z) for gamma in glist)
+        g = prod(self.gens_W)
+        u = self.W.u_function(g, m, z=z)
+        # u = prod(self.W.u_function(gamma, m, z=z) for gamma in glist)
         return u * self.G(z,m,**kwargs)
 
 
@@ -882,7 +883,7 @@ class MumfordCurve(SageObject):
                 return Infinity
             else:
                 i = next(i for i, o in enumerate(self._roots) if x == o)
-                return self.fixed_points(m)[i]
+                return self.fixed_points()[i]
         else:
             return None
 
@@ -1005,27 +1006,30 @@ class MumfordCurve(SageObject):
         TESTS ::
 
         sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
-        sage: X = MumfordCurve(pol, Qp(5, 30))
-        sage: m = 10
+        sage: K = Qp(5,30)
+        sage: Cp.<t> = K.extension(x^2-5)
+        sage: X = MumfordCurve(pol, Qp(5, 30), Cp = Cp)
+        sage: m = 18
         sage: X.initialize_groups(m)
 
         sage: # First test
-        sage: D = [X.lift_x(7,m), X.lift_x(12,m)]
-        sage: E = [X.lift_x(-3,m), X.lift_x(-18,m)]
+        sage: Div = Divisors(K.cartesian_product(K))
+        sage: D = Div([(1,X.lift_x(7,m)), (-1, X.lift_x(12,m))]) # warning: lifts change depending on precision (because sqrt does)
+        sage: E = Div([(1,X.lift_x(-3,m)), (-1, X.lift_x(-18,m))])
         sage: ht1 = X.height(D, E, m, local_cyclotomic_hom)
         sage: ht2 = X.height(E, D, m, local_cyclotomic_hom)
         sage: assert ht1 == ht2
         sage: ht1
-        3*5 + 2*5^2 + 4*5^3 + O(5^4)
+        2*5 + 4*5^2 + 3*5^3 + 2*5^4 + 4*5^5 + 4*5^6 + 3*5^7 + 5^8 + O(5^9)
 
         sage: # Second test
-        sage: E = [(1,0), (0,0)]
+        sage: E = Div([(1,(1,0)),(-1, (0,0))])
         sage: X.lift_to_Omega((-5, 0), m)
         3*5 + 3*5^3 + 2*5^4 + 3*5^5 + 5^6 + 5^7 + 2*5^8 + 5^9 + O(5^10)
         sage: X.height(D, E, m, local_cyclotomic_hom)
-        2*5 + 5^2 + 3*5^3 + O(5^4)
+        5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
         sage: X.height(E, D, m, local_cyclotomic_hom)
-        2*5 + 5^2 + 3*5^3 + O(5^4)
+        5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
 
         sage: # Third test
         sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)

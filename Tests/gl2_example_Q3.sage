@@ -49,6 +49,12 @@ h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_ho
 h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 
+htest = X.height_list((D1 - D2), (can_div1 - can_div2), m, local_cyclotomic_hom, iso=iso)
+F = lambda x : (x - s1) / (x - s2)
+eps = local_cyclotomic_hom(prod(F(P[0])**n for P, n in (D1 - D2)))
+
+
+
 h1 = 3 + 3^3 + 3^4 + 2*3^8 + 3^10 + 2*3^11 + 2*3^13 + 3^14 + 3^15 + 2*3^16 + 3^17 + O(3^18) # Computed on March 31, 2024
 h2 = 2*3^2 + 3^3 + 3^5 + 3^6 + 3^7 + 3^8 + 2*3^9 + 3^11 + 2*3^12 + 3^13 + 2*3^16 + O(3^18)  # Computed on March 31, 2024
 h3 = 3 + 2*3^2 + 3^3 + 3^6 + 3^8 + 3^10 + 2*3^12 + 3^13 + 3^14 + O(3^18)  # Computed on March 31, 2024

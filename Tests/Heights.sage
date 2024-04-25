@@ -39,7 +39,7 @@ h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
 
 # First test: points defined over Qp, no Weierstrass points
 for s0, s1, s2, s3 in product([-1,1], repeat=4):
-    D = Div([(1,X.lift_x(7,m,s0))]) - Div([(1,X.lift_x(10,m,s1))])
+    D = Div([(1,X.lift_x(7,m,s0))]) - Div([(1,X.lift_x(12,m,s1))])
     E = Div([(1,X.lift_x(-3,m,s2))]) - Div([(1,X.lift_x(-18,m,s3))])
     ht1 = X.height_list(D, E, m, local_cyclotomic_hom)
     ht2 = X.height_list(E, D, m, local_cyclotomic_hom)
