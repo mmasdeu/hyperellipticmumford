@@ -113,12 +113,14 @@ function reg_data_g2r2(C)
   data := [* 0 : j in [1..#Ns] *];
   torsion_bas, torsion_orders, free_gens := generators_g2(Jacobian(C));
   // For testing purposes, want dependent points:
-  //free_gens := [free_gens[1], 5*free_gens[1]]; 
+  dependent_pts := [free_gens[1], 5*free_gens[1]]; 
   L := LSeries(C : LocalData := "Ogg");
   for j in [1..#Ns] do
     if Ns[j] ne 2 then
       try
-        new_data := heights_data_g2r2(f, Ns[j], L, free_gens);
+        //new_data := heights_data_g2r2(f, Ns[j], L, free_gens);
+        // For testing purposes, want dependent points:
+        new_data := heights_data_g2r2(f, Ns[j], L, dependent_pts);
         data[j] := new_data;
       catch e;
         e;  
