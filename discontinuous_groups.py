@@ -356,9 +356,14 @@ def local_cyclotomic_hom(x):
     if x == 0:
         raise ValueError('x (=%s) should not be zero'%x)
     try:
-        nm = x.absolute_norm() if hasattr(x, 'absolute_norm') else x.norm()
         K = x.parent()
-        deg = K.absolute_degree() if hasattr(K, 'absolute_degree') else K.degree()
+        deg = K.absolute_degree()
+        if hasattr(x, 'absolute_norm'):
+            nm = x.absolute_norm()
+        else:
+            nm = x
+            while nm.parent().absolute_degree() > 1:
+                nm = nm.norm()
         return (nm.unit_part()).log() / deg
     except AttributeError:
         print(f'{x = }')
@@ -643,7 +648,7 @@ class MumfordCurve(SageObject):
                 # verbose(f'warning: Naive lifting at prec= {t}')
                 Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
             else:
-                Th = G.theta(kt, a=0,b=1, s=sg, improve=True)
+                Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
             try:
                 test = all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(new_fixed_points, self.roots()))
             except (PrecisionError, ZeroDivisionError) as e:
@@ -731,6 +736,9 @@ class MumfordCurve(SageObject):
 
     def initialize_groups(self, m=-1):
         generators = self.generators(m)
+        sg = self.sg()
+        self.theta01 = self.W.theta(m, a=0, b=1, s=sg, improve=True)
+
 
     @cached_method
     def genus(self):
@@ -743,7 +751,7 @@ class MumfordCurve(SageObject):
         g = genus
 
         fixed_points = [a0,b0,a1,b1,...,a{g},b{g}], where ai,bj do NOT belong to Γ∞.
-        a,b in Ω such that 
+        a,b in Ω such that
         1) Γ-orbits of a,b,a0,b0,...,a{g},b{g},∞ are all disjoint,
         2) a and b are close enough.
 
@@ -760,14 +768,6 @@ class MumfordCurve(SageObject):
         ans = self.W.theta(m, a, b, z=z, s=self.sg(generators), **kwargs)
         return ans
 
-    def Gi(self, z, m, i, **kwargs):
-        K = self.Cp
-        z = self.W.to_fundamental_domain(K(z))[0]
-        DK = Divisors(K)
-        fixed_points = [Infinity, 0] + self.fixed_points()
-        D = DK([(1, fixed_points[i]), (-1, K(1))])
-        return self.W.theta(m, a=D, z=z)
-
     def G(self, z, m, **kwargs):
         K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
@@ -781,29 +781,7 @@ class MumfordCurve(SageObject):
         z = self.W.to_fundamental_domain(K(z))[0]
         g = prod(self.gens_W)
         u = self.W.u_function(g, m, z=z)
-        # u = prod(self.W.u_function(gamma, m, z=z) for gamma in glist)
-        return u * self.G(z,m,**kwargs)
-
-
-    def c_factor(self, g, m, a, b=None, **kwargs):
-        ans = self.W.u_function(g, m, z=a)
-        if b is not None:
-            ans /= self.W.u_function(g, m, z=b)
-        return ans
-
-    def c_factor_old(self, m, a, b, w, **kwargs):
-        verbose(f'{a = }')
-        verbose(f'{b = }')
-        a0, wa = self.W.to_fundamental_domain(a)
-        b0, wb = self.W.to_fundamental_domain(b)
-        ww = self.W.word_problem(w)
-        ans = self.W.period(wa,ww, m, **kwargs) / self.W.period(wb,ww, m, **kwargs)
-        verbose(f'{ans = }')
-        verbose(f'{a0 = }')
-        verbose(f'{b0 = }')
-        Ua = self.W.u_function(w, prec=m, z=a0,recursive=True,**kwargs)
-        Ub = self.W.u_function(w, prec=m, z=b0,recursive=True,**kwargs)
-        return ans * Ua / Ub
+        return u * self.G(z, m, **kwargs)
 
     def polynomial_depleted_debug(self, m, a=ZZ(0), b=ZZ(1), **kwargs):
         K = self.Cp
@@ -826,7 +804,7 @@ class MumfordCurve(SageObject):
         '''
         if z is None:
             z = self.good_a()
-        ans = self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,0,1))
+        ans = self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,a,b))
         return ans
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
@@ -894,6 +872,9 @@ class MumfordCurve(SageObject):
             return ans
         # We use Hensel lifting
         ndigits = kwargs.pop('ndigits', 1)
+        sg = self.sg()
+        assert a == 0 and b == 1
+        Th = self.theta01
         while True:
             verbose(f'Lifting with {ndigits = }')
             initial_lift = kwargs.pop('initial_lift', None)
@@ -904,7 +885,6 @@ class MumfordCurve(SageObject):
             for initial_lift in tqdm(initial_lifts, desc='Lifting'):
                 numordp = -1000000000
                 try:
-                    sg = self.sg()
                     z = initial_lift
                     z = self.W.to_fundamental_domain(z)[0]
                     iterates = []
@@ -912,7 +892,6 @@ class MumfordCurve(SageObject):
                     while True:
                         verbose(f'{z = }')
                         z = z.lift_to_precision()
-                        Th = self.W.theta(m,a,b,s=sg,improve=True)
                         A = Th(z)
                         if A == 1 or A == 0:
                             raise RuntimeError('We are not lifting 0 or 1!')
@@ -933,7 +912,7 @@ class MumfordCurve(SageObject):
                         if z in iterates:
                             raise RuntimeError('Will not converge (repeated iterates)')
                         newval = (z / zold - 1).valuation()
-                        if len(iterates) > 3 and newval <= oldval:
+                        if len(iterates) > 1 and newval <= oldval:
                             raise RuntimeError('Will not converge (valuation not increasing fast enough)')
                         oldval = newval
                         iterates.append(z)
@@ -1098,15 +1077,12 @@ def mumford_rep_to_div(P, L = None):
         P = (P[0].change_ring(L), P[1].change_ring(L))
     a = P[0]
     rts = a.roots()
-    #assert len(rts) == a.degree()  # fails for multiple roots
     assert sum([rt[1] for rt in rts]) == a.degree()
     base_field = rts[0][0].parent()
     Div = Divisors(base_field.cartesian_product(base_field))
-    D = Div(0)
-    for rt in rts:
-        x_coord = rt[0]
-        y_coord = P[1](x_coord)
-        D += Div((x_coord, y_coord))
+    D = Div([])
+    for x_coord, e in a.roots():
+        D += e * Div((x_coord, P[1](x_coord)))
     return D
 
 def find_eigenspace(M, data, target_dimension=2):
