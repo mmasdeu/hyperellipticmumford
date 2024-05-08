@@ -52,12 +52,15 @@ h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_ho
 htest = X.height_list((D1 - D2), (can_div1 - can_div2), m, local_cyclotomic_hom, iso=iso)
 F = lambda x : (x - s1) / (x - s2)
 eps = local_cyclotomic_hom(prod(F(P[0])**n for P, n in (D1 - D2)))
-
-
+print(htest / eps) # Should be very close to 1
 
 h1 = 3 + 3^3 + 3^4 + 2*3^8 + 3^10 + 2*3^11 + 2*3^13 + 3^14 + 3^15 + 2*3^16 + 3^17 + O(3^18) # Computed on March 31, 2024
 h2 = 2*3^2 + 3^3 + 3^5 + 3^6 + 3^7 + 3^8 + 2*3^9 + 3^11 + 2*3^12 + 3^13 + 2*3^16 + O(3^18)  # Computed on March 31, 2024
 h3 = 3 + 2*3^2 + 3^3 + 3^6 + 3^8 + 3^10 + 2*3^12 + 3^13 + 3^14 + O(3^18)  # Computed on March 31, 2024
+
+# h1 = 3^2 + 2*3^4 + 2*3^7 + 2*3^8 + 2*3^11 + 2*3^12 + 2*3^15 + 2*3^17 + O(3^18) # Computed on May 3, 2024
+# h2 = 2*3^2 + 3^3 + 2*3^4 + 3^5 + 3^6 + 3^7 + 2*3^9 + 3^10 + 2*3^11 + 2*3^12 + 3^14 + 2*3^16 + 3^17 + O(3^18) # May 3, 2024
+# h3 = 2*3^2 + 2*3^3 + 2*3^4 + 3^5 + 3^7 + 2*3^8 + 2*3^9 + 2*3^10 + 2*3^12 + 2*3^13 + 3^14 + 2*3^16 + 3^17 + O(3^18) # May 3, 2024
 
 # h1 = 3 + 2*3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 2*3^10 + O(3^11)
 # h2 = 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 3^7 + 3^8 + 2*3^9 + O(3^11)
@@ -70,7 +73,7 @@ heights = [heights_at_p[i]+away_heights[i] for i in range(3)]
 index = 6
 # <P1,P2> has index 6 in J(Q)/tors
 regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
-
+# 3^2 + 3^5 + 2*3^6 + 2*3^7 + 2*3^10 + 3^11 + 2*3^13 + 3^14 + 3^15 + O(3^17)
 #
 #
 # intersections:
