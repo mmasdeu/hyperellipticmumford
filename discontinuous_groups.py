@@ -788,12 +788,6 @@ class MumfordCurve(SageObject):
         G = self.theta_G(m)
         return u * G(z)
 
-    def polynomial_depleted_debug(self, m, a=ZZ(0), b=ZZ(1), **kwargs):
-        K = self.Cp
-        fixed_points = self.fixed_points()
-        x = polygen(self.Cp)
-        return prod((x - K(self.F_fc(fp, m, a, b, **kwargs))) for fp in fixed_points)
-
     def polynomial_depleted(self):
         return self._polynomial
 
@@ -1069,7 +1063,7 @@ class MumfordCurve(SageObject):
             raise ValueError('Height cannot be computed, Lambda-invertibility fails')
         print('Lifting D')
         Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
-        print('Lifting D')
+        print('Lifting E')
         El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
         print('Computing v1')
         v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in self.W.generators()])
