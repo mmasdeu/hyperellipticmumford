@@ -421,7 +421,7 @@ def dij(data, i,j):
     K = data[0].parent()
     lth = ZZ(len(data))
 
-    if not ( 
+    if not (
         0 < K(data[0]).abs() <  K(data[1]).abs() and \
         all( K(data[i]).abs() <= K(data[i+1]).abs() for i in range(1, lth-1) ) and \
         K(data[-1]).abs() < 1 ):
@@ -677,7 +677,7 @@ class MumfordCurve(SageObject):
         gens_W = [wd(gens_W) for wd in transf]
         set_verbose(verb_level)
         keep_gens = True
-        Th = G.theta(kt, a=0,b=1, s=sg, improve=True)
+        Th = self.theta01
         return all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(fixed_points, self.roots()))
 
     # m denotes the target precision, -1 means available one
@@ -739,7 +739,6 @@ class MumfordCurve(SageObject):
         sg = self.sg()
         self.theta01 = self.W.theta(m, a=0, b=1, s=sg, improve=True)
 
-
     @cached_method
     def genus(self):
         return ZZ((len(self._fixed_points[0])+3)//2) - 1
@@ -765,23 +764,29 @@ class MumfordCurve(SageObject):
         generators = self.generators(m)
         fixed_points = self.fixed_points(m)
         z = self.W.to_fundamental_domain(z)[0]
-        ans = self.W.theta(m, a, b, z=z, s=self.sg(generators), **kwargs)
-        return ans
+        if (a,b) == (0, 1):
+            th = self.theta01
+        else:
+            th = self.W.theta(m, a, b, s=self.sg(generators), **kwargs)
+            th = th.improve(m)
+        return th(z)
 
-    def G(self, z, m, **kwargs):
+
+    @cached_method
+    def theta_G(self, m):
         K = self.Cp
-        z = self.W.to_fundamental_domain(K(z))[0]
         DK = Divisors(K)
         fixed_points = [Infinity, 0] + self.fixed_points()
         D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), K(1))])
-        return self.W.theta(m, a=D, z=z)
+        return self.W.theta(m, a=D, improve=True)
 
     def H_fc(self, z, m, **kwargs):
         K = self.Cp
         z = self.W.to_fundamental_domain(K(z))[0]
         g = prod(self.gens_W)
         u = self.W.u_function(g, m, z=z)
-        return u * self.G(z, m, **kwargs)
+        G = self.theta_G(m)
+        return u * G(z)
 
     def polynomial_depleted_debug(self, m, a=ZZ(0), b=ZZ(1), **kwargs):
         K = self.Cp
@@ -892,10 +897,9 @@ class MumfordCurve(SageObject):
                     while True:
                         verbose(f'{z = }')
                         z = z.lift_to_precision()
-                        A = Th(z)
+                        B, A = Th.eval_derivative(z, return_value=True)
                         if A == 1 or A == 0:
                             raise RuntimeError('We are not lifting 0 or 1!')
-                        B = Th.eval_derivative(z)
                         if B.valuation() < -2*m:
                             raise RuntimeError('Derivative approaching infinity')
                         num = A - x
@@ -1063,12 +1067,18 @@ class MumfordCurve(SageObject):
             mdetinv = mat.determinant()**-1
         except PrecisionError:
             raise ValueError('Height cannot be computed, Lambda-invertibility fails')
-
+        print('Lifting D')
         Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
+        print('Lifting D')
         El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
+        print('Computing v1')
         v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in self.W.generators()])
+        print('Computing v2')
         v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in self.W.generators()])
-        return rho(self.W.theta(m, z = Dl, a=El, **kwargs)) - v1 * ~mat * v2
+        print('Computing first term')
+        first = rho(self.W.theta(m, z = Dl, a=El, **kwargs))
+        print('Done!')
+        return first - v1 * ~mat * v2
 
     height_list = height
 
