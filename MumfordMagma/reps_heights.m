@@ -18,7 +18,7 @@ function good_representatives(P1, P2, p : multiple_bound := 20, can_divs_bound :
   // - have degree g (TODO: Get rid of this)
   // - are in general position (i.e. no Weierstrass points in support)
   // - have disjoint support, not containing (s_i, +-t_i)
-  // - have ptwise K-rational support, where K is the splitting field of f
+  // - have ptwise K-rational support, where K is the splitting field of f over Qp
   //
   // The output is [n1*P1, n2*P2], [n1,n2], [s1,s2].
   //
@@ -40,7 +40,7 @@ function good_representatives(P1, P2, p : multiple_bound := 20, can_divs_bound :
   Qp := pAdicField(p, 30);
   K<a> := SplittingField(ChangeRing(f, Qp));
 
-  multiples := [];
+  Ps := [];
   factors := [];
   g := Genus(C);
   for P in [P1,P2] do
@@ -49,15 +49,15 @@ function good_representatives(P1, P2, p : multiple_bound := 20, can_divs_bound :
     repeat
       n +:= 1;
       if n gt multiple_bound then
-        error "Need larger muliple_bound. Or perhaps J is torsion?";
+        error "Need larger multiple_bound. Or perhaps J is torsion?";
       end if;
       Q +:= P;
     until Degree(Q[1]) eq g and GCD(f, Q[1]) eq 1 and splits(Q, g, K) 
-            and &and[GCD(Q[1], P[1]) eq 1 : P in multiples];
-    Append(~multiples, Q);
+            and &and[GCD(Q[1], P[1]) eq 1 : P in Ps];
+    Append(~Ps, Q);
     Append(~factors, n);
   end for;
-  can_divs := [];
+  ss := [];
   s := 0;
   repeat
     s +:= 1;
@@ -65,14 +65,21 @@ function good_representatives(P1, P2, p : multiple_bound := 20, can_divs_bound :
       error "Need larger can_divs_bound";
     end if;
 
-    if &and[Evaluate(P[1], s) ne 0 : P in multiples] and 
+    if &and[Evaluate(P[1], s) ne 0 : P in Ps] and 
                 IsSquare(K!Evaluate(f, s)) then
-      Append(~can_divs, s);
+      Append(~ss, s);
     end if;
-  until #can_divs eq 2;
-  return multiples, factors, can_divs;
+  until #ss eq 2;
+  return Ps, factors, ss;
 end function;
 
+// 1. Create hyperelliptic curve in magma from the (QQ-based) one on Sage
+// 2. Get generators for the MW group in Magma.
+// 3. Given points on Jacobian of C, from magma, call good_representatives
+// 4.
+//  4.1 feed output of good_representatives to away_heights (not the factors)
+//  4.2 together with height at p (using output of good_reps as well),
+//      use formula above to get global height (now use factors)
 
 function away_heights(P1, P2, s1, s2, p)
   // Given points P1,P2 on the Jacobian of a hyperelliptic curve C:y^2=f(x)
