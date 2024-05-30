@@ -3,7 +3,7 @@ from discontinuous_groups import *
 p = 3
 prec = 80
 L.<a> = Qq(p**2,prec)
-x = polygen(L)
+x = polygen(QQ)
 f = 16*x^6 - 72*x^5 + 37*x^4 + 114*x^3 - 35*x^2 - 24*x
 P1 = [x^2 - 2*x + 1, -11*x + 5]
 P2 = [x^2 - 51/20*x + 5/4, 186/25*x - 6]

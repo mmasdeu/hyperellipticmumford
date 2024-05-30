@@ -18,6 +18,7 @@ import warnings
 from sage.rings.big_oh import O as big_oh
 from sage.misc.prandom import randint
 from sage.misc.persist import save, load
+from sage.interfaces.magma_free import magma_free
 from copy import deepcopy
 from time import sleep
 from itertools import product,chain,groupby,islice,tee,starmap
@@ -1061,6 +1062,8 @@ class MumfordCurve(SageObject):
             mdetinv = mat.determinant()**-1
         except PrecisionError:
             raise ValueError('Height cannot be computed, Lambda-invertibility fails')
+        assert D.degree() == 0
+        assert E.degree() == 0
         print('Lifting D')
         Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
         print('Lifting E')
@@ -1086,7 +1089,7 @@ def mumford_rep_to_div(P, L = None):
     Div = Divisors(base_field.cartesian_product(base_field))
     D = Div([])
     for x_coord, e in a.roots():
-        D += e * Div((x_coord, P[1](x_coord)))
+        D += e * Div((x_coord, -P[1](x_coord))) # DEBUG: should the - sign be there??? (it wasn't)
     return D
 
 def find_eigenspace(M, data, target_dimension=2):
@@ -1113,7 +1116,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
     rlist = [o for o, e in f.change_ring(base).roots()]
     if len(rlist) < 5:
         raise NotImplementedError('Base not extended automatically')
-    if rlist == 5:
+    if len(rlist) == 5:
         for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 2], SymmetricGroup(2)])):
             S = sigma(S0)
             to_zero, to_one = S
@@ -1168,3 +1171,148 @@ def p_adic_l_invariant_additive(logA,logB, alpha, beta, Tmatrix):
     M = Matrix(K,2,2,[alpha,x*alpha+z*beta,beta, y*alpha+t*beta])
     n  = Matrix(K,2,1,[logA, logB])
     return M.solve_right(n).list()
+
+def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K = None, prec=20):
+    # Given points P1,P2 on the Jacobian of a hyperelliptic curve C:y^2=f(x)
+    # over Q and a prime p compute
+    # - a multiple n1*P1
+    # - a multiple n2*P2
+    # - a Q-divisor E1 = g/2*((s1, t1) + (s1, -t1))
+    # - a Q-divisor E2 = g/2*((s2, t2) + (s2, -t2))
+    #
+    # such that the effective reduced divisors D_i representing n_i*P_i
+    # - have degree g (TODO: Get rid of this)
+    # - are in general position (i.e. no Weierstrass points in support)
+    # - have disjoint support, not containing (s_i, +-t_i)
+    # - have ptwise K-rational support, where K is the splitting field of f over Qp
+    #
+    # The output is [n1*P1, n2*P2], [n1,n2], [s1,s2].
+    #
+    # To compute the global p-adic height, use
+    # h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
+    #  = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
+    #  where h_v is the local p-adic height at v, and q runs through all
+    #  finite primes away from p.
+    #
+    #  Note: It's not a problem if g is odd and E1, E2 aren't really
+    #  divisors, because the height pairing is Q-linear.
+    assert P1.parent() == P2.parent()
+    p = ZZ(p)
+    assert p.is_prime()
+    J = P1.scheme()
+    C = J.curve()
+    f, h = C.hyperelliptic_polynomials()
+    assert h == 0
+    if K is None:
+        K = Qp(p, prec)
+    assert sum(e for o, e in f.change_ring(K).roots()) == f.degree()
+    Ps = []
+    factors = []
+    g = C.genus()
+    for P in [P1, P2]:
+        n = 0
+        Q = J(0)
+        while Q[0].degree() != g or f.gcd(Q[0]) != 1 or\
+              not sum(e for o, e in Q[0].change_ring(K).roots()) == f.degree():
+            n += 1
+            if n > multiple_bound:
+                raise RuntimeError('Need larger multiple_bound. Or perhaps P is torsion?')
+            Q += P
+        Ps.append(Q)
+        factors.append(n)
+    ss = []
+    s = 0
+    while len(ss) < 2:
+        s += 1
+        if s > can_divs_bound:
+            raise RuntimeError("Need larger can_divs_bound")
+        if all(P[0](s) != 0 for P in Ps) and K(f(s)).is_square():
+            ss.append(s)
+    return Ps, factors, ss
+
+def away_heights(Ps, ss, p, prec):
+    # Given points Ps = (P1,P2) on the Jacobian of a hyperelliptic curve C:y^2=f(x)
+    # over Q, and integers ss = (s1, s2), and a prime p compute
+    #     \sum_{q\ne p}h_q(D1-E1, D2-E2),
+    # where
+    # - D_i is the effective reduced divisor representing P_i
+    # - E_i is the Q-divisor g/2*((s_i, *) + (s_i, -*))
+    # - h_q is the local p-adic height at q
+    # - q runs through all finite primes away from p
+    #
+    # The local p-adic height h_q(D1-E1, D2-E2) is equal to
+    # (D1-E1, D2-E2)_q*log_p(q), where  (D1-E1, D2-E2)_q is the
+    # (Q-valued) intersection multiplicity.
+    #
+    # Output: \sum_{q\ne p}h_q(D1-E1, D2-E2) and the enumerated sequence
+    # containing all (D1-E1, D2-E2)_q that are nonzero
+
+    assert Ps[0].parent() == Ps[1].parent()
+    p = ZZ(p)
+    assert p.is_prime()
+    assert ss[0] != ss[1]
+    J = Ps[0].scheme()
+    C = J.curve()
+    g = C.genus()
+    Ps = [list(P) for P in Ps]
+    assert all(a[0].degree() == g for a in Ps)
+    f, h = C.hyperelliptic_polynomials()
+    assert h == 0
+    magma_query = f'''
+    _<x> := PolynomialRing(Rationals());
+    J := Jacobian(HyperellipticCurve({f}));
+    ints := [[t[1], t[2]] : t in LocalIntersectionData(J!{Ps[0]}, J!{Ps[1]} : lambda := {ss[0]}, mu := {ss[1]}) | t[1] ne {p} and t[2] ne 0];
+    print ints;
+    '''
+    ints = sage_eval(magma_free(magma_query))
+    K = Qp(p, prec)
+    sum_of_away_heights = -sum(K(v)*K(u).log() for u, v in ints)
+    return sum_of_away_heights, ints
+
+
+def free_generators(J):
+    # Compute generators of the Mordell-Weil group of a genus 2 Jacobian
+    # Requires version >= 2.25.
+    C = J.curve()
+    f, h = C.hyperelliptic_polynomials()
+    assert h == 0
+    x = QQ['x'].gen()
+    magma_query = f'''
+    _<x> := PolynomialRing(Rationals());
+    J := Jacobian(HyperellipticCurve({f}));
+    A, psi, proved, finite_index := MordellWeilGroupGenus2(J);
+    assert proved;
+    torsion_orders := [Order(A.i) : i in  [1..#Generators(A)] | Order(A.i) gt 0]; 
+    torsion_bas := [psi(A.i) : i in [1..#torsion_orders]];
+    free_gens := [psi(A.i) : i in [#torsion_bas+1..#Generators(A)]]; 
+    assert #free_gens eq 2; // Need rank = 2
+    print free_gens;
+    '''
+    ans = magma_free(magma_query)
+    if ans[:2] == ">>":
+        raise AssertionError('Rank should be 2')
+    ans = sage_eval(ans,locals={'x':x})
+    assert all(o[0].degree() == o[-1] for o in ans)
+    ans = [J(o[:2]) for o in ans]
+    return ans
+
+def global_height(X, L, P1, P2, p, m, local_cyclotomic_hom, iso, **kwargs):
+    # To compute the global p-adic height, use
+    # h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
+    #  = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
+    #  where h_v is the local p-adic height at v, and q runs through all
+    #  finite primes away from p.
+    Ps, factors, ss = good_representatives(P1, P2, p, **kwargs)
+    sum_away_heights, ints = away_heights(Ps, ss, p, m)
+    f, h = P1.scheme().curve().hyperelliptic_polynomials()
+    assert h == 0
+    fL = f.change_ring(L)
+    D1, D2 = [mumford_rep_to_div(P, L) for P in Ps]
+    s1, s2 = ss
+    t1, t2 = fL(s1).square_root(), fL(s2).square_root()
+    Div = Divisors(L.cartesian_product(L))
+    can_div1 = Div((s1,t1)) + Div((s1,-t1))
+    can_div2 = Div((s2,t2)) + Div((s2,-t2))
+    padic_height = X.height((D1 - can_div1), (D2 - can_div2), m, local_cyclotomic_hom, iso=iso)
+    return 1 / ZZ(prod(factors)) * (padic_height + sum_away_heights)
+
