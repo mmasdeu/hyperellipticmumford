@@ -1,7 +1,7 @@
 from sage.rings.padics.precision_error import PrecisionError
 from sage.rings.integer_ring import Z as ZZ
 from sage.matrix.constructor import Matrix
-from sage.combinat.subset import powerset as subsets
+from sage.combinat.subset import Subsets
 from sage.groups.perm_gps.permgroup_named import SymmetricGroup
 from sage.rings.all import NN, QQ, FiniteField
 from sage.misc.misc_c import prod
@@ -198,14 +198,15 @@ def our_sqrt(xx,K = None,return_all = False):
     return ans
 
 def find_good_model(F, to_inf, to_zero, to_one):
+    deg = F.degree()
     sc = (to_one - to_inf) / (to_one - to_zero)
     m = Matrix(2,2,[sc, -sc * to_zero, 1, -to_inf])
     aa, bb, cc, dd = m.list()
     dt = m.determinant()
     x, h = F.homogenize().parent().gens()
     tmp = (F.homogenize()(dd*x - bb*h, -cc*x + aa*h)(F.parent().gen(),1))
-    Fm = dt**-6 * tmp
-    assert Fm.degree() == 5
+    Fm = dt**-deg * tmp
+    assert Fm.degree() % 2 == 1
     e2 = 1 / Fm.leading_coefficient()
     try:
         e = e2.sqrt()
@@ -213,7 +214,7 @@ def find_good_model(F, to_inf, to_zero, to_one):
         raise NotImplementedError('Polynomial should have a square leading coefficient')
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
-    iso = lambda xieta : ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (e * xieta[1]) / denom**3)
+    iso = lambda xieta : ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (e * xieta[1]) / denom**(deg // 2))
     return monic_ans, iso
 
 def enumerate_group_elements_involutions(V, length):
@@ -263,6 +264,7 @@ def find_initial_points(rlist, K=None):
         K = r0.parent()
     p = K.prime()
     pi = K.uniformizer()
+    residues = [o.lift_to_precision() for o in K.residue_system()[1:]]
     m1 = r1.valuation()
     m2 = r2.valuation()
     poss_init_pts = []
@@ -272,13 +274,11 @@ def find_initial_points(rlist, K=None):
         m = m1
         b0 = pi**(m+1)
         verbose(f'{m = }')
-        for a1coeff, b1coeff in cartesian_product_iterator([range(1,p),range(1,p)]):
+        for a1coeff, b1coeff in cartesian_product_iterator([residues, residues]):
             a1 = a1coeff * pi**m
             b1 = b1coeff * pi**m
             R = (a1-b1) / (a1+b1)
             if  (2*a1*(1+R) + r1).valuation() >= m+1 and (2*b1*(1-R) + r2).valuation() >= m+1:
-                # b0 = -1/ZZ(4) * r0 / (1-R**2) # DEBUG: was pi**(m + 1)
-                # b0 = pi**(m+1)
                 poss_init_pts.append([K(b0),K(a1),K(b1)])
     return poss_init_pts
 
@@ -371,22 +371,66 @@ def local_cyclotomic_hom(x):
         return None
 
 # The code we wrote together
-def find_initial_points_old(rlist):
-    p = rlist[0].parent().prime()
-    genus = (ZZ(len(rlist)) + 1) / 2
+def find_initial_points_highgenus(rlist, K=None):
+    verbose('Entering find_initial_points_highgenus')
+    if K is None:
+        K = rlist[0].parent()
+    pi = K.uniformizer()
+    residues = [o.lift_to_precision() for o in K.residue_system()]
+    genus = ZZ((ZZ(len(rlist)) + 1) / 2)
     poss_init_pts = []
-    for a1list in cartesian_product_iterator([srange(p) for _ in range(genus - 1)]):
-        for b1list in cartesian_product_iterator([srange(p) for _ in range(genus - 1)]):
-            if all(ai1 + bi1 != 0 for ai1, bi1 in zip(a1list, b1list)):
-                alist = [ai1 * p for ai1 in a1list]
-                blist = [bi1 * p for bi1 in b1list]
-                Rlist = [(ai - bi) / (ai + bi) for ai, bi in zip(alist, blist)]
-                Slist = [lambda z : (ai - bi) / (2*z - ai - bi) if 2*z - ai - bi != 0 else 0 for ai, bi in zip(alist, blist)]
-                fac_list = [lambda z : ZZ(1) + r * s(z) for r, s in zip(Rlist, Slist)]
-                f = lambda z : ZZ(-2) * z * prod(f(z) for f in fac_list)
-                ablist = alist + blist
-                if all(ri.is_equal_to(f(abi), 2) for ri, abi in zip(rlist[1:], ablist)):
-                    poss_init_pts.append([p**2] + ablist)
+    num_tries = 0
+    m = 1
+    while len(poss_init_pts) == 0:
+        for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
+            for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
+                num_tries += 1
+                alist = [ai1 * pi**m for ai1 in a1list]
+                blist = [bi1 * pi**m for bi1 in b1list]
+                ablist = [pi**(m+1)] + alist + blist
+                gens = fixed_points_to_gens(ablist)
+                try:
+                    r2list = [theta(K, gens, m=2, z=z,max_length=2) for z in rlist]
+                except ZeroDivisionError:
+                    continue
+                # r10 = [o.add_bigoh(2) for o in rlist]
+                # r20 = [o.add_bigoh(2) for o in r2list]
+                if all(r1.is_equal_to(r2, 2) for r1, r2 in zip(rlist, r2list)):
+                        poss_init_pts.append(ablist)
+                # if Set(r10) == Set(r20):
+                #     poss_init_pts.append(ablist)
+        verbose(f'{num_tries = }')
+        m += 1
+    return poss_init_pts
+
+# The code we wrote together
+def find_initial_points_highgenus_old(rlist, K=None):
+    verbose('Entering find_initial_points_highgenus')
+    if K is None:
+        K = rlist[0].parent()
+    pi = K.uniformizer()
+    residues = [o.lift_to_precision() for o in K.residue_system()]
+    genus = ZZ((ZZ(len(rlist)) + 1) / 2)
+    poss_init_pts = []
+    num_tries = 0
+    m = 1
+    while True:
+        for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
+            for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
+                if all(ai1 + bi1 != 0 for ai1, bi1 in zip(a1list, b1list)):
+                    num_tries += 1
+                    alist = [ai1 * pi**m for ai1 in a1list]
+                    blist = [bi1 * pi**m for bi1 in b1list]
+                    Rlist = [(ai - bi) / (ai + bi) for ai, bi in zip(alist, blist)]
+                    Slist = [lambda z : (ai - bi) / (2*z - ai - bi) if 2*z - ai - bi != 0 else 0 for ai, bi in zip(alist, blist)]
+                    fac_list = [lambda z : ZZ(1) + r * s(z) for r, s in zip(Rlist, Slist)]
+                    f = lambda z : ZZ(-2) * z * prod(f(z) for f in fac_list)
+                    ablist = [pi**(m+1)] + alist + blist
+                    # print([(ri - f(abi)).valuation() for ri, abi in zip(rlist, ablist)])
+                    if all(ri.is_equal_to(f(abi), 2) for ri, abi in zip(rlist, ablist)):
+                        poss_init_pts.append(ablist)
+        verbose(f'{num_tries = }')
+        m += 1
     return poss_init_pts
 
 
@@ -463,7 +507,7 @@ class MumfordCurve(SageObject):
     sage: phi = K.hom([b**2])
     sage: good_igusa = HyperellipticCurve(pol).absolute_igusa_invariants_kohel()
     sage: rlist = [o for o, e in pol.change_ring(K).roots()]
-    sage: for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)]):
+    sage: for S0, sigma in cartesian_product_iterator([list(Subsets(rlist,3)), SymmetricGroup(3)]):
     ....:        S = sigma(S0)
     ....:        to_inf, to_zero, to_one = S
     ....:        Sc = [r for r in rlist if r not in S]
@@ -541,10 +585,11 @@ class MumfordCurve(SageObject):
                 return
             except FileNotFoundError: pass
         if initial_fixed_points is None:
-            if len(self._roots) != 3:
-                raise NotImplementedError("Can't find initial fixed points for genus != 2")
             fixed_points_index = kwds.pop('fixed_points_index',0)
-            initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
+            if len(self._roots) != 3:
+                initial_fixed_points = tuple([K(o) for o in find_initial_points_highgenus(self._roots)[fixed_points_index]])
+            else:
+                initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
         else:
             initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
         fixed_points_prec = 1 + initial_fixed_points[1].valuation()
@@ -612,8 +657,6 @@ class MumfordCurve(SageObject):
             new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
             gens_Gamma = fixed_points_to_gens(new_fixed_points)
             sg = self.sg(gens_Gamma)
-            sg0 = act(sg, 0)
-            sg1 = act(sg, 1)
             gens_W = [si * sg for si in gens_Gamma if si != sg]
             if aggressive:
                 balls = self.balls
@@ -913,7 +956,7 @@ class MumfordCurve(SageObject):
                         newval = (z / zold - 1).valuation()
                         if len(iterates) > 1 and newval <= oldval:
                             raise RuntimeError('Will not converge (valuation not increasing fast enough)')
-                        oldval = newval
+                        oldval = mnewval
                         iterates.append(z)
                 except (RuntimeError, PrecisionError) as e:
                     verbose(str(e))
@@ -1010,7 +1053,7 @@ class MumfordCurve(SageObject):
         5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
 
         sage: # Third test
-        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
+inv        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
         sage: X = MumfordCurve(pol, base=Qq(5**2, 30, names='b'))
         sage: X.initialize_groups(7)
         sage: D = [X.lift_x(7), X.lift_x(10)]
@@ -1107,51 +1150,47 @@ def find_eigenspace(M, data, target_dimension=2):
    print('Need more primes to reach target dimension?')
    return None
 
+def MySubsets(v, k):
+    w = list(range(len(v)))
+    for S in Subsets(w,k):
+        yield [v[i] for i in S]
 
 def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
     if base is None:
         base = f.parent().base_ring()
     x = f.parent().gen()
-    good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
+    # good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
     rlist = [o for o, e in f.change_ring(base).roots()]
-    if len(rlist) < 5:
+    deg = f.degree()
+    if len(rlist) < deg:
         raise NotImplementedError('Base not extended automatically')
-    if len(rlist) == 5:
-        for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 2], SymmetricGroup(2)])):
+    if len(rlist) == 5: # DEBUG this!
+        for j, (S0, sigma) in enumerate(cartesian_product_iterator([list(MySubsets(rlist,2)), SymmetricGroup(2)])):
             S = sigma(S0)
+            to_inf = Infinity
             to_zero, to_one = S
-            Sc = [r for r in rlist if r not in S]
-            assert len(Sc) == 3
             try:
-                new_r = [frac_trans(o, Infinity, to_zero, to_one) for o in Sc]
                 newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-            except(NotImplementedError):
+            except NotImplementedError:
                 continue
-            assert newpol == x*(x-1)*prod(x - o for o in new_r)
-            ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
-            print([(u - v).valuation() for u, v in zip(good_igusa,ig)])
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X, iso
-            except (AssertionError, ValueError) as e:
+            except (AssertionError, ValueError, IndexError) as e:
                 continue
     else:
-        for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(rlist) if len(S) == 3], SymmetricGroup(3)])):
+        # assert len(rlist) == 6
+        for j, (S0, sigma) in enumerate(cartesian_product_iterator([list(MySubsets(rlist,3)), SymmetricGroup(3)])):
             S = sigma(S0)
             to_inf, to_zero, to_one = S
-            Sc = [r for r in rlist if r not in S]
-            assert len(Sc) == 3
             try:
-                new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
                 newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
             except(NotImplementedError):
                 continue
-            assert newpol == x*(x-1)*prod(x - o for o in new_r)
-            ig = HyperellipticCurve(newpol).absolute_igusa_invariants_kohel()
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X, iso
-            except (AssertionError, ValueError) as e:
+            except (AssertionError, ValueError, IndexError) as e:
                 continue
 
 
