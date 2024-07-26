@@ -22,6 +22,7 @@ from sage.interfaces.magma_free import magma_free
 from copy import deepcopy
 from time import sleep
 from itertools import product,chain,groupby,islice,tee,starmap
+from collections import Counter
 try:
     from tqdm import tqdm
 except ModuleNotFoundError:
@@ -269,7 +270,17 @@ def find_initial_points(rlist, K=None):
     m2 = r2.valuation()
     poss_init_pts = []
     if m1 != m2:
-        raise NotImplementedError
+        assert m1 > m2
+        b1val = m2
+        a1val = ZZ((m1 + m2)/2)
+        b0val = ZZ(r0.valuation() - ZZ(m1 - m2) /2)
+        assert b0val > a1val > b1val
+        b1 = K(-r2) / 4
+        a1 = K(-r1 * b1/4).sqrt()
+        assert a1.valuation() == a1val
+        b0 = -r0 * b1 / a1 / 16
+        assert b0.valuation() == b0val
+        poss_init_pts = [[b0, a1, b1]]
     else:
         m = m1
         b0 = pi**(m+1)
@@ -319,7 +330,8 @@ def fixed_points_to_gens(fixed_points):
             0 < K(fixed_points[0]).abs() <  K(fixed_points[1]).abs() and \
             all( K(fixed_points[i]).abs() <= K(fixed_points[i+1]).abs() for i in range(1, lth-1) ) and \
             K(fixed_points[-1]).abs() < 1):
-            warnings.warn('Fixed points do not satisfy Kadziela`s condition')
+            # warnings.warn("Fixed points do not satisfy Kadziela's condition")
+            raise ValueError("Fixed points do not satisfy Kadziela's condition")
 
         b0 = fixed_points[0]
         s0 = Matrix(K,[[b0,0],[2,-b0]])
@@ -381,24 +393,27 @@ def find_initial_points_highgenus(rlist, K=None):
     poss_init_pts = []
     num_tries = 0
     m = 1
+    print('m =',m)
     while len(poss_init_pts) == 0:
         for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
             for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
                 num_tries += 1
-                alist = [ai1 * pi**m for ai1 in a1list]
-                blist = [bi1 * pi**m for bi1 in b1list]
+                # alist = [ai1 * pi**m + j * pi**(m+1) for j, ai1 in enumerate(a1list)]
+                alist = [ai1 * pi**m for j, ai1 in enumerate(a1list)]
+                # blist = [bi1 * pi**m + j * pi**(m+1) for j, bi1 in enumerate(b1list,start=genus)]
+                blist = [bi1 * pi**m for j, bi1 in enumerate(b1list,start=genus)]
                 ablist = [pi**(m+1)] + alist + blist
-                gens = fixed_points_to_gens(ablist)
                 try:
+                    gens = fixed_points_to_gens(ablist)
                     r2list = [theta(K, gens, m=2, z=z,max_length=2) for z in rlist]
-                except ZeroDivisionError:
+                except (ValueError, ZeroDivisionError):
                     continue
-                # r10 = [o.add_bigoh(2) for o in rlist]
-                # r20 = [o.add_bigoh(2) for o in r2list]
-                if all(r1.is_equal_to(r2, 2) for r1, r2 in zip(rlist, r2list)):
+                # r10 = [str(o.add_bigoh(2)) for o in rlist]
+                # r20 = [str(o.add_bigoh(2)) for o in r2list]
+                if all(r1.is_equal_to(r2, m+1) for r1, r2 in zip(rlist, r2list)):
                         poss_init_pts.append(ablist)
-                # if Set(r10) == Set(r20):
-                #     poss_init_pts.append(ablist)
+                # if Counter(r10) == Counter(r20):
+                #    poss_init_pts.append(ablist)
         verbose(f'{num_tries = }')
         m += 1
     return poss_init_pts
@@ -592,7 +607,13 @@ class MumfordCurve(SageObject):
                 initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
         else:
             initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
-        fixed_points_prec = 1 + initial_fixed_points[1].valuation()
+            gens_Gamma = fixed_points_to_gens(initial_fixed_points)
+            sg = self.sg(gens_Gamma)
+            self.gens_W = [si * sg for si in gens_Gamma if si != sg]
+            self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+            balls = self.W.balls()
+        fixed_points_prec = initial_fixed_points[-1].valuation() # 1 + initial_fixed_points[1].valuation()
+        self._shifts = [u.valuation() - fixed_points_prec for u in initial_fixed_points]
         verbose(f'{fixed_points_prec = }')
         self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
         if fixed_points_file is not None:
@@ -654,7 +675,7 @@ class MumfordCurve(SageObject):
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
         for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={t:02}', ascii=ascii):
-            new_fixed_points = [o + pp**(t-1) * eps + pp**t * i for o, eps, i in zip(fixed_points, vec, NN)]
+            new_fixed_points = [o + eps * pp**(t-1+s) + i * pp**(t+s) for o, eps, i, s in zip(fixed_points, vec, NN, self._shifts)]
             gens_Gamma = fixed_points_to_gens(new_fixed_points)
             sg = self.sg(gens_Gamma)
             gens_W = [si * sg for si in gens_Gamma if si != sg]
@@ -674,6 +695,7 @@ class MumfordCurve(SageObject):
                 gens = gens_W
                 keep_gens = False
             G = SchottkyGroup(self.Cp, gens, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
+            sm = max(self._shifts)
             if kt <= 6:
                 naive = True
             if not naive:
@@ -690,11 +712,13 @@ class MumfordCurve(SageObject):
 
             if naive:
                 # verbose(f'warning: Naive lifting at prec= {t}')
-                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
+                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt+sm, a=0,b=1,z=z)
             else:
-                Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
+                Th = G.theta(kt+sm, a=0, b=1, s=sg, improve=True)
             try:
-                test = all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(new_fixed_points, self.roots()))
+                vals = [(Th(self.Cp(x), recursive=False)-r).valuation() for x, r in zip(new_fixed_points, self.roots())]
+                print(vals)
+                test = all(v >= kt + s for v, s in zip(vals, self._shifts))
             except (PrecisionError, ZeroDivisionError) as e:
                 test = False
             if test:
