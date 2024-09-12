@@ -258,6 +258,88 @@ def fixed_point_list_to_generators(K, fplist):
     return [fixed_points_to_matrix(K, a, b) for a, b in zip(fplist[::2], fplist[1::2])]
 
 
+def fixed_pts(f, min_prec):
+    L = f.base_ring()
+    pi = L.uniformiser()
+    prec = L.precision_cap()
+    residues = [res.lift_to_precision(prec) for res in L.residue_system()]
+
+    badroots = [r for r,_ in f.roots() if r not in [0,1]]
+    r0, r1, r2 = sorted(badroots, key = lambda x : -L(x).valuation())
+    v0, v1, v2 = [r.valuation() for r in [r0,r1,r2]]
+
+    if v1 == v2:
+        vb0 = v0
+        va1 = v1
+        vb1 = v1 # valuations of fixed points in terms of valuations of roots
+
+        for fc_a1, fc_b1 in cartesian_product_iterator([residues,residues]): # fc: "first (non-zero) coefficient"
+            if fc_a1 != 0 and fc_b1 != 0:
+                a1_init = fc_a1*pi^va1
+                b1_init = fc_b1*pi^vb1
+                if a1_init + b1_init != 0:
+                    R = (a1_init - b1_init)/(a1_init + b1_init)
+                    if (-2*a1_init*(1+R) - r1).valuation() >= v1+1 and (-2*b1_init*(1-R) - r2).valuation() >= v2+1:
+                        b0_init = -1/QQ(4)*r0/QQ(1-R^2) % pi^(vb0 + 1) # initial fixed points
+                        break
+
+        l = 1
+        while min_prec >= vb1 + l:
+            for b0_nc, a1_nc, b1_nc in cartesian_product_iterator([residues,residues,residues]): # nc: next coefficient
+                b0 = b0_init + b0_nc*pi^(vb0 + l) # starting at vb0 + 1
+                a1 = a1_init + a1_nc*pi^(va1 + l) # starting at va1 + 1
+                b1 = b1_init + b1_nc*pi^(vb1 + l) # starting at vb1 + 1
+                if a1 != b1:
+                    gens = fixed_points_to_gens([b0, a1, b1])
+                else:
+                    gens = fixed_points_to_gens([b0, a1, b1 + pi^(vb1 + l + 1)]) # to avoid division by 0 in theta
+                theta_b1 = theta(gens, b1, v1 + l)
+                if (theta_b1 - r2).valuation() >= v1 + l + 1: # starting at v1 + 2
+                    theta_a1 = theta(gens, a1, v1 + l)
+                    if (theta_a1 - r1).valuation() >= v1 + l + 1: # starting at v1 + 2
+                        theta_b0 = theta(gens, b0, v0 + l)
+                        if (theta_b0 - r0).valuation() >= v0 + l + 1: # starting at v0 + 2
+                            b0_init = b0
+                            a1_init = a1
+                            b1_init = b1
+                            l = l + 1
+                            break
+
+    else:  # extension of sqrt should be implemented: EASY
+        vb0 = v0 - (v1-v2)/2
+        va1 = (v1+v2)/2
+        vb1 = v2 # valuations of fixed points in terms of valuations of roots
+
+        if (v1-v2) % 2 == 0:
+            vb0 = ZZ(vb0)
+            va1 = ZZ(va1)
+
+            b1_init = -1/4*r2 % pi^(vb1 + 1)
+            a1_init = (-1/4*b1_init*r1).sqrt() % pi^(va1 + 1)
+            b0_init = -1/16*(b1_init/a1_init*r0) % pi^(vb0 + 1) # initial fixed points
+
+            l = 1
+            while min_prec >= vb1 + l:
+                for b0_nc, a1_nc, b1_nc in cartesian_product_iterator([residues,residues,residues]): # nc: next coefficient
+                    b0 = b0_init + b0_nc*pi^(vb0 + l) # starting at vb0 + 1
+                    a1 = a1_init + a1_nc*pi^(va1 + l) # starting at va1 + 1
+                    b1 = b1_init + b1_nc*pi^(vb1 + l) # starting at vb1 + 1
+                    gens = fixed_points_to_gens([b0,a1,b1])
+                    theta_b1 = theta(gens, b1, v2 + l)
+                    if (theta_b1 - r2).valuation() >= v2 + l + 1: # starting at v2 + 2
+                        theta_a1 = theta(gens, a1, v1 + l)
+                        if (theta_a1 - r1).valuation() >= v1 + l + 1: # starting at v1 + 2
+                            theta_b0 = theta(gens, b0, v0 + l)
+                            if (theta_b0 - r0).valuation() >= v0 + l + 1: # starting at v0 + 2
+                                b0_init = b0
+                                a1_init = a1
+                                b1_init = b1
+                                l = l + 1
+                                break
+        else:
+            raise NotImplementedError
+    return [b0,a1,b1]
+
 ## TODO: generalize to higher genus (now only works for genus 2)
 def find_initial_points(rlist, K=None):
     r0, r1, r2 = rlist
@@ -280,17 +362,22 @@ def find_initial_points(rlist, K=None):
         assert a1.valuation() == a1val
         b0 = -r0 * b1 / a1 / 16
         assert b0.valuation() == b0val
-        poss_init_pts = [[b0, a1, b1]]
+        poss_init_pts = [([b0, a1, b1],[b0.valuation(), a1.valuation(), b1.valuation()])]
     else:
         m = m1
-        b0 = pi**(m+1)
         verbose(f'{m = }')
+        v0, v1, v2 = r0.valuation(), r1.valuation(), r2.valuation()
+        vb0 = v0
+        va1 = v1
+        vb1 = v1
+
         for a1coeff, b1coeff in cartesian_product_iterator([residues, residues]):
             a1 = a1coeff * pi**m
             b1 = b1coeff * pi**m
             R = (a1-b1) / (a1+b1)
             if  (2*a1*(1+R) + r1).valuation() >= m+1 and (2*b1*(1-R) + r2).valuation() >= m+1:
-                poss_init_pts.append([K(b0),K(a1),K(b1)])
+                b0 = -1/QQ(4)*r0/QQ(1-R**2) # initial fixed points
+                poss_init_pts.append(([K(b0),K(a1),K(b1)], [v0, v1, v1]))
     return poss_init_pts
 
 
@@ -590,9 +677,8 @@ class MumfordCurve(SageObject):
                     self._fixed_points, _ = tmp
                 else:
                     self._fixed_points = tmp
-                for i in range(len(self._fixed_points)):
-                    self._fixed_points[i] = [K(o) for o in self._fixed_points[i]]
-                gens_Gamma = fixed_points_to_gens(self._fixed_points[-1])
+                self._fixed_points = [K(o) for o in self._fixed_points]
+                gens_Gamma = fixed_points_to_gens(self._fixed_points)
                 sg = self.sg(gens_Gamma)
                 self.gens_W = [si * sg for si in gens_Gamma if si != sg]
                 self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
@@ -604,18 +690,18 @@ class MumfordCurve(SageObject):
             if len(self._roots) != 3:
                 initial_fixed_points = tuple([K(o) for o in find_initial_points_highgenus(self._roots)[fixed_points_index]])
             else:
-                initial_fixed_points = tuple([K(o) for o in find_initial_points(self._roots)[fixed_points_index]])
+                ifp, fixed_points_prec = find_initial_points(self._roots)[fixed_points_index]
+                initial_fixed_points = tuple([K(o) for o in ifp])
         else:
-            initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
+            initial_fixed_points, fixed_points_prec= tuple([K(o) for o in initial_fixed_points])
             gens_Gamma = fixed_points_to_gens(initial_fixed_points)
             sg = self.sg(gens_Gamma)
             self.gens_W = [si * sg for si in gens_Gamma if si != sg]
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
             balls = self.W.balls()
-        fixed_points_prec = initial_fixed_points[-1].valuation() # 1 + initial_fixed_points[1].valuation()
-        self._shifts = [u.valuation() - fixed_points_prec for u in initial_fixed_points]
         verbose(f'{fixed_points_prec = }')
-        self._fixed_points = (1 + fixed_points_prec) * [ initial_fixed_points ]
+        self._fixed_points_prec = fixed_points_prec
+        self._fixed_points = initial_fixed_points
         if fixed_points_file is not None:
             self.save(fixed_points_file)
 
@@ -665,17 +751,17 @@ class MumfordCurve(SageObject):
         if naive:
             aggressive = False
 
-        t = len(self._fixed_points) # precision
         K = self.base_field()
-        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
+        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points]
         genus = ZZ((len(fixed_points)+3)//2) - 1
         pp = K.uniformizer()
         k = self.Cp(pp).valuation()
-        kt = k * t
+        ell = 1 + self._fixed_points_prec[-1] - self._fixed_points[-1].valuation()
+        # print(f'{ell = }')
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
-        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={t:02}', ascii=ascii):
-            new_fixed_points = [o + eps * pp**(t-1+s) + i * pp**(t+s) for o, eps, i, s in zip(fixed_points, vec, NN, self._shifts)]
+        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={min(self._fixed_points_prec):02}', ascii=ascii):
+            new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, self._fixed_points_prec, NN)]
             gens_Gamma = fixed_points_to_gens(new_fixed_points)
             sg = self.sg(gens_Gamma)
             gens_W = [si * sg for si in gens_Gamma if si != sg]
@@ -695,9 +781,9 @@ class MumfordCurve(SageObject):
                 gens = gens_W
                 keep_gens = False
             G = SchottkyGroup(self.Cp, gens, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
-            sm = max(self._shifts)
-            if kt <= 6:
+            if k * min(self._fixed_points_prec) <= 6:
                 naive = True
+            kt = k * max(self._fixed_points_prec)
             if not naive:
                 try:
                     Bs = G.balls() # This changes generators for G!
@@ -712,41 +798,44 @@ class MumfordCurve(SageObject):
 
             if naive:
                 # verbose(f'warning: Naive lifting at prec= {t}')
-                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt+sm, a=0,b=1,z=z)
+                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
             else:
-                Th = G.theta(kt+sm, a=0, b=1, s=sg, improve=True)
+                Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
             try:
-                vals = [(Th(self.Cp(x), recursive=False)-r).valuation() for x, r in zip(new_fixed_points, self.roots())]
-                print(vals)
-                test = all(v >= kt + s for v, s in zip(vals, self._shifts))
+                vals = (self.Cp(Th(self.Cp(x), recursive=False)-r).valuation() for x, r in zip(new_fixed_points, self.roots()))
+                minvals = (self.Cp(o).valuation() + ell + 1 for o in self.roots())
+                test = all(v >= minv for v, minv in zip(vals, minvals))
             except (PrecisionError, ZeroDivisionError) as e:
-                test = False
+                continue
             if test:
+                good_new_fixed_points = deepcopy(new_fixed_points)
+                self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
                 self.gens_W = deepcopy(gens_W)
-                self.balls = G.balls()
-                self._transformation = G._transformation
+                if not naive: # DEBUG, should we do it always?
+                    self.balls = G.balls()
+                    self._transformation = G._transformation
                 self.W = G
-                return new_fixed_points
-        raise RuntimeError('Could not lift to precision %s'%t)
+                return good_new_fixed_points
+        raise RuntimeError('Could not lift!')
 
-    def test_fixed_points(self):
-        t = len(self._fixed_points) # precision
-        K = self.base_field()
-        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
-        genus = ZZ((len(fixed_points)+3)//2) - 1
-        pp = K.uniformizer()
-        k = self.Cp(pp).valuation()
-        kt = k * t
-        balls = self.balls
-        transf = self._transformation
-        parameters = None
-        verb_level = get_verbose()
-        set_verbose(0)
-        gens_W = [wd(gens_W) for wd in transf]
-        set_verbose(verb_level)
-        keep_gens = True
-        Th = self.theta01
-        return all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(fixed_points, self.roots()))
+    # def test_fixed_points(self):
+    #     t = len(self._fixed_points) # precision
+    #     K = self.base_field()
+    #     fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
+    #     genus = ZZ((len(fixed_points)+3)//2) - 1
+    #     pp = K.uniformizer()
+    #     k = self.Cp(pp).valuation()
+    #     kt = k * t
+    #     balls = self.balls
+    #     transf = self._transformation
+    #     parameters = None
+    #     verb_level = get_verbose()
+    #     set_verbose(0)
+    #     gens_W = [wd(gens_W) for wd in transf]
+    #     set_verbose(verb_level)
+    #     keep_gens = True
+    #     Th = self.theta01
+    #     return all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(fixed_points, self.roots()))
 
     # m denotes the target precision, -1 means available one
     def fixed_points(self, m=-1):
@@ -754,7 +843,7 @@ class MumfordCurve(SageObject):
         pp = K.uniformizer()
         k = self.Cp(pp).valuation()
         naive = True
-        while len(self._fixed_points) < m + 1:
+        while min(self._fixed_points_prec) < m:
             aggressive = True
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
@@ -766,8 +855,10 @@ class MumfordCurve(SageObject):
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
                 continue
-            self._fixed_points.append(ans)
-        return self._fixed_points[m]
+            self._fixed_points = ans
+        self.balls = self.W.balls()
+        self._transformation = self.W._transformation
+        return self._fixed_points
 
     def dij(self, i,j, m=-1):
         r'''
@@ -809,7 +900,7 @@ class MumfordCurve(SageObject):
 
     @cached_method
     def genus(self):
-        return ZZ((len(self._fixed_points[0])+3)//2) - 1
+        return ZZ((len(self._fixed_points)+3)//2) - 1
 
     def F_fc(self, z, m, a, b, **kwargs):
         """

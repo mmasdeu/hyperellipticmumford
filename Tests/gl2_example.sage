@@ -36,7 +36,7 @@ b2 = P2[1].change_ring(L)
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = K, fixed_points_file = 'fixed_points_gl2_example_30.sobj')
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = K)
 
 m = 30
 X.initialize_groups(m)

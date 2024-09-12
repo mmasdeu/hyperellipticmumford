@@ -10,7 +10,7 @@ x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
-X = MumfordCurve(pol, K, Cp = Cp, fixed_points_file='fixed_points_heights.sobj')
+X = MumfordCurve(pol.change_ring(Cp), base=Cp, Cp = Cp)
 X.initialize_groups(m)
 
 ## Test periods
@@ -86,8 +86,9 @@ pol = x*(x-1)*(x+180)*(x-295)*(x-650)
 X = MumfordCurve(pol, base=K, Cp = K.extension(x^2-p,names='t'))
 X.initialize_groups(m)
 
-D = [(x0, pol(x0).sqrt()) for x0 in [2,7]]
-E = [(x0, pol(x0).sqrt()) for x0 in [12,17]]
+Div = Divisors(K.cartesian_product(K))
+D = [Div((x0, pol(x0).sqrt())) for x0 in [2,7]]
+E = [Div((x0, pol(x0).sqrt())) for x0 in [12,17]]
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
