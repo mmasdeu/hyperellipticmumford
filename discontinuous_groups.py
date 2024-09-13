@@ -690,7 +690,7 @@ class MumfordCurve(SageObject):
             if len(self._roots) != 3:
                 initial_fixed_points = tuple([K(o) for o in find_initial_points_highgenus(self._roots)[fixed_points_index]])
             else:
-                ifp, fixed_points_prec = find_initial_points(self._roots)[fixed_points_index]
+                ifp, fixed_points_prec = find_initial_points(self._roots, K)[fixed_points_index]
                 initial_fixed_points = tuple([K(o) for o in ifp])
         else:
             initial_fixed_points, fixed_points_prec= tuple([K(o) for o in initial_fixed_points])
@@ -756,7 +756,7 @@ class MumfordCurve(SageObject):
         genus = ZZ((len(fixed_points)+3)//2) - 1
         pp = K.uniformizer()
         k = self.Cp(pp).valuation()
-        ell = 1 + self._fixed_points_prec[-1] - self._fixed_points[-1].valuation()
+        ell = 1 + self._fixed_points_prec[-1] - self.Cp(self._fixed_points[-1]).valuation() // k
         # print(f'{ell = }')
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
@@ -781,7 +781,7 @@ class MumfordCurve(SageObject):
                 gens = gens_W
                 keep_gens = False
             G = SchottkyGroup(self.Cp, gens, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
-            if k * min(self._fixed_points_prec) <= 6:
+            if min(self._fixed_points_prec) <= 6:
                 naive = True
             kt = k * max(self._fixed_points_prec)
             if not naive:
@@ -802,8 +802,9 @@ class MumfordCurve(SageObject):
             else:
                 Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
             try:
-                vals = (self.Cp(Th(self.Cp(x), recursive=False)-r).valuation() for x, r in zip(new_fixed_points, self.roots()))
-                minvals = (self.Cp(o).valuation() + ell + 1 for o in self.roots())
+                rroots = list(reversed(self.roots()))
+                vals = (self.Cp(Th(self.Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
+                minvals = ((self.Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
                 test = all(v >= minv for v, minv in zip(vals, minvals))
             except (PrecisionError, ZeroDivisionError) as e:
                 continue
@@ -812,30 +813,13 @@ class MumfordCurve(SageObject):
                 self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
                 self.gens_W = deepcopy(gens_W)
                 if not naive: # DEBUG, should we do it always?
-                    self.balls = G.balls()
+                    Bs = G.balls() # This changes generators for G!
+                    test_fundamental_domain(G.generators(), Bs)
+                    self.balls = Bs
                     self._transformation = G._transformation
                 self.W = G
                 return good_new_fixed_points
         raise RuntimeError('Could not lift!')
-
-    # def test_fixed_points(self):
-    #     t = len(self._fixed_points) # precision
-    #     K = self.base_field()
-    #     fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points[-1]]
-    #     genus = ZZ((len(fixed_points)+3)//2) - 1
-    #     pp = K.uniformizer()
-    #     k = self.Cp(pp).valuation()
-    #     kt = k * t
-    #     balls = self.balls
-    #     transf = self._transformation
-    #     parameters = None
-    #     verb_level = get_verbose()
-    #     set_verbose(0)
-    #     gens_W = [wd(gens_W) for wd in transf]
-    #     set_verbose(verb_level)
-    #     keep_gens = True
-    #     Th = self.theta01
-    #     return all((Th(self.Cp(x), recursive=False)-r).valuation() >= kt for x, r in zip(fixed_points, self.roots()))
 
     # m denotes the target precision, -1 means available one
     def fixed_points(self, m=-1):
@@ -847,7 +831,7 @@ class MumfordCurve(SageObject):
             aggressive = True
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
-            except (RuntimeError, AttributeError):
+            except (RuntimeError, AttributeError) as e:
                 aggressive = False
                 continue
             except KeyboardInterrupt:
@@ -859,6 +843,15 @@ class MumfordCurve(SageObject):
         self.balls = self.W.balls()
         self._transformation = self.W._transformation
         return self._fixed_points
+
+    @lazy_attribute
+    def balls(self):
+        return self.W.balls()
+
+    @lazy_attribute
+    def _transformation(self):
+        Bs = self.balls
+        return self.W._transformation
 
     def dij(self, i,j, m=-1):
         r'''

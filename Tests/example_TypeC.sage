@@ -56,7 +56,7 @@ x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
-X = MumfordCurve(pol.change_ring(Cp), base=Cp, Cp = Cp)
+X = MumfordCurve(pol, base=Cp, Cp = Cp)
 X.initialize_groups(m)
 
 
@@ -73,5 +73,22 @@ x = polygen(K)
 pol = x*(x-1)*(x-5)*(x-5**2)*(x-5**3)
 Div = Divisors(K.cartesian_product(K))
 
-X = MumfordCurve(pol.change_ring(Cp), base=Cp, Cp = Cp)
+X = MumfordCurve(pol, base=Cp, Cp = Cp)
 X.initialize_groups(m)
+
+# The example below uses two fields and works
+# https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
+from discontinuous_groups import *
+
+p = 3
+prec = 50
+x = polygen(QQ)
+f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
+g = f.change_ring(Qp(p,50)).factor()[3][0]
+K.<w> = Qp(3,prec).extension(g) # deg 2
+Cp.<u> = Qp(3,prec).extension(g(x**2)) # deg 4, contains K
+phi = K.hom([u**2])
+Cp.register_coercion(phi)
+X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = Cp)
+X.initialize_groups(10)
+
