@@ -1,11 +1,11 @@
 from discontinuous_groups import *
 
 p = 5
-prec = 100
+prec = 200
 x = QQ['x'].gen()
 K.<t> = Qp(p, prec).extension(x^2-p)
 # K = Qp(p, prec)
-m = 10
+m = 20
 
 x = polygen(K)
 pol = x*(x-1)*(x-p)*(x-p^3)*(x-p^4)
@@ -56,7 +56,7 @@ x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
-X = MumfordCurve(pol, base=Cp, Cp = Cp)
+X = MumfordCurve(pol, base=K, Cp = Cp)
 X.initialize_groups(m)
 
 
@@ -89,6 +89,6 @@ K.<w> = Qp(3,prec).extension(g) # deg 2
 Cp.<u> = Qp(3,prec).extension(g(x**2)) # deg 4, contains K
 phi = K.hom([u**2])
 Cp.register_coercion(phi)
-X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = Cp)
-X.initialize_groups(10)
+X, iso = MumfordCurve_from_polynomial(f, base=Cp, Cp = Cp)
+X.initialize_groups(20)
 
