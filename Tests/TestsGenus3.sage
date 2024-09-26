@@ -23,6 +23,7 @@ X.initialize_groups(5)
 # ifp = find_initial_points_highgenus(rlist)
 
 
+from discontinuous_groups import *
 
 p = 3
 m = 15

@@ -94,6 +94,7 @@ def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
     den = K(1)
     can_stop = False
     for i in NN:
+        verbose(f'{i = }')
         new_num = K(1)
         new_den = K(1)
         if i > 2 and max_length == -1:
@@ -108,8 +109,10 @@ def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
         try:
             val = (new_num/new_den - 1).valuation()
         except TypeError:
+            verbose('!')
             val = -Infinity
         if val < m:
+            verbose("Can't stop yet...")
             can_stop = False
         num *= new_num
         den *= new_den
@@ -483,6 +486,8 @@ def find_initial_points_highgenus(rlist, K=None):
     print('m =',m)
     while len(poss_init_pts) == 0:
         for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
+            if len(poss_init_pts) > 0:
+                break
             for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
                 num_tries += 1
                 # alist = [ai1 * pi**m + j * pi**(m+1) for j, ai1 in enumerate(a1list)]
@@ -492,7 +497,7 @@ def find_initial_points_highgenus(rlist, K=None):
                 ablist = [pi**(m+1)] + alist + blist
                 try:
                     gens = fixed_points_to_gens(ablist)
-                    r2list = [theta(K, gens, m=2, z=z,max_length=2) for z in rlist]
+                    r2list = (theta(K, gens, m=2, z=z,max_length=2) for z in rlist)
                 except (ValueError, ZeroDivisionError):
                     continue
                 # r10 = [str(o.add_bigoh(2)) for o in rlist]
@@ -688,12 +693,15 @@ class MumfordCurve(SageObject):
         if initial_fixed_points is None:
             fixed_points_index = kwds.pop('fixed_points_index',0)
             if len(self._roots) != 3:
-                initial_fixed_points = tuple([K(o) for o in find_initial_points_highgenus(self._roots)[fixed_points_index]])
+                ifp = find_initial_points_highgenus(self._roots, K)[fixed_points_index]
+                fixed_points_prec = tuple([o.valuation() for o in ifp])
+                initial_fixed_points = tuple([K(o) for o in ifp])
             else:
                 ifp, fixed_points_prec = find_initial_points(self._roots, K)[fixed_points_index]
                 initial_fixed_points = tuple([K(o) for o in ifp])
         else:
-            initial_fixed_points, fixed_points_prec= tuple([K(o) for o in initial_fixed_points])
+            initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
+            fixed_points_prec = tuple([o.valuation() for o in initial_fixed_points])
             gens_Gamma = fixed_points_to_gens(initial_fixed_points)
             sg = self.sg(gens_Gamma)
             self.gens_W = [si * sg for si in gens_Gamma if si != sg]
@@ -797,15 +805,17 @@ class MumfordCurve(SageObject):
                 naive = True
 
             if naive:
-                # verbose(f'warning: Naive lifting at prec= {t}')
-                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
+                verbose(f'Naive lifting, {kt = }')
+                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z, max_length=kt)
             else:
                 Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
             try:
                 rroots = list(reversed(self.roots()))
+                verbose('Evaluating theta...')
                 vals = (self.Cp(Th(self.Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
                 minvals = ((self.Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
                 test = all(v >= minv for v, minv in zip(vals, minvals))
+                verbose('..done')
             except (PrecisionError, ZeroDivisionError) as e:
                 continue
             if test:
