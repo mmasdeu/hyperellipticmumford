@@ -152,17 +152,25 @@ test = [
 [-3*x^6 + 6*x^4 - 18*x^3 + 33*x^2 - 18*x + 9, 261, 29, 29],
 [x^6 + 2*x^5 + 25*x^4 - 22*x^3 + 14*x^2 + 8*x - 3, 287, 41, 41]]
 
-tup = test[0]
-C = HyperellipticCurve(tup[0])
-p = tup[2]
+### 11 - 11^2, precision N: 11^6 tries * N
+### 11 - 11 but ramified: 11^3 * (2*N)
+
+
+
+f, _, p, _ = candidates[5]
+
+C = HyperellipticCurve(f)
 
 prec = 50
-L = Qp(p,prec)
-Cp.<t> = L.extension(x^2-p)
-f = tup[0].change_ring(L)
-X, iso = MumfordCurve_from_polynomial(f, base=Cp, Cp = Cp)
+L.<a> = Qq(p**2,prec)
+Cp.<t> = L.extension(x^4+p)
+K.<s> = Qp(p,prec).extension(x^4+p)
+# phi = K.hom([t], codomain=Cp)
 
-m = 15
+f = f.change_ring(K)
+X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K)
+
+m = 20
 X.initialize_groups(m)
 
 bas = free_generators(Jacobian(C))

@@ -213,13 +213,16 @@ def find_good_model(F, to_inf, to_zero, to_one):
     Fm = dt**-deg * tmp
     assert Fm.degree() % 2 == 1
     e2 = 1 / Fm.leading_coefficient()
-    try:
-        e = e2.sqrt()
-    except (NotImplementedError, ValueError):
-        raise NotImplementedError('Polynomial should have a square leading coefficient')
+    # try:
+    #     e = e2.sqrt()
+    # except (NotImplementedError, ValueError):
+    #     raise NotImplementedError(f'Polynomial should have a square leading coefficient (need the square root of {e2})')
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
-    iso = lambda xieta : ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (e * xieta[1]) / denom**(deg // 2))
+    def iso(xieta):
+        K = xieta[0].parent()
+        aa, bb, cc, dd = K(aa), K(bb), K(cc), K(dd)
+        return ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (K(e2).sqrt() * xieta[1]) / denom**(deg // 2))
     return monic_ans, iso
 
 def enumerate_group_elements_involutions(V, length):
@@ -1290,7 +1293,8 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             to_zero, to_one = S
             try:
                 newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-            except NotImplementedError:
+            except NotImplementedError as e:
+                print(f'Skipping {sigma} : {e}')
                 continue
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
@@ -1305,8 +1309,8 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             to_inf, to_zero, to_one = S
             try:
                 newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
-            except(NotImplementedError):
-                print(f'Skipping {sigma}')
+            except NotImplementedError as e:
+                print(f'Skipping {sigma} : {e}')
                 continue
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
