@@ -1,4 +1,6 @@
 from discontinuous_groups import *
+from sage.modular.pollack_stevens.space import ps_modsym_from_simple_modsym_space
+from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
 
 def find_eigenspace_curve(C, N, target_dimension=2, primes_bound=50):
     r'''
@@ -153,11 +155,13 @@ test = [
 tup = test[0]
 C = HyperellipticCurve(tup[0])
 p = tup[2]
+
 prec = 50
 L = Qp(p,prec)
 Cp.<t> = L.extension(x^2-p)
 f = tup[0].change_ring(L)
 X, iso = MumfordCurve_from_polynomial(f, base=Cp, Cp = Cp)
+
 m = 15
 X.initialize_groups(m)
 
