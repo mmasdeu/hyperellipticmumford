@@ -94,7 +94,8 @@ def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
     den = K(1)
     can_stop = False
     for i in NN:
-        verbose(f'{i = }')
+        if i > 5:
+            verbose(f'{i = }')
         new_num = K(1)
         new_den = K(1)
         if i > 2 and max_length == -1:
@@ -109,10 +110,10 @@ def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
         try:
             val = (new_num/new_den - 1).valuation()
         except TypeError:
-            verbose('!')
             val = -Infinity
         if val < m:
-            verbose("Can't stop yet...")
+            if i > 5:
+                verbose(f"Can't stop yet... {val}, {m}")
             can_stop = False
         num *= new_num
         den *= new_den
@@ -379,7 +380,7 @@ def find_initial_points(rlist, K=None):
             b1 = b1coeff * pi**m
             R = (a1-b1) / (a1+b1)
             if  (2*a1*(1+R) + r1).valuation() >= m+1 and (2*b1*(1-R) + r2).valuation() >= m+1:
-                b0 = -1/QQ(4)*r0/QQ(1-R**2) # initial fixed points
+                b0 = -1/QQ(4)*r0/(1-R**2) # initial fixed points
                 poss_init_pts.append(([K(b0),K(a1),K(b1)], [v0, v1, v1]))
     return poss_init_pts
 
@@ -473,7 +474,7 @@ def local_cyclotomic_hom(x):
         return None
 
 # The code we wrote together
-def find_initial_points_highgenus(rlist, K=None):
+def find_initial_points_highgenus(rlist, K=None, m=1):
     verbose('Entering find_initial_points_highgenus')
     if K is None:
         K = rlist[0].parent()
@@ -482,9 +483,8 @@ def find_initial_points_highgenus(rlist, K=None):
     genus = ZZ((ZZ(len(rlist)) + 1) / 2)
     poss_init_pts = []
     num_tries = 0
-    m = 1
-    print('m =',m)
     while len(poss_init_pts) == 0:
+        print('m =',m)
         for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
             if len(poss_init_pts) > 0:
                 break
@@ -497,17 +497,18 @@ def find_initial_points_highgenus(rlist, K=None):
                 ablist = [pi**(m+1)] + alist + blist
                 try:
                     gens = fixed_points_to_gens(ablist)
-                    r2list = (theta(K, gens, m=2, z=z,max_length=2) for z in rlist)
-                except (ValueError, ZeroDivisionError):
+                    r2list = (theta(K, gens, m=z.valuation()+m+1, z=z, max_length=z.valuation()+m+1) for z in reversed(ablist))
+                    if all(r1.is_equal_to(r2, r1.valuation()+m+1) for r1, r2 in zip(reversed(rlist), r2list)):
+                        poss_init_pts.append(ablist)
+                except (ValueError, ZeroDivisionError, PrecisionError):
                     continue
                 # r10 = [str(o.add_bigoh(2)) for o in rlist]
                 # r20 = [str(o.add_bigoh(2)) for o in r2list]
-                if all(r1.is_equal_to(r2, m+1) for r1, r2 in zip(rlist, r2list)):
-                        poss_init_pts.append(ablist)
                 # if Counter(r10) == Counter(r20):
                 #    poss_init_pts.append(ablist)
         verbose(f'{num_tries = }')
         m += 1
+    verbose(f'Computed {len(poss_init_pts)} initial points')
     return poss_init_pts
 
 # The code we wrote together
@@ -521,7 +522,7 @@ def find_initial_points_highgenus_old(rlist, K=None):
     poss_init_pts = []
     num_tries = 0
     m = 1
-    while True:
+    while len(poss_init_pts) == 0:
         for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
             for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
                 if all(ai1 + bi1 != 0 for ai1, bi1 in zip(a1list, b1list)):
@@ -668,7 +669,7 @@ class MumfordCurve(SageObject):
         c2 = all( K(ans[i]).abs() <= K(ans[i+1]).abs() for i in range(1, ZZ(len(ans))-1) )
         c3 = K(ans[-1]).abs() < 1
         if not (c1 and c2 and c3):
-            raise ValueError('Polynomial has roots in wrong position')
+            raise ValueError(f'Polynomial has roots in wrong position {c1 = }, {c2 = }, {c3 = }. Valuations = {[o.valuation() for o in ans]}')
         self._base_field = K
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
@@ -692,7 +693,7 @@ class MumfordCurve(SageObject):
             except FileNotFoundError: pass
         if initial_fixed_points is None:
             fixed_points_index = kwds.pop('fixed_points_index',0)
-            if len(self._roots) != 3:
+            if len(self._roots) > 3:
                 ifp = find_initial_points_highgenus(self._roots, K)[fixed_points_index]
                 fixed_points_prec = tuple([o.valuation() for o in ifp])
                 initial_fixed_points = tuple([K(o) for o in ifp])
@@ -806,7 +807,7 @@ class MumfordCurve(SageObject):
 
             if naive:
                 verbose(f'Naive lifting, {kt = }')
-                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z, max_length=kt)
+                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
             else:
                 Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
             try:
@@ -1295,6 +1296,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X, iso
             except (AssertionError, ValueError, IndexError) as e:
+                print(e)
                 continue
     else:
         # assert len(rlist) == 6
@@ -1304,11 +1306,13 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             try:
                 newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
             except(NotImplementedError):
+                print(f'Skipping {sigma}')
                 continue
             try:
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X, iso
             except (AssertionError, ValueError, IndexError) as e:
+                print(e)
                 continue
 
 

@@ -154,7 +154,7 @@ tup = test[0]
 C = HyperellipticCurve(tup[0])
 p = tup[2]
 prec = 50
-L.<a> = Qp(p,prec)
+L = Qp(p,prec)
 Cp.<t> = L.extension(x^2-p)
 f = tup[0].change_ring(L)
 X, iso = MumfordCurve_from_polynomial(f, base=Cp, Cp = Cp)

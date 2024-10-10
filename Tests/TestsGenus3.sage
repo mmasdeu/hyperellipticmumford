@@ -17,11 +17,10 @@ T = G.theta(prec, D)
 rlist = [T(o) for o in fixed_points]
 
 fixed_points = [L(o) for o in [p**3, p*(2+t), p*2, p*(3+t), p*3]]
-X = MumfordCurve(rlist, base=L, initial_fixed_points=fixed_points)
-X.initialize_groups(5)
+X = MumfordCurve(rlist, base=L,max_length=3, initial_fixed_points=fixed_points)
+X.initialize_groups(10)
 
-# ifp = find_initial_points_highgenus(rlist)
-
+####
 
 from discontinuous_groups import *
 
