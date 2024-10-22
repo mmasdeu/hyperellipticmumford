@@ -605,6 +605,90 @@ def dij(data, i,j):
 def minus(D):
     return D.apply_map(lambda x : (x[0], -x[1]))
 
+def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0, step, naive=True, aggresive=False):
+    """
+    Digit by digit improvement as in Kadziela's algorithm.
+    TODO: Add stopping condition. Here and/or in theta?
+    """
+    if naive:
+        aggressive = False
+
+    # K = self.base_field()
+    # Cp = self.Cp
+    # fp = self._fixed_points
+    # fp_prec = self._fixed_points_prec
+
+    pp = K.uniformizer()
+    k = Cp(pp).valuation()
+    # ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
+    rroots = list(reversed(roots))
+
+    fixed_points = [o.lift_to_precision(K.precision_cap()) for o in fp]
+    genus = ZZ((len(fp)+3)//2) - 1
+
+    residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
+    if min(fp_prec) <= 6:
+        naive = True
+
+    if naive:
+        ascii = "-->"
+    else:
+        ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
+
+    for vec in tqdm((o for i, o in \
+                     enumerate(iter(cartesian_product_iterator([residues for _ in fixed_points])))\
+                     if i % step == i0), desc=f'prec={min(fp_prec):02}', ascii=ascii):
+        new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
+        gens_Gamma = fixed_points_to_gens(new_fixed_points)
+        sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
+        gens_W = [si * sg for si in gens_Gamma if si != sg]
+        if aggressive:
+            verb_level = get_verbose()
+            set_verbose(0)
+            gens = [wd(gens_W) for wd in transf]
+            set_verbose(verb_level)
+            G = SchottkyGroup(Cp, gens, balls=self.balls, keep_generators=True, transformation=self._transformation, parameters=None, check=False)
+        else:
+            G = SchottkyGroup(Cp, gens_W, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
+        kt = k * max(fp_prec)
+        if not naive:
+            try:
+                Bs = G.balls() # This changes generators for G!
+                test_fundamental_domain(G.generators(), Bs)
+            except RuntimeError:
+                if aggressive_data is not None:
+                    raise RuntimeError
+                else:
+                    naive = True
+        else:
+            naive = True
+
+        if naive:
+            verbose(f'Naive lifting, {kt = }')
+            Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
+        else:
+            Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
+        try:
+            verbose('Evaluating theta...')
+            vals = (Cp(Th(Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
+            minvals = ((Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
+            test = all(v >= minv for v, minv in zip(vals, minvals))
+            verbose('..done')
+        except (PrecisionError, ZeroDivisionError) as e:
+            continue
+        if test:
+            good_new_fixed_points = deepcopy(new_fixed_points)
+            self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
+            self.gens_W = deepcopy(gens_W)
+            if not naive: # DEBUG, should we do it always?
+                Bs = G.balls() # This changes generators for G!
+                test_fundamental_domain(G.generators(), Bs)
+                self.balls = Bs
+                self._transformation = G._transformation
+            self.W = G
+            return good_new_fixed_points
+    return None
+
 class MumfordCurve(SageObject):
     r'''
     TESTS ::
@@ -764,43 +848,46 @@ class MumfordCurve(SageObject):
             aggressive = False
 
         K = self.base_field()
-        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in self._fixed_points]
-        genus = ZZ((len(fixed_points)+3)//2) - 1
+        Cp = self.Cp
         pp = K.uniformizer()
-        k = self.Cp(pp).valuation()
-        ell = 1 + self._fixed_points_prec[-1] - self.Cp(self._fixed_points[-1]).valuation() // k
+        k = Cp(pp).valuation()
+        fp = self._fixed_points
+        fp_prec = self._fixed_points_prec
+        ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
+        rroots = list(reversed(self.roots()))
+
+        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in fp]
+        genus = ZZ((len(fp)+3)//2) - 1
+
+
         # print(f'{ell = }')
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
         ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
-        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={min(self._fixed_points_prec):02}', ascii=ascii):
-            new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, self._fixed_points_prec, NN)]
+        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={min(fp_prec):02}', ascii=ascii):
+            new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
             gens_Gamma = fixed_points_to_gens(new_fixed_points)
-            sg = self.sg(gens_Gamma)
+            # sg = self.sg(gens_Gamma)
+            sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
             gens_W = [si * sg for si in gens_Gamma if si != sg]
             if aggressive:
-                balls = self.balls
-                transf = self._transformation
-                parameters = None
                 verb_level = get_verbose()
                 set_verbose(0)
-                gens = [wd(gens_W) for wd in transf]
+                gens = [wd(gens_W) for wd in self._transformation]
                 set_verbose(verb_level)
-                keep_gens = True
+                G = SchottkyGroup(Cp, gens, balls=self.balls, keep_generators=True, transformation=self._transformation, parameters=None, check=False)
             else:
-                balls = None
-                transf = None
-                parameters = None
-                gens = gens_W
-                keep_gens = False
-            G = SchottkyGroup(self.Cp, gens, balls=balls, keep_generators=keep_gens, transformation=transf, parameters=parameters, check=False)
-            if min(self._fixed_points_prec) <= 6:
+                G = SchottkyGroup(Cp, gens_W, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
+            if min(fp_prec) <= 6:
                 naive = True
-            kt = k * max(self._fixed_points_prec)
+            kt = k * max(fp_prec)
             if not naive:
                 try:
                     Bs = G.balls() # This changes generators for G!
                     test_fundamental_domain(G.generators(), Bs)
-                except RuntimeError:
+                except RuntimeError as e:
+                    print(e)
+                    if 'fractional' in str(e):
+                        raise ValueError('Cp should be enlarged.')
                     if aggressive:
                         raise RuntimeError
                     else:
@@ -814,10 +901,9 @@ class MumfordCurve(SageObject):
             else:
                 Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
             try:
-                rroots = list(reversed(self.roots()))
                 verbose('Evaluating theta...')
-                vals = (self.Cp(Th(self.Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
-                minvals = ((self.Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
+                vals = (Cp(Th(Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
+                minvals = ((Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
                 test = all(v >= minv for v, minv in zip(vals, minvals))
                 verbose('..done')
             except (PrecisionError, ZeroDivisionError) as e:
@@ -846,6 +932,8 @@ class MumfordCurve(SageObject):
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
             except (RuntimeError, AttributeError) as e:
+                if 'fractional' in str(e):
+                    raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
                 aggressive = False
                 continue
             except KeyboardInterrupt:
@@ -1459,6 +1547,7 @@ def free_generators(J):
     ans = sage_eval(ans,locals={'x':x})
     assert all(o[0].degree() == o[-1] for o in ans)
     ans = [J(o[:2]) for o in ans]
+    
     return ans
 
 def global_height(X, L, P1, P2, p, m, local_cyclotomic_hom, iso, **kwargs):
