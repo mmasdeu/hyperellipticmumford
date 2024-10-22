@@ -15,7 +15,6 @@ def find_eigenspace_curve(C, N, target_dimension=2, primes_bound=50):
     candidates = [S for S in newspace.decomposition() if S.dimension() == target_dimension]
 #    print("candidates", candidates)
     disc = C.hyperelliptic_polynomials()[0].discriminant()
-    V = None
     p = 2
     while p < primes_bound:
         p = next_prime(p)
@@ -107,7 +106,7 @@ candidates = [
 [x^6 + 8*x^5 + 16*x^4 + 4*x^2 + 4*x + 4, 437, 23, 23],
 [-3*x^6 - 6*x^5 - 3*x^4 + 6*x^3 + 18*x^2 + 12*x + 9, 279, 31, 31],
 [-3*x^6 + 6*x^5 - 3*x^4 - 6*x^3 + 18*x^2 - 12*x + 9, 279, 31, 31],
-[x^6 - 10*x^5 + 13*x^4 + 34*x^3 - 6*x^2 - 16*x - 3, 473, 11, 11],
+#[x^6 - 10*x^5 + 13*x^4 + 34*x^3 - 6*x^2 - 16*x - 3, 473, 11, 11], #no corresponding mod symbols space
 [x^6 + 10*x^5 + 13*x^4 - 34*x^3 - 6*x^2 + 16*x - 3, 473, 11, 11],
 [4*x^6 - 12*x^5 + 17*x^4 - 42*x^3 - 19*x^2 - 24*x - 80, 858, 13, 13],
 [x^6 + 6*x^5 + 17*x^4 + 54*x^3 + 26*x^2 + 12*x + 1, 1023, 31, 31],
@@ -118,46 +117,12 @@ candidates = [
 [x^6 + 2*x^5 + 25*x^4 - 22*x^3 + 14*x^2 + 8*x - 3, 287, 41, 41]]
   
 
-
-#lvals = []
-##for t in split_examples_data:
-#for t in candidates:
-#    C = HyperellipticCurve(t[0])
-#    print("trying", t)
-#    try:
-#        space = find_eigenspace_curve(C, t[1])
-#        assert space.dimension() == 2
-#        lval = Lvaluerank2(space, t[2])
-#        print('lval', lval)
-#        #candidates.append(t)
-#        lvals.append(lval)
-#    except TypeError:
-#        print("Error: p needs to split in RM field.")
-#    except NotImplementedError: 
-#        print("Error: Can't extend by general polynomial.")
-#    except ValueError:
-#        print("Looks split, but can't lift?")
-#        split_but_error.append(t)
-
-
-# can compute free gens ([infty1-infty2] not among magma gens)
-# and p small:
-
-test = [
-[-3*x^6 - 6*x^5 - 3*x^4 + 6*x^3 + 18*x^2 + 12*x + 9, 279, 31, 31],
-[-3*x^6 + 6*x^5 - 3*x^4 - 6*x^3 + 18*x^2 - 12*x + 9, 279, 31, 31],
-[x^6 + 6*x^5 + 17*x^4 + 54*x^3 + 26*x^2 + 12*x + 1, 1023, 31, 31],
-[-3*x^6 + 12*x^5 - 2*x^4 + 2*x^3 + 13*x^2 - 6*x + 9, 435, 29, 29],
-[-3*x^6 + 6*x^4 + 18*x^3 + 33*x^2 + 18*x + 9, 261, 29, 29],
-[-3*x^6 + 6*x^4 - 18*x^3 + 33*x^2 - 18*x + 9, 261, 29, 29],
-[x^6 + 2*x^5 + 25*x^4 - 22*x^3 + 14*x^2 + 8*x - 3, 287, 41, 41]]
-
 ### 11 - 11^2, precision N: 11^6 tries * N
 ### 11 - 11 but ramified: 11^3 * (2*N)
 
 
 
-f, _, p, _ = candidates[5]
+f, N, p, _ = candidates[3]
 
 C = HyperellipticCurve(f)
 
@@ -170,14 +135,15 @@ K.<s> = Qp(p,prec).extension(x^4+p)
 f = f.change_ring(K)
 X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K)
 
-m = 20
+m = 10
 X.initialize_groups(m)
 
-bas = free_generators(Jacobian(C))
+bas, index = free_generators(Jacobian(C))
 h1 = global_height(X, Cp, bas[0], bas[0], p, m, local_cyclotomic_hom, iso=iso)
+# JSM: Didn't work for me. UnboundLocalError: cannot access local variable 'aa' where it is not associated with a value
 h2 = global_height(X, Cp, bas[0], bas[1], p, m, local_cyclotomic_hom, iso=iso)
 h3 = global_height(X, Cp, bas[1], bas[1], p, m, local_cyclotomic_hom, iso=iso)
-reg = h1*h3-h2^2
+reg = (h1*h3-h2^2)/index
 A, B = X.periods(m)[0]
 Tmatrix = Matrix(ZZ,2,2,[-1,0,0,-1])
 linv = p_adic_l_invariant(A, B, Tmatrix)
@@ -185,7 +151,7 @@ assert linv[1] == 0
 linv = linv[0]
 
 
-space = find_eigenspace_curve(C, tup[1])
+space = find_eigenspace_curve(C, N)
 assert space.dimension() == 2
 lval = Lvaluerank2(space, p, prec=5)
 

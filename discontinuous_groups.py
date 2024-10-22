@@ -1370,6 +1370,7 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
     assert h == 0
     if K is None:
         K = Qp(p, prec)
+    print(K)
     assert sum(e for o, e in f.change_ring(K).roots()) == f.degree()
     Ps = []
     factors = []
@@ -1378,7 +1379,8 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
         n = 0
         Q = J(0)
         while Q[0].degree() != g or f.gcd(Q[0]) != 1 or\
-              not sum(e for o, e in Q[0].change_ring(K).roots()) == f.degree():
+              not sum(e for o, e in Q[0].change_ring(K).roots()) ==\
+              Q[0].degree() or Q in Ps:
             n += 1
             if n > multiple_bound:
                 raise RuntimeError('Need larger multiple_bound. Or perhaps P is torsion?')
@@ -1450,16 +1452,29 @@ def free_generators(J):
     torsion_orders := [Order(A.i) : i in  [1..#Generators(A)] | Order(A.i) gt 0]; 
     torsion_bas := [psi(A.i) : i in [1..#torsion_orders]];
     free_gens := [psi(A.i) : i in [#torsion_bas+1..#Generators(A)]]; 
+    gens := [];
+    indices := [1 : i in [1..#free_gens]];
+    for i in [1..#free_gens] do
+        P := free_gens[i];
+        while Degree(P[1]) ne P[3] do
+            P +:= free_gens[i];
+            indices[i] +:= 1;
+        end while;
+        gens[i] := P;
+    end for;
     assert #free_gens eq 2; // Need rank = 2
-    print free_gens;
+    index := &*indices;
+    print gens, "cut", index;
     '''
     ans = magma_free(magma_query)
-    if ans[:2] == ">>":
+    gens, index = [sage_eval(o, locals={'x': x}) for o in ans.split('cut')]
+
+    if gens[:2] == ">>":
         raise AssertionError('Rank should be 2')
-    ans = sage_eval(ans,locals={'x':x})
-    assert all(o[0].degree() == o[-1] for o in ans)
-    ans = [J(o[:2]) for o in ans]
-    return ans
+    #ans = sage_eval(ans,locals={'x':x})
+    assert all(o[0].degree() == o[-1] for o in gens)
+    gens = [J(o[:2]) for o in gens]
+    return gens, index
 
 def global_height(X, L, P1, P2, p, m, local_cyclotomic_hom, iso, **kwargs):
     # To compute the global p-adic height, use
@@ -1467,7 +1482,7 @@ def global_height(X, L, P1, P2, p, m, local_cyclotomic_hom, iso, **kwargs):
     #  = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
     #  where h_v is the local p-adic height at v, and q runs through all
     #  finite primes away from p.
-    Ps, factors, ss = good_representatives(P1, P2, p, **kwargs)
+    Ps, factors, ss = good_representatives(P1, P2, p, K=L, **kwargs)
     sum_away_heights, ints = away_heights(Ps, ss, p, m)
     f, h = P1.scheme().curve().hyperelliptic_polynomials()
     assert h == 0
