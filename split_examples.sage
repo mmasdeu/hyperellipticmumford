@@ -126,7 +126,7 @@ f, N, p, _ = candidates[3]
 
 C = HyperellipticCurve(f)
 
-prec = 50
+prec = 100
 L.<a> = Qq(p**2,prec)
 Cp.<t> = L.extension(x^4+p)
 K.<s> = Qp(p,prec).extension(x^4+p)
@@ -135,7 +135,7 @@ K.<s> = Qp(p,prec).extension(x^4+p)
 f = f.change_ring(K)
 X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K)
 
-m = 10
+m = 14
 X.initialize_groups(m)
 
 bas, index = free_generators(Jacobian(C))

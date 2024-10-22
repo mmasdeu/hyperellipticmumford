@@ -221,8 +221,8 @@ def find_good_model(F, to_inf, to_zero, to_one):
     assert monic_ans.leading_coefficient() == 1
     def iso(xieta):
         K = xieta[0].parent()
-        aa, bb, cc, dd = K(aa), K(bb), K(cc), K(dd)
-        return ((aa*xieta[0] + bb)/(denom := (cc*xieta[0] + dd)), (K(e2).sqrt() * xieta[1]) / denom**(deg // 2))
+        a, b, c, d = K(aa), K(bb), K(cc), K(dd)
+        return ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (K(e2).sqrt() * xieta[1]) / denom**(deg // 2))
     return monic_ans, iso
 
 def enumerate_group_elements_involutions(V, length):
@@ -1312,9 +1312,10 @@ inv        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
             E = E.apply_map(iso)
         mat = self.W.period_matrix(m, **kwargs).apply_map(lambda x : rho(x))
         try:
-            mdetinv = mat.determinant()**-1
+            mdet = mat.determinant()
+            mdetinv = ~mdet
         except PrecisionError:
-            raise ValueError('Height cannot be computed, Lambda-invertibility fails')
+            raise ValueError(f'Height cannot be computed, Lambda-invertibility fails {mdet =}')
         assert D.degree() == 0
         assert E.degree() == 0
         print('Lifting D')
@@ -1555,7 +1556,8 @@ def free_generators(J):
     print gens, "cut", index;
     '''
     ans = magma_free(magma_query)
-    gens, index = [sage_eval(o, locals={'x': x}) for o in ans.split('cut')]
+    ans = ans.split('cut')
+    gens, index = [sage_eval(o, locals={'x': x}) for o in ans]
 
     if gens[:2] == ">>":
         raise AssertionError('Rank should be 2')
