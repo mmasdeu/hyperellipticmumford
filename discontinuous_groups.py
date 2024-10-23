@@ -23,15 +23,16 @@ from copy import deepcopy
 from time import sleep, time
 from itertools import product,chain,groupby,islice,tee,starmap
 from collections import Counter
-try:
-    from tqdm import tqdm
-except ModuleNotFoundError:
-    tqdm = lambda x,**kwargs : x
+# try:
+#     from tqdm import tqdm
+# except ModuleNotFoundError:
+tqdm = lambda x,**kwargs : x
 from random import choice
 from darmonpoints.divisors import *
 from darmonpoints.schottky import *
 from darmonpoints.padicperiods import *
-
+from multiprocessing import Process, Manager, Pool, cpu_count
+from concurrent import futures
 
 def timer_wrap(func):
     def wrapper(*args, **kwargs):
@@ -605,19 +606,15 @@ def dij(data, i,j):
 def minus(D):
     return D.apply_map(lambda x : (x[0], -x[1]))
 
-def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0, step, naive=True, aggresive=False):
+def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0=0, step=1, naive=True, aggressive=False, transf=None, balls=None):
     """
     Digit by digit improvement as in Kadziela's algorithm.
     TODO: Add stopping condition. Here and/or in theta?
     """
     if naive:
         aggressive = False
-
-    # K = self.base_field()
-    # Cp = self.Cp
-    # fp = self._fixed_points
-    # fp_prec = self._fixed_points_prec
-
+    if transf is None:
+        transf = lambda x : x
     pp = K.uniformizer()
     k = Cp(pp).valuation()
     # ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
@@ -645,9 +642,12 @@ def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0, step, naive=True, aggre
         if aggressive:
             verb_level = get_verbose()
             set_verbose(0)
-            gens = [wd(gens_W) for wd in transf]
+            if transf is None:
+                gens = gens_W
+            else:
+                gens = [wd(gens_W) for wd in transf]
             set_verbose(verb_level)
-            G = SchottkyGroup(Cp, gens, balls=self.balls, keep_generators=True, transformation=self._transformation, parameters=None, check=False)
+            G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=True, transformation=transf, parameters=None, check=False)
         else:
             G = SchottkyGroup(Cp, gens_W, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
         kt = k * max(fp_prec)
@@ -656,7 +656,10 @@ def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0, step, naive=True, aggre
                 Bs = G.balls() # This changes generators for G!
                 test_fundamental_domain(G.generators(), Bs)
             except RuntimeError:
-                if aggressive_data is not None:
+                print(e)
+                if 'fractional' in str(e):
+                    raise ValueError('Cp should be enlarged.')
+                if aggressive:
                     raise RuntimeError
                 else:
                     naive = True
@@ -678,15 +681,7 @@ def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0, step, naive=True, aggre
             continue
         if test:
             good_new_fixed_points = deepcopy(new_fixed_points)
-            self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
-            self.gens_W = deepcopy(gens_W)
-            if not naive: # DEBUG, should we do it always?
-                Bs = G.balls() # This changes generators for G!
-                test_fundamental_domain(G.generators(), Bs)
-                self.balls = Bs
-                self._transformation = G._transformation
-            self.W = G
-            return good_new_fixed_points
+            return good_new_fixed_points, gens_W, G
     return None
 
 class MumfordCurve(SageObject):
@@ -839,7 +834,49 @@ class MumfordCurve(SageObject):
             prec = self.max_prec()
         return (x, sign * self.polynomial()(x).sqrt())
 
-    def _improve(self, naive=False, aggressive=True):
+    def _improve(self, naive=False, aggressive=True, nprocessors=8):
+        K = self.base_field()
+        Cp = self.Cp
+        pp = K.uniformizer()
+        k = Cp(pp).valuation()
+        fp = self._fixed_points
+        fp_prec = self._fixed_points_prec
+        ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
+        print(f'{ell = }')
+        ans = None
+        with futures.ProcessPoolExecutor(max_workers=nprocessors) as executor:
+            # Iteration
+            future_dict = {executor.submit(\
+                improve_parallel, K, Cp, fp, fp_prec, ell, self.roots(),\
+                    i0=i0, step=nprocessors, naive=naive, aggressive=aggressive) : i0 for i0 in range(nprocessors)}
+            for fut in futures.as_completed(future_dict):
+                i0 = future_dict[fut]
+                print(f'{i0 = }')
+                ans = fut.result()
+                if ans is not None:
+                    for fut in future_dict:
+                        fut.cancel()
+                    break
+
+        # ans = None
+        # for i0 in range(nprocessors):
+        #     ans = improve_parallel(K, Cp, fp, fp_prec, ell, self.roots(), i0=i0, step=nprocessors, naive=naive, aggressive=aggressive)
+        #     if ans is not None:
+        #         break
+        if ans is None:
+            raise RuntimeError('Could not lift!')
+        good_new_fixed_points, gens_W, G = ans
+        self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
+        self.gens_W = deepcopy(gens_W)
+        if not naive: # DEBUG, should we do it always?
+            Bs = G.balls() # This changes generators for G!
+            test_fundamental_domain(G.generators(), Bs)
+            self.balls = Bs
+            self._transformation = G._transformation
+        self.W = G
+        return good_new_fixed_points    
+
+    def _improve_old(self, naive=False, aggressive=True):
         """
         Digit by digit improvement as in Kadziela's algorithm.
         TODO: Add stopping condition. Here and/or in theta?
@@ -1218,7 +1255,7 @@ class MumfordCurve(SageObject):
                 aMb = prod(M[i,j]**(a[i] * b[j]) for i in range(n) for j in range(n))
                 ans[i,j+i] = aMb
                 ans[j+i,i] = aMb
-        return ans
+        return a
 
     def half_periods(self, m, **kwargs):
         A, B, _, D = self.periods(m, **kwargs).list()
@@ -1263,7 +1300,7 @@ class MumfordCurve(SageObject):
         5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
 
         sage: # Third test
-inv        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
+        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
         sage: X = MumfordCurve(pol, base=Qq(5**2, 30, names='b'))
         sage: X.initialize_groups(7)
         sage: D = [X.lift_x(7), X.lift_x(10)]

@@ -126,7 +126,7 @@ f, N, p, _ = candidates[3]
 
 C = HyperellipticCurve(f)
 
-prec = 100
+prec = 200
 L.<a> = Qq(p**2,prec)
 Cp.<t> = L.extension(x^4+p)
 K.<s> = Qp(p,prec).extension(x^4+p)
@@ -135,12 +135,11 @@ K.<s> = Qp(p,prec).extension(x^4+p)
 f = f.change_ring(K)
 X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K)
 
-m = 14
+m = 16
 X.initialize_groups(m)
 
 bas, index = free_generators(Jacobian(C))
 h1 = global_height(X, Cp, bas[0], bas[0], p, m, local_cyclotomic_hom, iso=iso)
-# JSM: Didn't work for me. UnboundLocalError: cannot access local variable 'aa' where it is not associated with a value
 h2 = global_height(X, Cp, bas[0], bas[1], p, m, local_cyclotomic_hom, iso=iso)
 h3 = global_height(X, Cp, bas[1], bas[1], p, m, local_cyclotomic_hom, iso=iso)
 reg = (h1*h3-h2^2)/index
