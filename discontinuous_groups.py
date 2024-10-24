@@ -1303,7 +1303,7 @@ class MumfordCurve(SageObject):
                 aMb = prod(M[i,j]**(a[i] * b[j]) for i in range(n) for j in range(n))
                 ans[i,j+i] = aMb
                 ans[j+i,i] = aMb
-        return a
+        return ans
 
     def half_periods(self, m, **kwargs):
         A, B, _, D = self.periods(m, **kwargs).list()
