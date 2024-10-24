@@ -33,6 +33,9 @@ from darmonpoints.schottky import *
 from darmonpoints.padicperiods import *
 from multiprocessing import Process, Manager, Pool, cpu_count
 from concurrent import futures
+from threading import Event
+
+event = Event()
 
 def timer_wrap(func):
     def wrapper(*args, **kwargs):
@@ -611,6 +614,7 @@ def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0=0, step=1, naive=True, a
     Digit by digit improvement as in Kadziela's algorithm.
     TODO: Add stopping condition. Here and/or in theta?
     """
+    global event
     if naive:
         aggressive = False
     if transf is None:
@@ -635,6 +639,8 @@ def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0=0, step=1, naive=True, a
     for vec in tqdm((o for i, o in \
                      enumerate(iter(cartesian_product_iterator([residues for _ in fixed_points])))\
                      if i % step == i0), desc=f'prec={min(fp_prec):02}', ascii=ascii):
+        if event.is_set():
+            return None
         new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
         gens_Gamma = fixed_points_to_gens(new_fixed_points)
         sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
@@ -729,6 +735,8 @@ class MumfordCurve(SageObject):
             pol = x*(x-1)*prod(ans)
         else:
             ans = None
+
+        self.ncpus = kwds.get('ncpus', 1)
         # TODO: check that pol defines a Mumford Curve
         if base is None:
             K = pol.parent().base_ring()
@@ -834,7 +842,8 @@ class MumfordCurve(SageObject):
             prec = self.max_prec()
         return (x, sign * self.polynomial()(x).sqrt())
 
-    def _improve(self, naive=False, aggressive=True, nprocessors=8):
+    def _improve(self, naive=False, aggressive=True):
+        ncpus = self.ncpus
         K = self.base_field()
         Cp = self.Cp
         pp = K.uniformizer()
@@ -844,26 +853,33 @@ class MumfordCurve(SageObject):
         ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
         print(f'{ell = }')
         ans = None
-        with futures.ProcessPoolExecutor(max_workers=nprocessors) as executor:
+        global event
+        event.clear()
+        with futures.ProcessPoolExecutor(max_workers=ncpus) as executor:
             # Iteration
             future_dict = {executor.submit(\
                 improve_parallel, K, Cp, fp, fp_prec, ell, self.roots(),\
-                    i0=i0, step=nprocessors, naive=naive, aggressive=aggressive) : i0 for i0 in range(nprocessors)}
+                    i0=i0, step=ncpus, naive=naive, aggressive=aggressive) : i0 for i0 in range(ncpus)}
             for fut in futures.as_completed(future_dict):
                 i0 = future_dict[fut]
                 print(f'{i0 = }')
-                ans = fut.result()
-                if ans is not None:
+                res = fut.result()
+                if res is not None:
+                    ans = res
+                    event.set()
                     for fut in future_dict:
+                        # print(f'Killing process {future_dict[fut]}...')
                         fut.cancel()
+                        # print('...done!')
                     break
 
         # ans = None
-        # for i0 in range(nprocessors):
-        #     ans = improve_parallel(K, Cp, fp, fp_prec, ell, self.roots(), i0=i0, step=nprocessors, naive=naive, aggressive=aggressive)
+        # for i0 in range(ncpus):
+        #     ans = improve_parallel(K, Cp, fp, fp_prec, ell, self.roots(), i0=i0, step=ncpus, naive=naive, aggressive=aggressive)
         #     if ans is not None:
         #         break
         if ans is None:
+            print('!!!')
             raise RuntimeError('Could not lift!')
         good_new_fixed_points, gens_W, G = ans
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]

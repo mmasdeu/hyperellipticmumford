@@ -133,10 +133,12 @@ K.<s> = Qp(p,prec).extension(x^4+p)
 # phi = K.hom([t], codomain=Cp)
 
 f = f.change_ring(K)
-X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K)
+X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K, ncpus = 8)
 
-m = 16
+m = 8
+t = cputime()
 X.initialize_groups(m)
+print('time = ', walltime(t))
 
 bas, index = free_generators(Jacobian(C))
 h1 = global_height(X, Cp, bas[0], bas[0], p, m, local_cyclotomic_hom, iso=iso)
