@@ -893,7 +893,7 @@ class MumfordCurve(SageObject):
                 res = fut.result()
                 # print(f'{i0 = }')
                 if res is not None:
-                    print('Good!')
+                    # print('Good!')
                     ans = res
                     # Shut down pool
                     executor.shutdown(wait=False)
