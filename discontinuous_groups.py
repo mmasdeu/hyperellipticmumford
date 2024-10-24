@@ -891,7 +891,7 @@ class MumfordCurve(SageObject):
             for fut in futures.as_completed(future_dict):
                 i0 = future_dict[fut]
                 res = fut.result()
-                print(f'{i0 = }')
+                # print(f'{i0 = }')
                 if res is not None:
                     print('Good!')
                     ans = res
@@ -911,7 +911,7 @@ class MumfordCurve(SageObject):
             print('!!!')
             raise RuntimeError('Could not lift!')
         
-        print('Doing nonparallel work...')
+        # print('Doing nonparallel work...')
         good_new_fixed_points, gens_W, G = ans
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.gens_W = deepcopy(gens_W)
@@ -921,7 +921,7 @@ class MumfordCurve(SageObject):
             self.balls = Bs
             self._transformation = G._transformation
         self.W = G
-        print('... done')
+        # print('... done')
         return good_new_fixed_points    
 
     def _improve_old(self, naive=False, aggressive=True):
