@@ -121,14 +121,12 @@ def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
             tmp2 = 1 if gb is Infinity else z - gb
             new_num *= tmp1
             new_den *= tmp2
-        try:
-            val = (new_num/new_den - 1).valuation()
-        except TypeError:
-            val = -Infinity
-        if val < m:
-            if i > 5:
-                verbose(f"Can't stop yet... {val}, {m}")
-            can_stop = False
+            try:
+                val = (tmp1/tmp2 - 1).valuation()
+            except TypeError:
+                val = -Infinity
+            if val < m:
+                can_stop = False
         num *= new_num
         den *= new_den
         if can_stop or i == max_length:
@@ -1117,7 +1115,8 @@ class MumfordCurve(SageObject):
         DK = Divisors(K)
         fixed_points = [Infinity, 0] + self.fixed_points()
         D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), K(1))])
-        return self.W.theta(m, a=D, improve=True)
+        # return self.W.theta(m, a=D, improve=True)
+        return D
 
     def H_fc(self, z, m, **kwargs):
         K = self.Cp
