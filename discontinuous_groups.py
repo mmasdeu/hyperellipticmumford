@@ -31,11 +31,21 @@ from random import choice
 from darmonpoints.divisors import *
 from darmonpoints.schottky import *
 from darmonpoints.padicperiods import *
+from darmonpoints.util import *
 from multiprocessing import Process, Manager, Pool, cpu_count
 from concurrent import futures
-from threading import Event
+import signal, psutil
 
-event = Event()
+par_data = {}
+
+def kill_child_processes(parent_pid, sig=signal.SIGTERM):
+    try:
+        parent = psutil.Process(parent_pid)
+    except psutil.NoSuchProcess:
+        return
+    children = parent.children(recursive=True)
+    for process in children:
+        process.send_signal(sig)
 
 def timer_wrap(func):
     def wrapper(*args, **kwargs):
@@ -609,12 +619,24 @@ def dij(data, i,j):
 def minus(D):
     return D.apply_map(lambda x : (x[0], -x[1]))
 
-def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0=0, step=1, naive=True, aggressive=False, transf=None, balls=None):
+def improve_parallel(i0):
     """
     Digit by digit improvement as in Kadziela's algorithm.
-    TODO: Add stopping condition. Here and/or in theta?
     """
-    global event
+    global par_data
+
+    K = par_data['K']
+    Cp = par_data['Cp']
+    fp = par_data['fp']
+    fp_prec = par_data['fp_prec']
+    ell = par_data['ell']
+    roots = par_data['roots']
+    step = par_data['step']
+    naive = par_data['naive']
+    aggressive = par_data['aggressive']
+    transf = None
+    balls = None
+
     if naive:
         aggressive = False
     if transf is None:
@@ -639,8 +661,6 @@ def improve_parallel(K, Cp, fp, fp_prec, ell, roots, i0=0, step=1, naive=True, a
     for vec in tqdm((o for i, o in \
                      enumerate(iter(cartesian_product_iterator([residues for _ in fixed_points])))\
                      if i % step == i0), desc=f'prec={min(fp_prec):02}', ascii=ascii):
-        if event.is_set():
-            return None
         new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
         gens_Gamma = fixed_points_to_gens(new_fixed_points)
         sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
@@ -853,24 +873,33 @@ class MumfordCurve(SageObject):
         ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
         print(f'{ell = }')
         ans = None
-        global event
-        event.clear()
+        global par_data
+        par_data = {\
+            'K': K,
+            'Cp' : Cp,
+            'fp' : fp,
+            'fp_prec' : fp_prec,
+            'ell' : ell,
+            'roots' : self.roots(),
+            'step' : ncpus,
+            'naive' : naive,
+            'aggressive' : aggressive }
         with futures.ProcessPoolExecutor(max_workers=ncpus) as executor:
             # Iteration
             future_dict = {executor.submit(\
-                improve_parallel, K, Cp, fp, fp_prec, ell, self.roots(),\
-                    i0=i0, step=ncpus, naive=naive, aggressive=aggressive) : i0 for i0 in range(ncpus)}
+                improve_parallel, i0) : i0 for i0 in range(ncpus)}
             for fut in futures.as_completed(future_dict):
                 i0 = future_dict[fut]
-                print(f'{i0 = }')
                 res = fut.result()
+                print(f'{i0 = }')
                 if res is not None:
+                    print('Good!')
                     ans = res
-                    event.set()
-                    for fut in future_dict:
-                        # print(f'Killing process {future_dict[fut]}...')
-                        fut.cancel()
-                        # print('...done!')
+                    # Shut down pool
+                    executor.shutdown(wait=False)
+
+                    # Kill remaining child processes
+                    kill_child_processes(os.getpid())
                     break
 
         # ans = None
@@ -881,6 +910,8 @@ class MumfordCurve(SageObject):
         if ans is None:
             print('!!!')
             raise RuntimeError('Could not lift!')
+        
+        print('Doing nonparallel work...')
         good_new_fixed_points, gens_W, G = ans
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.gens_W = deepcopy(gens_W)
@@ -890,6 +921,7 @@ class MumfordCurve(SageObject):
             self.balls = Bs
             self._transformation = G._transformation
         self.W = G
+        print('... done')
         return good_new_fixed_points    
 
     def _improve_old(self, naive=False, aggressive=True):

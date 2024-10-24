@@ -136,7 +136,7 @@ f = f.change_ring(K)
 X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K, ncpus = 8)
 
 m = 8
-t = cputime()
+t = walltime()
 X.initialize_groups(m)
 print('time = ', walltime(t))
 
