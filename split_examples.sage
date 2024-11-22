@@ -126,24 +126,29 @@ f, N, p, _ = candidates[3]
 
 C = HyperellipticCurve(f)
 
-prec = 200
+prec = 50
 L.<a> = Qq(p**2,prec)
 Cp.<t> = L.extension(x^4+p)
 K.<s> = Qp(p,prec).extension(x^4+p)
-# phi = K.hom([t], codomain=Cp)
+phi = K.hom([t], codomain=Cp)
+Cp.register_coercion(phi)
+K._unset_coercions_used()
+K.register_embedding(phi)
 
 f = f.change_ring(K)
-X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = K, ncpus = 8)
+X, iso = MumfordCurve_from_polynomial(f, base=K, ncpus = 8)
 
-m = 8
-t = walltime()
+m = 10
+tt = walltime()
 X.initialize_groups(m)
-print('time = ', walltime(t))
+print('time = ', walltime(tt))
 
-bas, index = free_generators(Jacobian(C))
-h1 = global_height(X, Cp, bas[0], bas[0], p, m, local_cyclotomic_hom, iso=iso)
-h2 = global_height(X, Cp, bas[0], bas[1], p, m, local_cyclotomic_hom, iso=iso)
-h3 = global_height(X, Cp, bas[1], bas[1], p, m, local_cyclotomic_hom, iso=iso)
+
+
+[P, Q], index = free_generators(Jacobian(C))
+h1 = global_height(X, Cp, P, P, p, m, local_cyclotomic_hom, iso=iso)
+h2 = global_height(X, Cp, P, Q, p, m, local_cyclotomic_hom, iso=iso)
+h3 = global_height(X, Cp, Q, Q, p, m, local_cyclotomic_hom, iso=iso)
 reg = (h1*h3-h2^2)/index
 A, B = X.periods(m)[0]
 Tmatrix = Matrix(ZZ,2,2,[-1,0,0,-1])
