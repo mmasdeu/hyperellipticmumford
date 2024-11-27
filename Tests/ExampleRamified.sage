@@ -12,25 +12,11 @@ L.<w> = L0.extension(g) # deg 2
 K.<u> = L0.extension(g(x**2)) # deg 4, contains L
 phiL = L.hom([w], codomain=L)
 phi = L.hom([u**2]) # Embedding L -> K
+Div = Divisors(L0.cartesian_product(L0))
 
-x0 = 7
-y0 = L0(f(x0)).sqrt()
-d = [x0, y0]
 
-x0 = 10
-y0 = L0(f(x0)).sqrt()
-e = [x0, y0]
-
-x0 = -3
-y0 = L0(f(x0)).sqrt()
-x = [x0,y0]
-
-x0 = -18
-y0 = L0(f(x0)).sqrt()
-y = [x0,y0]
-
-D = [d,e]
-E = [x,y]
+D = Div([(1,(L0(7),(L0(f(7)).sqrt()))), (-1,(L0(10),(L0(f(10)).sqrt())))])
+E = Div([(1,(L0(-3),(L0(f(-3)).sqrt()))), (-1,(L0(-18),(L0(f(-18)).sqrt())))])
 
 X = MumfordCurve(f, base = L, embedding=phi)
 # X = MumfordCurve(f, base = L, embedding=phiL) # works
