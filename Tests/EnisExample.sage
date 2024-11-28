@@ -39,7 +39,7 @@ for j, (S0, sigma) in enumerate(cartesian_product_iterator([[S for S in subsets(
     assert(len(Sc) == 3)
     try:
         new_r = [frac_trans(o, to_inf, to_zero, to_one) for o in Sc]
-        newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
+        newpol, iso = find_good_model(fL, to_inf, to_zero, to_one)
     except NotImplementedError:
         print('OOps')
         continue
