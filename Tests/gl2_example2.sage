@@ -95,7 +95,7 @@ for S0, sigma in cartesian_product_iterator([[S for S in subsets(rlist) if len(S
         continue
 
 
-X = MumfordCurve(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
+X = MumfordCurve_from_polynomial(newpol, base = L, embedding=phi, fixed_points_file='gl2.sobj')
 m = 30
 X.initialize_groups(m)
 # For the regulator, we need the following heights:

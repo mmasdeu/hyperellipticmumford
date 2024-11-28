@@ -22,7 +22,7 @@ C =  HyperellipticCurve(f)
 
 g = f.factor()[-1][0] # only degree 2 factor, rest is linear
 L.<w> = Qp(5,prec).extension(g) # deg 2
-# K.<u> = Qp(5,prec).extension(g(x**2)) # deg 4, contains L
+K.<u> = Qp(5,prec).extension(g(x**2)) # deg 4, contains L
 phi = L.hom([u**2])
 fL = f.change_ring(L)
 assert len(fL.roots()) == 6

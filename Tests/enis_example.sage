@@ -37,6 +37,7 @@ assert len(fL.roots()) >= 5
 # can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 
+X = MumfordCurve(f.change_ring(L), base=L, Cp = L)
 
 X.initialize_groups(m)
 
