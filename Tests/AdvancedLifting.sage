@@ -8,7 +8,7 @@ m = 15
 x = polygen(KK)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(KK, pol)
+X = MumfordCurve(pol, KK)
 X.initialize_groups(m)
 
 a, b = good_ab(KK)

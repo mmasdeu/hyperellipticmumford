@@ -23,10 +23,10 @@ from copy import deepcopy
 from time import sleep, time
 from itertools import product,chain,groupby,islice,tee,starmap
 from collections import Counter
-# try:
-#     from tqdm import tqdm
-# except ModuleNotFoundError:
-tqdm = lambda x,**kwargs : x
+try:
+    from tqdm import tqdm
+except ModuleNotFoundError:
+    tqdm = lambda x,**kwargs : x
 from random import choice
 from darmonpoints.divisors import *
 from darmonpoints.schottky import *
@@ -45,7 +45,10 @@ def kill_child_processes(parent_pid, sig=signal.SIGTERM):
         return
     children = parent.children(recursive=True)
     for process in children:
-        process.send_signal(sig)
+        try:
+            process.send_signal(sig)
+        except psutil.NoSuchProcess:
+            continue
 
 def timer_wrap(func):
     def wrapper(*args, **kwargs):
@@ -121,17 +124,27 @@ def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
             tmp2 = 1 if gb is Infinity else z - gb
             new_num *= tmp1
             new_den *= tmp2
-            try:
-                val = (tmp1/tmp2 - 1).valuation()
-            except TypeError:
-                val = -Infinity
-            if val < m:
-                can_stop = False
+            if can_stop:
+                try:
+                    val = (tmp1/tmp2 - 1).valuation()
+                except TypeError:
+                    val = -Infinity
+                if val < m:
+                    can_stop = False
         num *= new_num
         den *= new_den
         if can_stop or i == max_length:
             break
     return num / den
+
+def subdivide(L, z, v0, ndigits):
+    pi = L.uniformizer()
+    z = z.lift_to_precision()
+    zlist = []
+    for zz in L.residue_system():
+        z0 = z + zz.lift_to_precision()*pi**(v0+ndigits)
+        zlist.append((v0, z0 + pi**(v0 + ndigits + 10)))
+    return zlist
 
 def frac_trans(z, to_inf, to_zero, to_one):
     if to_inf == Infinity:
@@ -637,8 +650,6 @@ def improve_parallel(i0):
 
     if naive:
         aggressive = False
-    if transf is None:
-        transf = lambda x : x
     pp = K.uniformizer()
     k = Cp(pp).valuation()
     # ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
@@ -651,14 +662,9 @@ def improve_parallel(i0):
     if min(fp_prec) <= 6:
         naive = True
 
-    if naive:
-        ascii = "-->"
-    else:
-        ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
-
-    for vec in tqdm((o for i, o in \
+    for vec in (o for i, o in \
                      enumerate(iter(cartesian_product_iterator([residues for _ in fixed_points])))\
-                     if i % step == i0), desc=f'prec={min(fp_prec):02}', ascii=ascii):
+                     if i % step == i0):
         new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
         gens_Gamma = fixed_points_to_gens(new_fixed_points)
         sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
@@ -891,7 +897,6 @@ class MumfordCurve(SageObject):
                 res = fut.result()
                 # print(f'{i0 = }')
                 if res is not None:
-                    # print('Good!')
                     ans = res
                     # Shut down pool
                     executor.shutdown(wait=False)
@@ -900,11 +905,6 @@ class MumfordCurve(SageObject):
                     kill_child_processes(os.getpid())
                     break
 
-        # ans = None
-        # for i0 in range(ncpus):
-        #     ans = improve_parallel(K, Cp, fp, fp_prec, ell, self.roots(), i0=i0, step=ncpus, naive=naive, aggressive=aggressive)
-        #     if ans is not None:
-        #         break
         if ans is None:
             print('!!!')
             raise RuntimeError('Could not lift!')
@@ -919,7 +919,6 @@ class MumfordCurve(SageObject):
             self.balls = Bs
             self._transformation = G._transformation
         self.W = G
-        # print('... done')
         return good_new_fixed_points    
 
     def _improve_old(self, naive=False, aggressive=True):
@@ -1101,6 +1100,9 @@ class MumfordCurve(SageObject):
         generators = self.generators(m)
         fixed_points = self.fixed_points(m)
         z = self.W.to_fundamental_domain(z)[0]
+        naive = kwargs.get('naive', False)
+        if naive:
+            return self.W.theta_naive(m, a, b, z=z, s=self.sg(generators))
         if (a,b) == (0, 1):
             th = self.theta01
         else:
@@ -1115,16 +1117,22 @@ class MumfordCurve(SageObject):
         DK = Divisors(K)
         fixed_points = [Infinity, 0] + self.fixed_points()
         D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), K(1))])
-        # return self.W.theta(m, a=D, improve=True)
-        return D
+        D = self.W.find_equivalent_divisor(D)
+        return self.W.theta(m, a=D, improve=True)
 
     def H_fc(self, z, m, **kwargs):
         K = self.Cp
-        z = self.W.to_fundamental_domain(K(z))[0]
-        g = prod(self.gens_W)
-        u = self.W.u_function(g, m, z=z)
-        G = self.theta_G(m)
-        return u * G(z)
+        z = K(1) * z
+        # D = self.W.find_equivalent_divisor(Divisors(K)([(1,z), (-1, Infinity)]))
+        D = self.W.to_fundamental_domain(z)[0]
+        # inf, wd = self.W.to_fundamental_domain(Infinity)
+        # if False: # len(wd) > 0:
+        #     D = self.W.find_equivalent_divisor(Divisors(K)([(1,z), (-1, Infinity)]))
+        # else:
+        #     D = z
+        u = prod(self.W.u_function(g, m, z=D) for g in self.gens_W)
+        ans = u * self.theta_G(m)(D)
+        return ans
 
     def polynomial_depleted(self):
         return self._polynomial
@@ -1146,7 +1154,7 @@ class MumfordCurve(SageObject):
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
-        L = self.Cp
+        L = x.parent() # self.Cp # DEBUG
         pi = L.uniformizer()
         sa = act(sg,a)
         sb = act(sg,b)
@@ -1161,8 +1169,10 @@ class MumfordCurve(SageObject):
                 H *= (t - ga) * (t-gsa) / (t - gb) / (t - gsb)
         Hxnum = (H-x).numerator()
         Hxnum = Hxnum.monic()
-        verbose(f'{[o.valuation() for o in Hxnum]}')
-        return sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:x.abs())
+        # verbose(f'{[o.valuation() for o in Hxnum]}')
+        ans = sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:x.abs())
+        verbose(ans)
+        return ans
 
     def _initial_lift_Omega(self, x, a=0, b=1, **kwargs):
         m = ZZ(4)
@@ -1171,21 +1181,20 @@ class MumfordCurve(SageObject):
         ndigits = kwargs.pop('ndigits', 1)
         if valuation_range is None:
             valuation_range = self._possible_slopes(x, a=a, b=b, **kwargs)
-        sg = self.sg()
-        x = x
+        valuation_range = sorted(list(set(valuation_range)),key =lambda x : x.abs())
         L = self.Cp
         pi = L.uniformizer()
         ans_list = []
         initial_lift = kwargs.pop('initial_lift', None)
         if initial_lift is not None:
-            zlist = [initial_lift]
+            zlist = [(L(initial_lift).valuation(), initial_lift)]
         else:
             zlist = []
         for i in valuation_range:
             for zvec in product(L.residue_system(), repeat=ndigits):
                 z0 = sum(a.lift_to_precision()*pi**j for j, a in enumerate(zvec,start=i))
-                if z0.valuation() == i:
-                    zlist.append(z0 + pi**(i + ndigits + 10))
+                if L(z0).valuation() == i:
+                    zlist.append((i, z0 + pi**(i + ndigits + 10)))
         return zlist
 
     def lift_weierstrass(self, x):
@@ -1202,63 +1211,76 @@ class MumfordCurve(SageObject):
         else:
             return None
 
-    @cached_method
+    # @cached_method # For debugging purposes
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
         ans = self.lift_weierstrass(x)
         if ans is not None:
             return ans
         # We use Hensel lifting
         ndigits = kwargs.pop('ndigits', 1)
-        sg = self.sg()
         assert a == 0 and b == 1
         Th = self.theta01
-        while True:
-            verbose(f'Lifting with {ndigits = }')
-            initial_lift = kwargs.pop('initial_lift', None)
-            if initial_lift is None:
-                initial_lifts = self._initial_lift_Omega(x,a,b, ndigits=ndigits, **kwargs)
-            else:
-                initial_lifts = [initial_lift]
-            for initial_lift in tqdm(initial_lifts, desc='Lifting'):
-                numordp = -1000000000
+        valuation_range = kwargs.pop('valuation_range', None)
+        if valuation_range is None:
+            valuation_range = self._possible_slopes(x, a=a, b=b, **kwargs)
+        else:
+            valuation_range = valuation_range
+        initial_lift = kwargs.pop('initial_lift', None)
+        if initial_lift is None:
+            new_initial_lifts = self._initial_lift_Omega(x,a,b, ndigits=ndigits, valuation_range=valuation_range, **kwargs)
+        else:
+            new_initial_lifts = [(initial_lift.valuation(), initial_lift)]
+        while len(new_initial_lifts) > 0:
+            verbose(f'Lifting with {ndigits = }', level=2)
+            initial_lifts = new_initial_lifts
+            new_initial_lifts = []
+            for v0, initial_lift in tqdm(initial_lifts, desc='Lifting'):
                 try:
                     z = initial_lift
-                    z = self.W.to_fundamental_domain(z)[0]
                     iterates = []
                     oldval = -Infinity
                     while True:
-                        verbose(f'{z = }')
+                        verbose(f'{z = }', level=1)
                         z = z.lift_to_precision()
+                        # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
+                        B, A = Th.G.theta_derivative_naive(m, a, b, z, max_length=3, return_value=True)
+                        if not A.valuation() > 2*B.valuation():
+                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
                         B, A = Th.eval_derivative(z, return_value=True)
                         if A == 1 or A == 0:
-                            raise RuntimeError('We are not lifting 0 or 1!')
+                            raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
                         if B.valuation() < -2*m:
-                            raise RuntimeError('Derivative approaching infinity')
+                            new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
+                            raise ValueError(f'Derivative approaching infinity ({v0 = })')
                         num = A - x
-                        numordp = num.ordp()
                         den = B
-                        verbose(f'{num = }')
-                        verbose(f'{den = }')
+                        verbose(f'{num = }', level=2)
+                        verbose(f'{den = }', level=2)
                         cc = num.valuation() - m - den.valuation()
-                        verbose(f'{cc = }')
-                        if (num == 0 or cc >= 0) and z.add_bigoh(m) != 1:
+                        verbose(f'{cc = }', level=2)
+                        if num == 0 and z.add_bigoh(m) != 1:
                             return z
                         zold = z
                         z -= num/den
                         if z in iterates:
-                            raise RuntimeError('Will not converge (repeated iterates)')
+                            # new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
+                            raise ValueError(f'Will not converge (repeated iterates) ({v0 = })')
                         newval = (z / zold - 1).valuation()
                         if len(iterates) > 1 and newval <= oldval:
-                            raise RuntimeError('Will not converge (valuation not increasing fast enough)')
+                            print((z-initial_lift).valuation(), v0, ndigits)
+                            if (z - initial_lift).valuation() >= v0 + ndigits: # DEBUG - is this correct?
+                                new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
+                            raise ValueError('Will not converge (valuation not increasing fast enough)')
                         oldval = newval
                         iterates.append(z)
-                except (RuntimeError, PrecisionError) as e:
+                except (ValueError, PrecisionError) as e:
                     verbose(str(e))
                     pass
             ndigits += 1
 
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
+        verbose(f'Lifting {xy = }')
         FF = self.Cp.residue_field()
         if FF.degree() > 2:
             raise NotImplementedError
@@ -1267,19 +1289,33 @@ class MumfordCurve(SageObject):
         else:
             FF2 = FF
         x, y = xy
+        x = self.Cp(1) * x
+        y = self.Cp(1) * y
         ans = self.lift_weierstrass(x)
         if ans is not None:
+            assert y == 0
             return ans
         z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
-        Hz0 = self.H_fc(z, 3, **kwargs) # DEBUG: do we fix the 3?
-        scaling_factor = self.scaling_factor(m, a, b)
-        cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
-        ratio = (Hz0 / y).residue() / cc
+        z = self.W.to_fundamental_domain(z)[0]
+        Hz0 = self.H_fc(z, 20, **kwargs) # DEBUG: do we fix the 20?
+        scaling_factor = self.Cp(self.scaling_factor(m, a, b))
+        # cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
+        A = Hz0 / y
+        B = scaling_factor
+        verbose(f'{A.valuation() = }')
+        verbose(f'{2 * B.valuation() = }')
+        ratio = A / B.sqrt()
+        verbose(f'{ratio = }')
+        # ratio /= ratio.parent()(B.unit_part().residue()).sqrt()
         sg = self.sg()
-        if ratio == 1:
-            return self.W.to_fundamental_domain(z)[0]
-        elif ratio == -1:
-            return self.W.to_fundamental_domain(act(sg, z))[0]
+        if (ratio - 1).valuation() > 5:
+            return z
+        elif (ratio + 1).valuation() > 5:
+            z = self.W.to_fundamental_domain(act(sg, z))[0]
+            Hz0 = self.H_fc(z, 20, **kwargs)
+            A = Hz0 / y
+            assert (A / B.sqrt() -1).valuation() > 5
+            return z
         else:
             print(f'x = {xy[0]}')
             print(f'y = {xy[1]}')
@@ -1288,11 +1324,14 @@ class MumfordCurve(SageObject):
             print(f'sc = {scaling_factor}')
             print(f'{Hz0 = }')
             print(f'{y = }')
+            print(f'{ratio = }')
             assert 0
 
-    def periods(self, m, test=None, **kwargs):
+    @cached_method
+    def periods(self, m, **kwargs):
         Wgens = [self.W.word_problem(o) for o in self.gens_W]
-        M = self.W.period_matrix(m,**kwargs)
+        # M = self.W.period_matrix(m,**kwargs)
+        M = matrix([[self.W.period_naive(i,j,m) for i in range(2)] for j in range(2)])
         n = M.nrows()
         ans = M.parent()(0)
         for i,gi in enumerate(Wgens):
@@ -1390,11 +1429,19 @@ class MumfordCurve(SageObject):
         sage: ht1
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
         '''
+        # Allow for old list format
+        if type(D) is list and type(E) is list:
+            assert len(D) == 2 and len(E) == 2
+            K = D[0][1].parent() # parent of y-coordinate
+            Div = Divisors(K.cartesian_product(K))
+            D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
+            E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])
+            return self.height(D, E, m, rho, **kwargs)
         iso = kwargs.pop('iso', None)
         if iso is not None:
             D = D.apply_map(iso)
             E = E.apply_map(iso)
-        mat = self.W.period_matrix(m, **kwargs).apply_map(lambda x : rho(x))
+        mat = self.periods(m, **kwargs).apply_map(lambda x : rho(x))
         try:
             mdet = mat.determinant()
             mdetinv = ~mdet
@@ -1543,7 +1590,6 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
     assert h == 0
     if K is None:
         K = Qp(p, prec)
-    print(K)
     assert sum(e for o, e in f.change_ring(K).roots()) == f.degree()
     Ps = []
     factors = []

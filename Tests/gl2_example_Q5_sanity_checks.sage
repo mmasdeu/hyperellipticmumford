@@ -14,7 +14,7 @@ Cp.<t> = L.extension(x^2-p)
 # X.initialize_groups(m)
 # X.save_fixed_points('fixed_points_gl2_example_Q5_sanity_30.sobj')
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, fixed_points_file='fixed_points_gl2_example_Q5_sanity_30.sobj')
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
 X.initialize_groups(m)
 
 P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)

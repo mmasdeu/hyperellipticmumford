@@ -7,14 +7,13 @@ from discontinuous_groups import *
 pp = 5
 prec = 50
 K = Qp(pp,prec)
+L.<t> = K.extension(x^2-pp)
 m = 15
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(pol, K)
+X = MumfordCurve(pol, L)
 X.initialize_groups(m)
-
-# X.lift_to_Omega(m, -24, K(pol(-24)).sqrt()) # RuntimeError: Could not find initial lift 
 
 x0 = 7
 y0 = K(pol(x0)).sqrt()

@@ -5,35 +5,39 @@ prec = 100
 x = QQ['x'].gen()
 K = Qp(pp, prec)
 Cp.<t> = K.extension(x^2-pp)
-m = 20
+m = 15
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
-X = MumfordCurve(pol.change_ring(Cp), base=Cp, Cp = Cp)
+
+tt = walltime()
+X = MumfordCurve(pol, base=K, Cp = Cp,ncpus=4)
 X.initialize_groups(m)
+print(f'Time = {walltime(tt)}')
 
 ## Test periods
 j1, j2, j3 = X.igusa_clebsch_absolute_from_half_periods(m)
 j1g, j2g, j3g = HyperellipticCurve(pol).absolute_igusa_invariants_wamelen()
-print(j1/j1g, j2/j2g, j3/j3g)
+print((j1/j1g-1).valuation(), (j2/j2g-1).valuation(), (j3/j3g-1).valuation())
 
 ## Test principal divisors
-R = X.lift_x(-3,m)
-S = X.lift_x(-18,m)
+R = X.lift_x(K(-3),m)
+S = X.lift_x(K(-18),m)
 E = Div([(1,R)]) - Div([(1,S)])
 
 # Consider the function (x - 5) / (x + 8), which has divisor:
-f = lambda x, y : (x - 5) / (x + 8)
+f = lambda x, y : (x - K(5)) / (x + K(8))
 divf = Div([(1,X.lift_x(5,m,1)), (1,X.lift_x(5,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
-h2 = X.height_list(divf, E, m, local_cyclotomic_hom)
-h2prime = X.height_list(E, divf, m, local_cyclotomic_hom)
+h2 = X.height(divf, E, m, local_cyclotomic_hom)
+h2prime = X.height(E, divf, m, local_cyclotomic_hom)
 h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
+print(h2/ h2good)
 
 # Consider the function (x + 4) / (x + 8), which has divisor:
 f = lambda x, y : (x + 4) / (x + 8)
 divf = Div([(1,X.lift_x(-4,m,1)), (1,X.lift_x(-4,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
-h2 = X.height_list(divf, E, m, local_cyclotomic_hom)
+h2 = X.height(divf, E, m, local_cyclotomic_hom)
 h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
 # There is one digit loss of precision!
 
@@ -68,8 +72,10 @@ L = Qq(pp**2, prec, names = 'b')
 # pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 # X = MumfordCurve(pol, L)
 # X.initialize_groups(m) # takes long
-D = [X.lift_x(7), X.lift_x(10)]
-E = [X.lift_x(L(3)), X.lift_x(-18)]
+
+Div = Divisors(L.cartesian_product(K))
+D = Div([(1,X.lift_x(7)), (-1, X.lift_x(10))])
+E = Div([(1,X.lift_x(L(3))),(-1, X.lift_x(-18))])
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
 
@@ -87,8 +93,8 @@ X = MumfordCurve(pol, base=K, Cp = K.extension(x^2-p,names='t'))
 X.initialize_groups(m)
 
 Div = Divisors(K.cartesian_product(K))
-D = [Div((x0, pol(x0).sqrt())) for x0 in [2,7]]
-E = [Div((x0, pol(x0).sqrt())) for x0 in [12,17]]
+D = Div([(sgn, (x0, pol(x0).sqrt())) for sgn, x0 in zip([1,-1],[2,7])])
+E = Div([(sgn, (x0, pol(x0).sqrt())) for sgn, x0 in zip([1,-1],[12,17])])
 ht1 = X.height(D, E, m, local_cyclotomic_hom)
 ht2 = X.height(E, D, m, local_cyclotomic_hom)
 assert ht1 == ht2

@@ -49,9 +49,9 @@ X.initialize_groups(m)
 # Note that the heights are independent of changes of model.
 
 #####
-h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h1 = X.height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h2 = X.height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h3 = X.height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 
 # DEBUG
 x = 2 + w + 2*w^3 + 2*w^4 + 2*w^5 + w^6 + 2*w^10 + w^11 + w^12 + w^14 + w^15 + w^17 + 2*w^18 + 2*w^19 + w^21 + w^22 + 2*w^27 + w^28 + 2*w^29 + w^30 + w^31 + 2*w^33 + w^34 + 2*w^36 + 2*w^37 + w^39 + w^41 + 2*w^42 + 2*w^43 + 2*w^45 + w^47 + w^49 + w^50 + 2*w^51 + w^52 + w^53 + 2*w^54 + 2*w^57 + w^58 + w^61 + w^63 + w^65 + 2*w^69 + 2*w^70 + 2*w^72 + 2*w^73 + w^74 + w^75 + w^76 + w^77 + 2*w^78 + w^80 + w^82 + w^83 + 2*w^84 + 2*w^85 + w^86 + 2*w^88 + w^89 + w^90 + 2*w^92 + w^93 + w^94 + w^95 + 2*w^96 + w^97 + O(w^98)
