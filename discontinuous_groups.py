@@ -229,8 +229,11 @@ def our_sqrt(xx,K = None,return_all = False):
 
 def find_good_model(F, to_inf, to_zero, to_one):
     deg = F.degree()
-    sc = (to_one - to_inf) / (to_one - to_zero)
-    m = Matrix(2,2,[sc, -sc * to_zero, 1, -to_inf])
+    if to_inf == Infinity:
+        m = matrix(2,2,[1, -to_zero, 0, to_one - to_zero])
+    else:
+        sc = (to_one - to_inf) / (to_one - to_zero)
+        m = Matrix(2,2,[sc, -sc * to_zero, 1, -to_inf])
     aa, bb, cc, dd = m.list()
     dt = m.determinant()
     x, h = F.homogenize().parent().gens()
@@ -1022,6 +1025,9 @@ class MumfordCurve(SageObject):
                 naive = not naive
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
+                if not naive:
+                    self.balls = self.W.balls()
+                    self._transformation = self.W._transformation
                 continue
             self._fixed_points = ans
         self.balls = self.W.balls()
@@ -1538,6 +1544,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             except (AssertionError, ValueError, IndexError) as e:
                 print(e)
                 continue
+    raise RuntimeError('Could not find model')
 
 
 # computes the p-adic L-invariant

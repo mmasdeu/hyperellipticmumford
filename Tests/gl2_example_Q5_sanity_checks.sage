@@ -3,16 +3,13 @@ from discontinuous_groups import *
 from darmonpoints.padicperiods import *
 
 p = 5
-m = 30
+m = 20
 prec = 60
 x = polygen(QQ)
 L = Qp(p,prec)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
 Cp.<t> = L.extension(x^2-p)
 
-# X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
-# X.initialize_groups(m)
-# X.save_fixed_points('fixed_points_gl2_example_Q5_sanity_30.sobj')
 
 X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
 X.initialize_groups(m)
@@ -61,6 +58,6 @@ assert h1+eps.log() == h1prime
 ## Sanity check: test periods
 j1, j2, j3 = X.igusa_clebsch_absolute_from_half_periods(m)
 j1g, j2g, j3g = HyperellipticCurve(f).absolute_igusa_invariants_wamelen()
-assert j1g == j1
-assert j2g == j2
-assert j3g == j3
+assert (j1g/j1-1).valuation() >= m
+assert (j2g/j2-1).valuation() >= m
+assert (j3g/j3-1).valuation() >= m

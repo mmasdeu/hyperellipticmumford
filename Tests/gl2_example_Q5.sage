@@ -10,7 +10,7 @@ f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
 Cp.<t> = L.extension(x^2-p)
 
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, fixed_points_file='fixed_points_gl2_example_Q5_sanity_30.sobj')
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
 X.initialize_groups(m)
 
 # For the regulator, we need the following heights:
