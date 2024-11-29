@@ -26,41 +26,6 @@ def find_eigenspace_curve(C, N, target_dimension=2, primes_bound=50):
     assert len(candidates) == 1
     return candidates[0]
 
-
-#def find_eigenspace_curve(C, conductor, target_dimension=2):
-#    Didn't work for some reason... no idea why.
-#    modspace  = ModularSymbols(conductor,2,1);
-#    cuspspace = modspace.cuspidal_submodule()
-#    newspace = cuspspace.new_subspace()
-#    candidates = [
-#    print("newspace", newspace)
-#    disc = C.hyperelliptic_polynomials()[0].discriminant()
-#    V = None
-#    p = 2
-#    while true:
-#        p = next_prime(p)
-#        if mod(disc, p) != 0: 
-#            print('Cutting out with prime ',p)
-#            Cp = C.change_ring(GF(p))
-#            poly = Cp.frobenius_polynomial()
-#            tr = -poly[3]
-#            nm = poly[2]-2*p
-#            N1, N2 = Cp.count_points(2)
-#            aps = [p+1-N1, p^2+1-N2]
-#            new_tr = aps[0]
-#            assert new_tr == tr
-#            Plam = x**2+tr*x+nm
-#            Tp = newspace.hecke_matrix(p)
-#            if V is None:
-#                V = Plam(Tp).kernel()
-#            else:
-#                V = V.intersection(Plam(Tp).kernel())
-#            print('..dimension=',V.dimension())
-#            if V.dimension() <= target_dimension:
-#                assert V.dimension() == target_dimension
-#                return newspace.submodule(V.basis_matrix() * newspace.free_module().basis_matrix(), check=False)
-
-
 def Lseries(space, p, prec = 5):
     """
     Compute p-adic L-series of a modular symbol space corresponding to

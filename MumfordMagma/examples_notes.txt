@@ -1,0 +1,17 @@
+Hi,
+
+Let's meet Monday at 14h. I'll also keep Thursday free for now.
+
+The curve in gl2_example.sage is the only curve in the LMFDB such that
+- Jac(C) is of GL2-type
+- g=r=2
+- the position of the branch points is type a) 
+
+The other examples in Tests seem to be of type b). I tried to find a good model for these, but that didn't work. I'm guessing that this is because we're in the case 0 < |T + 1| < 1, with notation as in §1.2.1 of Papers/good_position_23-02-23.pdf, but I didn't check this. Can we do this on Monday?
+
+In any case, in order to compute more examples, we will really need to make type b) work in greater generality. So I propose that we soon implement Marius' alternative normalization (in §1.2), since this should be fairly easy to do and has the potential to vastly increase the number of doable examples.
+
+Best wishes,
+Steffen
+
+We could distinguish "good Schottky position" and something else...
