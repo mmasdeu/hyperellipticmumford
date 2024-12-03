@@ -22,17 +22,71 @@ j1g, j2g, j3g = HyperellipticCurve(pol).absolute_igusa_invariants_wamelen()
 print((j1/j1g-1).valuation(), (j2/j2g-1).valuation(), (j3/j3g-1).valuation())
 
 ## Test principal divisors
+
+# Consider the function (x - 7) / (x + 8), which has divisor:
+f = lambda x, y : (x - K(5)) / (x + K(8))
+divf = Div([(1,X.lift_x(5,m,1)), (1,X.lift_x(5,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
+# Replace 5 by 7 in f --> works
+f1 = lambda x, y : (x - K(7)) / (x + K(8))
+divf1 = Div([(1,X.lift_x(7,m,1)), (1,X.lift_x(7,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
+# Replace -8 by 7 in f --> doesn't work
+f2 = lambda x, y : (x - K(5)) / (x - K(7))
+divf2 = Div([(1,X.lift_x(5,m,1)), (1,X.lift_x(5,m,-1)), (-1, X.lift_x(7,m,1)), (-1, X.lift_x(7,m,-1))])
+
 R = X.lift_x(K(-3),m)
 S = X.lift_x(K(-18),m)
 E = Div([(1,R)]) - Div([(1,S)])
-
-# Consider the function (x - 5) / (x + 8), which has divisor:
-f = lambda x, y : (x - K(5)) / (x + K(8))
-divf = Div([(1,X.lift_x(5,m,1)), (1,X.lift_x(5,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
 h2 = X.height(divf, E, m, local_cyclotomic_hom)
 h2prime = X.height(E, divf, m, local_cyclotomic_hom)
+print(h2/ h2prime) # JSM, 03/12/24: works
 h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
-print(h2/ h2good)
+print('h2/h2good', h2/ h2good)
+h21 = X.height(divf1, E1, m, local_cyclotomic_hom)
+h21good = local_cyclotomic_hom(K(prod(f1(*P)**n for P, n in E1)))
+print('h21/h21good', h21/ h21good)
+h22 = X.height(divf2, E1, m, local_cyclotomic_hom)
+h22good = local_cyclotomic_hom(K(prod(f2(*P)**n for P, n in E1)))
+print('h22/h22good', h22/ h22good)
+# JSM, 03/12/24: 5 + 5^2 + 5^3 + 2*5^5 + 4*5^6 + O(5^7)
+
+#h2/h2good 5 + 5^2 + 5^3 + 2*5^5 + 4*5^6 + O(5^7)
+#h21/h21good 1 + 3*5^6 + O(5^7)
+#h22/h22good 3 + 5 + 3*5^3 + 3*5^4 + 5^5 + 3*5^6 + O(5^7)
+
+
+R1 = X.lift_x(12,m)
+S1 = X.lift_x(10,m)
+E1 = Div([(1,R1), (-1,S1)])
+h4 = X.height(divf, E1, m, local_cyclotomic_hom)
+h4good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E1)))
+print('h4/h4good', h4/ h4good)
+#h4/h4good 4 + 4*5^2 + 2*5^3 + 3*5^4 + O(5^7)
+
+# JSM, 03/12/24: Works
+h41 = X.height(divf1, E1, m, local_cyclotomic_hom)
+h41good = local_cyclotomic_hom(K(prod(f1(*P)**n for P, n in E1)))
+print('h41/h41good', h41/ h41good)
+# h41/h41good 1 + 3*5^6 + O(5^7)
+
+h42 = X.height(divf2, E1, m, local_cyclotomic_hom)
+h42good = local_cyclotomic_hom(K(prod(f2(*P)**n for P, n in E1)))
+print('h42/h42good', h42/ h42good)
+# h42/h42good 3 + 5 + 3*5^3 + 3*5^4 + 5^5 + 3*5^6 + O(5^7)
+
+# So the problem must be with the point(s) with x-coord 5.
+# 
+P = X.lift_x(5, m,1)
+Pm = X.lift_x(5, m,-1)
+z = X.lift_to_Omega(P, m)
+assert P[0] == X.F_fc(z, m, 0,1)
+zm = X.lift_to_Omega(Pm, m)
+assert Pm[0] == X.F_fc(zm, m, 0,1)
+# So the lifts seem to be correct. I checked that the lifts are also
+# computed correctly in height()
+# So the problem must be with u_function or theta in height()
+
+
+###########################################################
 
 # Consider the function (x + 4) / (x + 8), which has divisor:
 f = lambda x, y : (x + 4) / (x + 8)
@@ -40,6 +94,7 @@ divf = Div([(1,X.lift_x(-4,m,1)), (1,X.lift_x(-4,m,-1)), (-1, X.lift_x(-8,m,1)),
 h2 = X.height(divf, E, m, local_cyclotomic_hom)
 h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
 # There is one digit loss of precision!
+# JSM, 03/12/24: Can't lift 
 
 # First test: points defined over Qp, no Weierstrass points
 for s0, s1, s2, s3 in product([-1,1], repeat=4):
