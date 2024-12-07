@@ -757,7 +757,7 @@ class MumfordCurve(SageObject):
     def __init__(self, pol, base = None, initial_fixed_points = None, Cp = None, **kwds):
         if isinstance(pol, list):
             K = base if base is not None else pol[0].parent()
-            ans = [K(o) for o in pol]
+            ans = sorted([K(o) for o in pol], key = lambda x : K(x).abs())
             x = K['x'].gen()
             pol = x*(x-1)*prod(ans)
         else:
@@ -776,7 +776,8 @@ class MumfordCurve(SageObject):
         else:
             self.Cp = Cp
 
-        assert pol(0) == pol(1) == 0
+        # Make sure that 0 and 1 are roots. We don't evaluate p(1) to avoid a silly bug
+        assert pol(0) == sum(pol.coefficients()) == 0
 
         if ans is None:
             badroots = [r for r,_ in pol.roots(K) if r not in [0,1]]
@@ -863,7 +864,7 @@ class MumfordCurve(SageObject):
     def lift_x(self, x, prec=None, sign=1):
         r'''
         Lifts x to a point on the curve, to the given precision.
-        Is no precision s given, lifts to the maximal precision.
+        Is no precision is given, lifts to the maximal precision.
         '''
         if prec is None:
             prec = self.max_prec()
@@ -1026,9 +1027,14 @@ class MumfordCurve(SageObject):
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
                 if not naive:
+                    print(1)
                     self.balls = self.W.balls()
+                    print(2)
                     self._transformation = self.W._transformation
+                    print(3)
+                print(f'Done switch!')                    
                 continue
+
             self._fixed_points = ans
         self.balls = self.W.balls()
         self._transformation = self.W._transformation
@@ -1215,22 +1221,31 @@ class MumfordCurve(SageObject):
                 i = next(i for i, o in enumerate(self._roots) if x == o)
                 return self.fixed_points()[i]
         else:
-            return None
+            raise ValueError('Not a Weierstrass point')
 
-    # @cached_method # For debugging purposes
+    @cached_method
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
-        ans = self.lift_weierstrass(x)
-        if ans is not None:
-            return ans
+        """
+        Lift the x-coordinate to the Omega domain using Hensel lifting.
+
+        Parameters:
+        x : The x-coordinate to be lifted.
+        m : The target precision.
+        a,b : The base points for Theta (default is 0, 1).
+
+        Returns:
+        The lifted x-coordinate in the Omega domain.
+        """
+        try:
+            return self.lift_weierstrass(x)
+        except ValueError: pass
         # We use Hensel lifting
         ndigits = kwargs.pop('ndigits', 1)
-        assert a == 0 and b == 1
+        # Ensure that a and b are 0 and 1 respectively, as the function is designed to work with these specific values.
+        if (a,b) != (0,1):
+            raise NotImplementedError
         Th = self.theta01
-        valuation_range = kwargs.pop('valuation_range', None)
-        if valuation_range is None:
-            valuation_range = self._possible_slopes(x, a=a, b=b, **kwargs)
-        else:
-            valuation_range = valuation_range
+        valuation_range = kwargs.pop('valuation_range', self._possible_slopes(x, a=a, b=b, **kwargs))
         initial_lift = kwargs.pop('initial_lift', None)
         if initial_lift is None:
             new_initial_lifts = self._initial_lift_Omega(x,a,b, ndigits=ndigits, valuation_range=valuation_range, **kwargs)
@@ -1244,6 +1259,7 @@ class MumfordCurve(SageObject):
                 try:
                     z = initial_lift
                     iterates = []
+                    # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
                     oldval = -Infinity
                     while True:
                         verbose(f'{z = }', level=1)
@@ -1256,7 +1272,7 @@ class MumfordCurve(SageObject):
                         if A == 1 or A == 0:
                             raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
                         if B.valuation() < -2*m:
-                            new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
+                            new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
                             raise ValueError(f'Derivative approaching infinity ({v0 = })')
                         num = A - x
                         den = B
@@ -1275,7 +1291,7 @@ class MumfordCurve(SageObject):
                         if len(iterates) > 1 and newval <= oldval:
                             print((z-initial_lift).valuation(), v0, ndigits)
                             if (z - initial_lift).valuation() >= v0 + ndigits: # DEBUG - is this correct?
-                                new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
+                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
                             raise ValueError('Will not converge (valuation not increasing fast enough)')
                         oldval = newval
                         iterates.append(z)
@@ -1287,20 +1303,15 @@ class MumfordCurve(SageObject):
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         verbose(f'Lifting {xy = }')
-        FF = self.Cp.residue_field()
-        if FF.degree() > 2:
-            raise NotImplementedError
-        if FF.degree() == 1:
-            FF2 = FiniteField(FF.characteristic()**2, 't')
-        else:
-            FF2 = FF
         x, y = xy
         x = self.Cp(1) * x
         y = self.Cp(1) * y
-        ans = self.lift_weierstrass(x)
-        if ans is not None:
+        try:
+            ans = self.lift_weierstrass(x)
             assert y == 0
             return ans
+        except ValueError: pass
+
         z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
         z = self.W.to_fundamental_domain(z)[0]
         Hz0 = self.H_fc(z, 20, **kwargs) # DEBUG: do we fix the 20?
@@ -1334,14 +1345,15 @@ class MumfordCurve(SageObject):
             assert 0
 
     @cached_method
-    def periods(self, m, **kwargs):
-        Wgens = [self.W.word_problem(o) for o in self.gens_W]
-        # M = self.W.period_matrix(m,**kwargs)
-        M = matrix([[self.W.period_naive(i,j,m) for i in range(2)] for j in range(2)])
+    def periods(self, m, gens = None, **kwargs):
+        if gens is None:
+            gens = self.gens_W
+        gens = [self.W.word_problem(o) for o in gens]
+        M = self.W.period_matrix(m,**kwargs)
         n = M.nrows()
         ans = M.parent()(0)
-        for i,gi in enumerate(Wgens):
-            for j,gj in enumerate(Wgens[i:]):
+        for i,gi in enumerate(gens):
+            for j,gj in enumerate(gens[i:]):
                 a = word_to_abelian(gi, n)
                 b = word_to_abelian(gj, n)
                 aMb = prod(M[i,j]**(a[i] * b[j]) for i in range(n) for j in range(n))
@@ -1380,7 +1392,7 @@ class MumfordCurve(SageObject):
         sage: ht2 = X.height(E, D, m, local_cyclotomic_hom)
         sage: assert ht1 == ht2
         sage: ht1
-        2*5 + 4*5^2 + 3*5^3 + 2*5^4 + 4*5^5 + 4*5^6 + 3*5^7 + 5^8 + O(5^9)
+        2*5 + 4*5^2 + 3*5^3 + 2*5^4 + 4*5^5 + 4*5^6 + O(5^7)
 
         sage: # Second test
         sage: E = Div([(1,(1,0)),(-1, (0,0))])
@@ -1392,8 +1404,7 @@ class MumfordCurve(SageObject):
         5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
 
         sage: # Third test
-        sage: pol = x*(x-1)*(x+5)*(x-125)*(x-195)
-        sage: X = MumfordCurve(pol, base=Qq(5**2, 30, names='b'))
+        sage: X = MumfordCurve([-5,125,195], base=Qq(5**2, 30, names='b').extension(x^2-5,names='t'))
         sage: X.initialize_groups(7)
         sage: D = [X.lift_x(7), X.lift_x(10)]
         sage: E = [X.lift_x(4), X.lift_x(-3)]
@@ -1447,26 +1458,21 @@ class MumfordCurve(SageObject):
         if iso is not None:
             D = D.apply_map(iso)
             E = E.apply_map(iso)
-        mat = self.periods(m, **kwargs).apply_map(lambda x : rho(x))
+        gens = tuple(kwargs.get('gens', self.W.generators()))
+        mat = self.periods(m, gens=gens).apply_map(lambda x : rho(x))
         try:
             mdet = mat.determinant()
-            mdetinv = ~mdet
+            _ = ~mdet
         except PrecisionError:
             raise ValueError(f'Height cannot be computed, Lambda-invertibility fails {mdet =}')
         assert D.degree() == 0
         assert E.degree() == 0
-        print('Lifting D')
+
         Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
-        print('Lifting E')
         El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
-        print('Computing v1')
-        v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in self.W.generators()])
-        print('Computing v2')
-        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in self.W.generators()])
-        print('Computing first term')
-        first = rho(self.W.theta(m, z = Dl, a=El, **kwargs))
-        print('Done!')
-        return first - v1 * ~mat * v2
+        v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in gens])
+        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])
+        return rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
 
     height_list = height
 
