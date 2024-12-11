@@ -67,7 +67,28 @@ h42 = X.height(divf2, E1, m, local_cyclotomic_hom)
 h42good = local_cyclotomic_hom(K(prod(f2(*P)**n for P, n in E1)))
 print('h42/h42good', h42/ h42good)
 
+one_mod_p = []
+huge_val = []
+for x in [1..1000]:
+    try:
+        P = X.lift_x(x, m)
+    except (NotImplementedError, PrecisionError): continue  
+    val = X.polynomial()(x).valuation() 
+    print(f'{x= }')
+    print(f'{val= }')
+    #if val == 0 or val >6 and val != 14:
+    if (x-1).mod(5) != 0 and val != 14:
+        z = X.lift_x_to_Omega(K(x), m)
+        print("z", z)
+        # JSM, 10/12/24: all work
+    else:
+        if (x-1).mod(5) == 0:
+            one_mod_p.append([x, val])
+        else: 
+            huge_val.append([x, val])
 
+# JSM, 10/12/24: # seems none of the poins in one_mod_p can be lifted
+# in huge_val, all but entry 1 and 5 can be lifted.
 
 ###########################################################
 
