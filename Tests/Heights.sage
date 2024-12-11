@@ -5,13 +5,13 @@ prec = 100
 x = QQ['x'].gen()
 K = Qp(pp, prec)
 Cp.<t> = K.extension(x^2-pp)
-m = 15
+m = 50
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
 tt = walltime()
-X = MumfordCurve(pol, base=K, Cp = Cp, ncpus=4)
+X = MumfordCurve(pol, base=K, Cp=Cp, ncpus=4)
 X.initialize_groups(m)
 print(f'Time = {walltime(tt)}')
 

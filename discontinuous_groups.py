@@ -21,6 +21,7 @@ from sage.misc.persist import save, load
 from sage.interfaces.magma_free import magma_free
 from copy import deepcopy
 from time import sleep, time
+from sage.misc.timing import walltime
 from itertools import product,chain,groupby,islice,tee,starmap
 from collections import Counter
 try:
@@ -648,8 +649,8 @@ def improve_parallel(i0):
     step = par_data['step']
     naive = par_data['naive']
     aggressive = par_data['aggressive']
-    transf = None
-    balls = None
+    transf = par_data['transf']
+    balls = par_data['balls']
 
     if naive:
         aggressive = False
@@ -659,30 +660,32 @@ def improve_parallel(i0):
     rroots = list(reversed(roots))
 
     fixed_points = [o.lift_to_precision(K.precision_cap()) for o in fp]
-    genus = ZZ((len(fp)+3)//2) - 1
 
     residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
     if min(fp_prec) <= 6:
         naive = True
 
+    num_tests = 0
     for vec in (o for i, o in \
                      enumerate(iter(cartesian_product_iterator([residues for _ in fixed_points])))\
                      if i % step == i0):
+        num_tests += 1
         new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
         gens_Gamma = fixed_points_to_gens(new_fixed_points)
         sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
         gens_W = [si * sg for si in gens_Gamma if si != sg]
+        gens = gens_W
         if aggressive:
+            keep_generators = True
             verb_level = get_verbose()
             set_verbose(0)
-            if transf is None:
-                gens = gens_W
-            else:
-                gens = [wd(gens_W) for wd in transf]
+            if transf is not None:
+                gens = [wd(gens) for wd in transf]
             set_verbose(verb_level)
-            G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=True, transformation=transf, parameters=None, check=False)
         else:
-            G = SchottkyGroup(Cp, gens_W, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
+            keep_generators = False
+            balls = None
+        G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
         kt = k * max(fp_prec)
         if not naive:
             try:
@@ -714,7 +717,7 @@ def improve_parallel(i0):
             continue
         if test:
             good_new_fixed_points = deepcopy(new_fixed_points)
-            return good_new_fixed_points, gens_W, G
+            return good_new_fixed_points, gens_W, G, num_tests
     return None
 
 class MumfordCurve(SageObject):
@@ -879,7 +882,7 @@ class MumfordCurve(SageObject):
         fp = self._fixed_points
         fp_prec = self._fixed_points_prec
         ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
-        print(f'{ell = }')
+        print(f'{ell = }.', end=' ', flush=True)
         ans = None
         global par_data
         par_data = {\
@@ -892,29 +895,36 @@ class MumfordCurve(SageObject):
             'step' : ncpus,
             'naive' : naive,
             'aggressive' : aggressive }
+        if aggressive:
+            par_data['transf'] = self._transformation
+            par_data['balls'] = self.balls
+        else:
+            par_data['transf'] = None
+            par_data['balls'] = None
+
+
         with futures.ProcessPoolExecutor(max_workers=ncpus) as executor:
             # Iteration
+            t0 = walltime()
             future_dict = {executor.submit(\
                 improve_parallel, i0) : i0 for i0 in range(ncpus)}
             for fut in futures.as_completed(future_dict):
-                i0 = future_dict[fut]
+                _ = future_dict[fut]
                 res = fut.result()
-                # print(f'{i0 = }')
                 if res is not None:
                     ans = res
                     # Shut down pool
                     executor.shutdown(wait=False)
-
                     # Kill remaining child processes
                     kill_child_processes(os.getpid())
                     break
 
         if ans is None:
-            print('!!!')
             raise RuntimeError('Could not lift!')
         
         # print('Doing nonparallel work...')
-        good_new_fixed_points, gens_W, G = ans
+        good_new_fixed_points, gens_W, G, num_tests = ans
+        print(f'Finished after {num_tests} tests. Time per test = {(1000 * walltime(t0) / num_tests):.2f} ms')
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.gens_W = deepcopy(gens_W)
         if not naive: # DEBUG, should we do it always?
@@ -928,7 +938,6 @@ class MumfordCurve(SageObject):
     def _improve_old(self, naive=False, aggressive=True):
         """
         Digit by digit improvement as in Kadziela's algorithm.
-        TODO: Add stopping condition. Here and/or in theta?
         """
         if naive:
             aggressive = False
@@ -943,8 +952,6 @@ class MumfordCurve(SageObject):
         rroots = list(reversed(self.roots()))
 
         fixed_points = [o.lift_to_precision(K.precision_cap()) for o in fp]
-        genus = ZZ((len(fp)+3)//2) - 1
-
 
         # print(f'{ell = }')
         residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
@@ -962,13 +969,14 @@ class MumfordCurve(SageObject):
                 set_verbose(verb_level)
                 G = SchottkyGroup(Cp, gens, balls=self.balls, keep_generators=True, transformation=self._transformation, parameters=None, check=False)
             else:
-                G = SchottkyGroup(Cp, gens_W, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
+                gens = gens_W
+                G = SchottkyGroup(Cp, gens, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
             if min(fp_prec) <= 6:
                 naive = True
             kt = k * max(fp_prec)
             if not naive:
                 try:
-                    Bs = G.balls() # This changes generators for G!
+                    Bs = G.balls(generators=gens) # This changes generators for G!
                     test_fundamental_domain(G.generators(), Bs)
                 except RuntimeError as e:
                     print(e)
@@ -1010,13 +1018,15 @@ class MumfordCurve(SageObject):
     # m denotes the target precision, -1 means available one
     def fixed_points(self, m=-1):
         K = self.base_field()
-        pp = K.uniformizer()
-        k = self.Cp(pp).valuation()
         naive = True
+        aggressive = False
         while min(self._fixed_points_prec) < m:
-            aggressive = True
+            if min(self._fixed_points_prec) > 8:
+                aggressive = True
+            # aggressive = True # DEBUG: we will recompute the fundamental domain at each precision level
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
+                self._fixed_points = ans
             except (RuntimeError, AttributeError) as e:
                 if 'fractional' in str(e):
                     raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
@@ -1026,16 +1036,7 @@ class MumfordCurve(SageObject):
                 naive = not naive
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
-                if not naive:
-                    print(1)
-                    self.balls = self.W.balls()
-                    print(2)
-                    self._transformation = self.W._transformation
-                    print(3)
-                print(f'Done switch!')                    
                 continue
-
-            self._fixed_points = ans
         self.balls = self.W.balls()
         self._transformation = self.W._transformation
         return self._fixed_points
