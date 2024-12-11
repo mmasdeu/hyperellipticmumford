@@ -805,6 +805,7 @@ class MumfordCurve(SageObject):
                 else:
                     self._fixed_points = tmp
                 self._fixed_points = [K(o) for o in self._fixed_points]
+                self._fixed_points_prec = tuple([o.precision_relative() for o in self._fixed_points])
                 gens_Gamma = fixed_points_to_gens(self._fixed_points)
                 sg = self.sg(gens_Gamma)
                 self.gens_W = [si * sg for si in gens_Gamma if si != sg]
@@ -926,7 +927,8 @@ class MumfordCurve(SageObject):
         
         # print('Doing nonparallel work...')
         _, good_new_fixed_points, gens_W, G = ans
-        print(f'Finished after {num_tests} tests. Time per test = {(walltime(t0) / num_tests):.2f} s')
+        t1 = walltime(t0)
+        print(f'Finished in {t1:.2f}s after {num_tests} tests ({(walltime(t0) / num_tests):.2f}s/test)')
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.gens_W = deepcopy(gens_W)
         if not naive: # DEBUG, should we do it always?
@@ -936,86 +938,6 @@ class MumfordCurve(SageObject):
             self._transformation = G._transformation
         self.W = G
         return good_new_fixed_points    
-
-    def _improve_old(self, naive=False, aggressive=True):
-        """
-        Digit by digit improvement as in Kadziela's algorithm.
-        """
-        if naive:
-            aggressive = False
-
-        K = self.base_field()
-        Cp = self.Cp
-        pp = K.uniformizer()
-        k = Cp(pp).valuation()
-        fp = self._fixed_points
-        fp_prec = self._fixed_points_prec
-        ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
-        rroots = list(reversed(self.roots()))
-
-        fixed_points = [o.lift_to_precision(K.precision_cap()) for o in fp]
-
-        # print(f'{ell = }')
-        residues = [o.lift_to_precision(K.precision_cap()) for o in K.residue_system()]
-        ascii = " ▖▘▝▗▚▞█" if aggressive else "··>"
-        for vec in tqdm(cartesian_product_iterator([residues for _ in fixed_points]), desc=f'prec={min(fp_prec):02}', ascii=ascii):
-            new_fixed_points = [o + eps * pp**(t+1) + i * pp**(t+2) for o, eps, t, i in zip(fixed_points, vec, fp_prec, NN)]
-            gens_Gamma = fixed_points_to_gens(new_fixed_points)
-            # sg = self.sg(gens_Gamma)
-            sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
-            gens_W = [si * sg for si in gens_Gamma if si != sg]
-            if aggressive:
-                verb_level = get_verbose()
-                set_verbose(0)
-                gens = [wd(gens_W) for wd in self._transformation]
-                set_verbose(verb_level)
-                G = SchottkyGroup(Cp, gens, balls=self.balls, keep_generators=True, transformation=self._transformation, parameters=None, check=False)
-            else:
-                gens = gens_W
-                G = SchottkyGroup(Cp, gens, balls=None, keep_generators=False, transformation=None, parameters=None, check=False)
-            if min(fp_prec) <= 6:
-                naive = True
-            kt = k * max(fp_prec)
-            if not naive:
-                try:
-                    Bs = G.balls(generators=gens) # This changes generators for G!
-                    test_fundamental_domain(G.generators(), Bs)
-                except RuntimeError as e:
-                    print(e)
-                    if 'fractional' in str(e):
-                        raise ValueError('Cp should be enlarged.')
-                    if aggressive:
-                        raise RuntimeError
-                    else:
-                        naive = True
-            else:
-                naive = True
-
-            if naive:
-                verbose(f'Naive lifting, {kt = }')
-                Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
-            else:
-                Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
-            try:
-                verbose('Evaluating theta...')
-                vals = (Cp(Th(Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
-                minvals = ((Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
-                test = all(v >= minv for v, minv in zip(vals, minvals))
-                verbose('..done')
-            except (PrecisionError, ZeroDivisionError) as e:
-                continue
-            if test:
-                good_new_fixed_points = deepcopy(new_fixed_points)
-                self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
-                self.gens_W = deepcopy(gens_W)
-                if not naive: # DEBUG, should we do it always?
-                    Bs = G.balls() # This changes generators for G!
-                    test_fundamental_domain(G.generators(), Bs)
-                    self.balls = Bs
-                    self._transformation = G._transformation
-                self.W = G
-                return good_new_fixed_points
-        raise RuntimeError('Could not lift!')
 
     # m denotes the target precision, -1 means available one
     def fixed_points(self, m=-1):
