@@ -717,8 +717,8 @@ def improve_parallel(i0):
             continue
         if test:
             good_new_fixed_points = deepcopy(new_fixed_points)
-            return good_new_fixed_points, gens_W, G, num_tests
-    return None
+            return (num_tests, good_new_fixed_points, gens_W, G)
+    return (num_tests,)
 
 class MumfordCurve(SageObject):
     r'''
@@ -906,12 +906,14 @@ class MumfordCurve(SageObject):
         with futures.ProcessPoolExecutor(max_workers=ncpus) as executor:
             # Iteration
             t0 = walltime()
+            num_tests = 0
             future_dict = {executor.submit(\
                 improve_parallel, i0) : i0 for i0 in range(ncpus)}
             for fut in futures.as_completed(future_dict):
                 _ = future_dict[fut]
                 res = fut.result()
-                if res is not None:
+                num_tests += res[0]
+                if len(res) > 1:
                     ans = res
                     # Shut down pool
                     executor.shutdown(wait=False)
@@ -923,8 +925,8 @@ class MumfordCurve(SageObject):
             raise RuntimeError('Could not lift!')
         
         # print('Doing nonparallel work...')
-        good_new_fixed_points, gens_W, G, num_tests = ans
-        print(f'Finished after {num_tests} tests. Time per test = {(1000 * walltime(t0) / num_tests):.2f} ms')
+        _, good_new_fixed_points, gens_W, G = ans
+        print(f'Finished after {num_tests} tests. Time per test = {(walltime(t0) / num_tests):.2f} s')
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.gens_W = deepcopy(gens_W)
         if not naive: # DEBUG, should we do it always?
