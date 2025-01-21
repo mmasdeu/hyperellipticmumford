@@ -30,3 +30,4 @@ ht2 = X.height(E, D, m, local_cyclotomic_hom)
 
 print(f'{ht1 = }')
 print(f'{ht2 = }')
+assert ht1 == ht2 # MMS 15/1/2025: works

@@ -11,7 +11,7 @@ pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
 tt = walltime()
-X = MumfordCurve(pol, base=K, Cp=Cp, ncpus=4)
+X = MumfordCurve(pol, base=K, Cp=Cp, fixed_points_file='Heights.sobj', ncpus=4)
 X.initialize_groups(m)
 print(f'Time = {walltime(tt)}')
 
@@ -40,7 +40,7 @@ h2 = X.height(divf, E, m, local_cyclotomic_hom)
 h2prime = X.height(E, divf, m, local_cyclotomic_hom)
 print(h2/ h2prime) # JSM, 03/12/24: works
 h2good = local_cyclotomic_hom(Cp(prod(f(*P)**n for P, n in E)))
-print(f'{h2/h2good = }')
+print(f'{h2/h2good = }') # MMS, 11/12/24: works, gets correctly about m / 2 digits. (tested with m=50).
 
 h21 = X.height(divf1, E, m, local_cyclotomic_hom)
 h21good = local_cyclotomic_hom(K(prod(f1(*P)**n for P, n in E)))
@@ -67,37 +67,13 @@ h42 = X.height(divf2, E1, m, local_cyclotomic_hom)
 h42good = local_cyclotomic_hom(K(prod(f2(*P)**n for P, n in E1)))
 print('h42/h42good', h42/ h42good)
 
-one_mod_p = []
-huge_val = []
-for x in [1..1000]:
-    try:
-        P = X.lift_x(x, m)
-    except (NotImplementedError, PrecisionError): continue  
-    val = X.polynomial()(x).valuation() 
-    print(f'{x= }')
-    print(f'{val= }')
-    #if val == 0 or val >6 and val != 14:
-    if (x-1).mod(5) != 0 and val != 14:
-        z = X.lift_x_to_Omega(K(x), m)
-        print("z", z)
-        # JSM, 10/12/24: all work
-    else:
-        if (x-1).mod(5) == 0:
-            one_mod_p.append([x, val])
-        else: 
-            huge_val.append([x, val])
-
-# JSM, 10/12/24: # seems none of the poins in one_mod_p can be lifted
-# in huge_val, all but entry 1 and 5 can be lifted.
-
-###########################################################
-
 # Consider the function (x + 4) / (x + 8), which has divisor:
 f = lambda x, y : (x + 4) / (x + 8)
 divf = Div([(1,X.lift_x(-4,m,1)), (1,X.lift_x(-4,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
 h2 = X.height(divf, E, m, local_cyclotomic_hom)
 h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
-# JSM, 03/12/24: Can't lift 
+print(f'{h2 / h2good = }')
+# MMS 15/5/2025: works
 
 # First test: points defined over Qp, no Weierstrass points
 for s0, s1, s2, s3 in product([-1,1], repeat=4):
@@ -119,23 +95,6 @@ ht2 = X.height_list(E, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
 # ht1 = 2*5 + 5^3 + 5^4 + 2*5^5 + 4*5^6 + 2*5^7 + 5^8 + 4*5^9 + 4*5^10 + 3*5^11 + 5^13 + 5^14 + 2*5^15 + 2*5^16 + 3*5^17 + 4*5^18 + O(5^20) # Computed on March 31, 2024
 ht1 # 2*5 + 5^2 + 3*5^3 + 2*5^4 + O(5^5)
-
-
-## Third test: one point not defined over Qp
-# pp = 5
-# prec = 30
-# m = 6
-L = Qq(pp**2, prec, names = 'b')
-# x = polygen(L)
-# pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
-# X = MumfordCurve(pol, L)
-# X.initialize_groups(m) # takes long
-
-Div = Divisors(L.cartesian_product(K))
-D = Div([(1,X.lift_x(7)), (-1, X.lift_x(10))])
-E = Div([(1,X.lift_x(L(3))),(-1, X.lift_x(-18))])
-ht1 = X.height(D, E, m, local_cyclotomic_hom)
-ht2 = X.height(E, D, m, local_cyclotomic_hom)
 
 
 # Test 2

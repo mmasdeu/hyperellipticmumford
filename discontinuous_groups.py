@@ -144,7 +144,7 @@ def subdivide(L, z, v0, ndigits):
     zlist = []
     for zz in L.residue_system():
         z0 = z + zz.lift_to_precision()*pi**(v0+ndigits)
-        zlist.append((v0, z0 + pi**(v0 + ndigits + 10)))
+        zlist.append((v0, z0 + pi**(v0 + ndigits + 10))) # DEBUG: should it be v0 or v0 + 1 in the first component??
     return zlist
 
 def frac_trans(z, to_inf, to_zero, to_one):
@@ -758,6 +758,7 @@ class MumfordCurve(SageObject):
     !!!!
     '''
     def __init__(self, pol, base = None, initial_fixed_points = None, Cp = None, **kwds):
+        fixed_points_file = kwds.pop('fixed_points_file', None)
         if isinstance(pol, list):
             K = base if base is not None else pol[0].parent()
             ans = sorted([K(o) for o in pol], key = lambda x : K(x).abs())
@@ -766,6 +767,7 @@ class MumfordCurve(SageObject):
         else:
             ans = None
 
+            
         self.ncpus = kwds.get('ncpus', 1)
         # TODO: check that pol defines a Mumford Curve
         if base is None:
@@ -796,7 +798,7 @@ class MumfordCurve(SageObject):
         self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
         x = K['x'].gen()
         self._polynomial = prod(x - o for o in ans)
-        fixed_points_file = kwds.pop('fixed_points_file', None)
+        
         if fixed_points_file is not None:
             try:
                 tmp = load(fixed_points_file)
@@ -804,6 +806,9 @@ class MumfordCurve(SageObject):
                     self._fixed_points, _ = tmp
                 else:
                     self._fixed_points = tmp
+                K1 = self._fixed_points[0].parent()                    
+                if not K.has_coerce_map_from(K1):                    
+                    raise TypeError(f'Fixed points (defined over {K1}) cannot be coerced to base (={K}).')
                 self._fixed_points = [K(o) for o in self._fixed_points]
                 self._fixed_points_prec = tuple([o.precision_relative() for o in self._fixed_points])
                 gens_Gamma = fixed_points_to_gens(self._fixed_points)
@@ -1008,7 +1013,11 @@ class MumfordCurve(SageObject):
         return fixed_points_to_gens(self.fixed_points(m))
 
     def initialize_groups(self, m=-1):
-        generators = self.generators(m)
+        try:
+            generators = self.generators(m)
+        except AttributeError:
+            if m == -1:
+                raise ValueError('Set parameter m to a positive value')
         sg = self.sg()
         self.theta01 = self.W.theta(m, a=0, b=1, s=sg, improve=True)
 
@@ -1107,7 +1116,7 @@ class MumfordCurve(SageObject):
         Hxnum = (H-x).numerator()
         Hxnum = Hxnum.monic()
         # verbose(f'{[o.valuation() for o in Hxnum]}')
-        ans = sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:x.abs())
+        ans = sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:-x.abs())
         verbose(ans)
         return ans
 
@@ -1148,7 +1157,7 @@ class MumfordCurve(SageObject):
         else:
             raise ValueError('Not a Weierstrass point')
 
-    @cached_method
+    # @cached_method # Remove caching for debugging purposes
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
         """
         Lift the x-coordinate to the Omega domain using Hensel lifting.
@@ -1161,6 +1170,8 @@ class MumfordCurve(SageObject):
         Returns:
         The lifted x-coordinate in the Omega domain.
         """
+        record_val = 0
+        record_z = None
         try:
             return self.lift_weierstrass(x)
         except ValueError: pass
@@ -1180,33 +1191,41 @@ class MumfordCurve(SageObject):
             verbose(f'Lifting with {ndigits = }', level=2)
             initial_lifts = new_initial_lifts
             new_initial_lifts = []
-            for v0, initial_lift in tqdm(initial_lifts, desc='Lifting'):
+            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = })'):
+                verbose(f'{initial_lift = }')
                 try:
                     z = initial_lift
                     iterates = []
                     # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
                     oldval = -Infinity
                     while True:
-                        verbose(f'{z = }', level=1)
+                        # verbose(f'{z = }', level=1)
                         z = z.lift_to_precision()
                         # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
-                        B, A = Th.G.theta_derivative_naive(m, a, b, z, max_length=3, return_value=True)
-                        if not A.valuation() > 2*B.valuation():
-                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
+                        # B, A = Th.G.theta_derivative_naive(m, a, b, z, max_length=3, return_value=True)
                         B, A = Th.eval_derivative(z, return_value=True)
+                        num = A - x
+                        if num.valuation() > record_val:
+                            record_val = num.valuation()
+                            record_z = z
+                        if not num.valuation() > 2*B.valuation():
+                            if num.valuation() > ndigits: # DEBUG
+                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
+
                         if A == 1 or A == 0:
                             raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
-                        if B.valuation() < -2*m:
-                            new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            raise ValueError(f'Derivative approaching infinity ({v0 = })')
-                        num = A - x
                         den = B
                         verbose(f'{num = }', level=2)
                         verbose(f'{den = }', level=2)
                         cc = num.valuation() - m - den.valuation()
                         verbose(f'{cc = }', level=2)
                         if num == 0 and z.add_bigoh(m) != 1:
+                            verbose(f'Succeeded in lifting!, {x = }, {z = }')
                             return z
+                        if den.valuation() < -2*m:
+                            new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                            raise ValueError(f'Derivative approaching infinity ({v0 = })')
                         zold = z
                         z -= num/den
                         if z in iterates:
@@ -1223,6 +1242,9 @@ class MumfordCurve(SageObject):
                 except (ValueError, PrecisionError) as e:
                     verbose(str(e))
                     pass
+                except KeyboardInterrupt:
+                    print(f'{record_val = }')
+                    print(f'{record_z = }')
             ndigits += 1
 
     @cached_method
@@ -1634,12 +1656,13 @@ def free_generators(J):
     gens = [J(o[:2]) for o in gens]
     return gens, index
 
-def global_height(X, L, P1, P2, p, m, local_cyclotomic_hom, iso, **kwargs):
+def global_height(X, L, P1, P2, m, local_cyclotomic_hom, iso, **kwargs):
     # To compute the global p-adic height, use
     # h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
     #  = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
     #  where h_v is the local p-adic height at v, and q runs through all
     #  finite primes away from p.
+    p = L.residue_characteristic()
     Ps, factors, ss = good_representatives(P1, P2, p, K=L, **kwargs)
     sum_away_heights, ints = away_heights(Ps, ss, p, m)
     f, h = P1.scheme().curve().hyperelliptic_polynomials()

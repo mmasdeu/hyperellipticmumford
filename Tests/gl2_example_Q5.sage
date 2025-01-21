@@ -10,7 +10,7 @@ f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
 Cp.<t> = L.extension(x^2-p)
 
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
 X.initialize_groups(m)
 
 # For the regulator, we need the following heights:
@@ -18,7 +18,7 @@ X.initialize_groups(m)
 # h2 = <D1 - can_div_1, D2minus - can_div2>
 # h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
-"""
+
 P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)
 P2 = (x^2 - 11/15*x + 1/30, -189/50*x + 26/25)
 s1 = 1
@@ -50,9 +50,9 @@ can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 a, b = 0, 1
 
-hP1P1 = -X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
-hP1P2 = -X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 2*5^2 + 2*5^3 + 5^4 + 5^5 + 4*5^6 + 4*5^8 + 4*5^9 + 2*5^10 + O(5^12)
-hP2P2 = -X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso, m_periods=20) # 3*5^2 + 2*5^3 + 4*5^4 + 2*5^5 + 5^6 + 2*5^9 + 2*5^10 + 4*5^11 + O(5^12)
+hP1P1 = -X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso) # 5 + 5^2 + 3*5^3 + 5^4 + 4*5^5 + 2*5^8 + 4*5^10 + 2*5^11 + O(5^12)
+hP1P2 = -X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso) # 2*5^2 + 2*5^3 + 5^4 + 5^5 + 4*5^6 + 4*5^8 + 4*5^9 + 2*5^10 + O(5^12)
+hP2P2 = -X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso) # 3*5^2 + 2*5^3 + 4*5^4 + 2*5^5 + 5^6 + 2*5^9 + 2*5^10 + 4*5^11 + O(5^12)
 
 print(f'{hP1P1 = }')
 print(f'{hP1P2 = }')
@@ -65,7 +65,7 @@ index = 4
 regulator = (heights[0]*heights[2]-heights[1]^2)/index^2
 # 4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13)
 #
-"""
+
 gamma = L(1+p)
 reg_gamma = (4*5^2 + 5^4 + 5^5 + 4*5^6 + 5^7 + 5^10 + 5^11 + 2*5^12 + O(5^13))/log(gamma)^2
 lval = 2 + 4*5^2 + 5^5 + 4*5^6 + 5^7 + 3*5^8 + 3*5^9 + 4*5^10 + 4*5^11 + O(5^12) # (correct up to a power of 2...)

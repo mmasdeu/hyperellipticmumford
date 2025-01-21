@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 3
-prec = 50
+prec = 80
 x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
 g = f.change_ring(Qp(p,50)).factor()[3][0]
@@ -38,7 +38,7 @@ can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = K)
 
-m = 30
+m = 40
 X.initialize_groups(m)
 
 
@@ -53,12 +53,28 @@ h1 = X.height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, is
 h2 = X.height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h3 = X.height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 
+
+####
+
+# DEBUG with known preimage
+# vec, start = [2, 1, 2, 2, 2, 0, 2, 1, 0], 1
+# vec, start = [2, 0, 1, 0, 2, 2, 1, 1, 2, 2], -4
+# vec, start = [1, 1, 2, 1, 1, 1, 0, 0, 2, 1], -1 # Works, but takes a very long time
+# vec, start = [2, 1, 1, 0, 1, 0, 2, 1, 0, 0], -2
+vec = [randint(0,2) for _ in range(10)]
+start = -2
+print(f'{vec = }')
+
+
+z = X.W.to_fundamental_domain(sum(ai * w**i for i, ai in enumerate(vec,start=start)))[0]
+x = X.F_fc(z,m,0,1)
+z1 = X.lift_x_to_Omega(x,m)
+assert z1 is not None
+
 # DEBUG
 x = 2 + w + 2*w^3 + 2*w^4 + 2*w^5 + w^6 + 2*w^10 + w^11 + w^12 + w^14 + w^15 + w^17 + 2*w^18 + 2*w^19 + w^21 + w^22 + 2*w^27 + w^28 + 2*w^29 + w^30 + w^31 + 2*w^33 + w^34 + 2*w^36 + 2*w^37 + w^39 + w^41 + 2*w^42 + 2*w^43 + 2*w^45 + w^47 + w^49 + w^50 + 2*w^51 + w^52 + w^53 + 2*w^54 + 2*w^57 + w^58 + w^61 + w^63 + w^65 + 2*w^69 + 2*w^70 + 2*w^72 + 2*w^73 + w^74 + w^75 + w^76 + w^77 + 2*w^78 + w^80 + w^82 + w^83 + 2*w^84 + 2*w^85 + w^86 + 2*w^88 + w^89 + w^90 + 2*w^92 + w^93 + w^94 + w^95 + 2*w^96 + w^97 + O(w^98)
 y = 1 + 2*w + 2*w^2 + w^3 + w^6 + 2*w^7 + 2*w^8 + w^9 + 2*w^11 + 2*w^13 + 2*w^15 + w^16 + 2*w^17 + w^18 + w^19 + 2*w^20 + 2*w^22 + 2*w^23 + w^26 + w^27 + w^28 + w^30 + 2*w^31 + w^32 + w^33 + w^34 + w^35 + 2*w^36 + 2*w^39 + 2*w^40 + 2*w^41 + 2*w^43 + 2*w^44 + w^45 + 2*w^47 + w^48 + 2*w^50 + w^51 + w^52 + w^53 + w^54 + 2*w^55 + w^56 + w^58 + 2*w^59 + 2*w^60 + 2*w^61 + 2*w^62 + w^64 + 2*w^65 + 2*w^66 + w^67 + 2*w^68 + 2*w^70 + w^71 + 2*w^75 + w^76 + 2*w^77 + w^78 + w^81 + w^82 + 2*w^84 + 2*w^85 + 2*w^87 + w^89 + w^91 + w^92 + w^93 + 2*w^94 + w^95 + w^96 + 2*w^97 + O(w^98)
-
-
-z = X.lift_x_to_Omega(x, m, 0, 1)
+z = X.lift_x_to_Omega(phi(x), m, 0, 1)
 
 
 ### DEBUG: can't lift this guy

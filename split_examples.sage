@@ -111,9 +111,9 @@ print('time = ', walltime(tt))
 
 
 [P, Q], index = free_generators(Jacobian(C))
-h1 = global_height(X, Cp, P, P, p, m, local_cyclotomic_hom, iso=iso)
-h2 = global_height(X, Cp, P, Q, p, m, local_cyclotomic_hom, iso=iso)
-h3 = global_height(X, Cp, Q, Q, p, m, local_cyclotomic_hom, iso=iso)
+h1 = global_height(X, Cp, P, P, m, local_cyclotomic_hom, iso=iso)
+h2 = global_height(X, Cp, P, Q, m, local_cyclotomic_hom, iso=iso)
+h3 = global_height(X, Cp, Q, Q, m, local_cyclotomic_hom, iso=iso)
 reg = (h1*h3-h2^2)/index
 A, B = X.periods(m)[0]
 Tmatrix = Matrix(ZZ,2,2,[-1,0,0,-1])
