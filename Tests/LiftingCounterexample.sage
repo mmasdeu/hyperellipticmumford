@@ -37,3 +37,84 @@ X.initialize_groups(m)
 ## Here is a counterexample
 x0 = K(3 + 3*5 + 4*5^3 + 4*5^4 + 4*5^5 + 3*5^6 + 2*5^7 + 3*5^8 + 5^10 + 5^11 + 4*5^12)
 z = X.lift_x_to_Omega(x0, m) # Not in Qp!
+
+
+## Try to find a counterexample over L
+L.<a> = Qq(p**4, prec)
+
+for _ in range(1000):
+     z0 = L.random_element()
+     z0 = z0.unit_part()
+     z = (3*a^3 + 2*a) + 5 * z0
+     if z.add_bigoh(10).minimal_polynomial().degree() < L.degree():
+          continue
+     # except (ArithmeticError, ValueError): continue
+     x = X.F_fc(z, m, 0, 1)
+     if (x - 1).valuation() > 1:
+          continue
+     try:
+          if x.add_bigoh(5).minimal_polynomial().degree() <= L.degree() / 2:
+               print(f'{z = }')
+               print(f'{x = }')
+               break
+     except (ArithmeticError, ValueError): continue
+
+## It seems that we failed to find a counterexample over L
+
+
+
+### The GL2 example
+# https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
+from discontinuous_groups import *
+
+p = 3
+prec = 80
+x = polygen(QQ)
+f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
+g = f.change_ring(Qp(p,50)).factor()[3][0]
+F0 = Qp(3,prec)
+F1.<a> = Qq(9,prec)
+L.<u> = F0.extension(g(x**2)) # deg 4 over Q3
+M.<v> = F1.extension(g(x**2)) # deg 8 over Q3
+
+phi = L.hom([v])
+
+M.register_coercion(phi)
+
+X, iso = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L)#, fixed_points_file='gl2_example_quadraticbase.sobj')
+
+m = 20
+X.initialize_groups(m)
+
+## A counterexample
+z = a + a*v^4 + 2*v^6 + v^14 + 2*v^16 + 2*v^20 + 2*v^21 + v^22 + 2*v^24 + v^25 + 2*v^26 # Not defined over L, and in the fundom.
+x = 2 + 2*v^4 + v^6 + v^8 + 2*v^14 + 2*v^16 + 2*v^18 + O(v^20)
+
+zlift = X.lift_x_to_Omega(x, m) # Not defined over L
+
+## Here is some code to find a counterexample
+
+# This function is just a hack to detect when an element is defined over a TR extension of Qp
+# It assumes that x lives in a TR extension of Qp(a), where a is an unramified primitive element.
+in_Qp = lambda x, prec : 'a' not in str(x.add_bigoh(prec))
+
+for _ in range(1000):
+     z0 = L.random_element()
+     z0 = z0.unit_part()
+     z =  a+a*v^4+ 2*v^6 + v^14*z0
+     # Make sure that z is not defined over Qp
+     if in_Qp(z, 5):
+           continue
+     x = X.F_fc(z, m, 0, 1)
+     if (x - 1).valuation() > 5 or x.valuation() > 5:
+          continue
+     try:
+          # check if x is defined over a ramified extension of Qp       
+          if in_Qp(x, 18):
+               print(f'{z = }')
+               print(f'{x = }')
+               break
+     except (ArithmeticError, ValueError, AttributeError) as e:
+          print(e)
+          continue
+

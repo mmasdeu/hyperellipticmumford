@@ -488,6 +488,9 @@ def gens_to_fixed_points(gens):
             ans.extend([(a-d + o)/(2*c) for o in D.sqrt(all=True)])
     return tuple(ans)
 
+def gensW_to_fixed_points(gensW, sg):
+    return gens_to_fixed_points([w * sg for w in gensW])
+
 def local_cyclotomic_hom(x):
     if x == 0:
         raise ValueError('x (=%s) should not be zero'%x)
@@ -685,9 +688,10 @@ def improve_parallel(i0):
         else:
             keep_generators = False
             balls = None
-        G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
+
         kt = k * max(fp_prec)
         if not naive:
+            G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
             try:
                 Bs = G.balls() # This changes generators for G!
                 test_fundamental_domain(G.generators(), Bs)
@@ -700,6 +704,7 @@ def improve_parallel(i0):
                 else:
                     naive = True
         else:
+            G = None
             naive = True
 
         if naive:
@@ -815,7 +820,10 @@ class MumfordCurve(SageObject):
                 sg = self.sg(gens_Gamma)
                 self.gens_W = [si * sg for si in gens_Gamma if si != sg]
                 self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-                balls = self.W.balls()
+                _ = self.W.balls()
+                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                _ = self.W.balls()
+                self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
                 return
             except FileNotFoundError: pass
         if initial_fixed_points is None:
@@ -834,7 +842,11 @@ class MumfordCurve(SageObject):
             sg = self.sg(gens_Gamma)
             self.gens_W = [si * sg for si in gens_Gamma if si != sg]
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-            balls = self.W.balls()
+            _ = self.W.balls()
+            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            _ = self.W.balls()            
+            self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
+
         verbose(f'{fixed_points_prec = }')
         self._fixed_points_prec = fixed_points_prec
         self._fixed_points = initial_fixed_points
@@ -941,7 +953,9 @@ class MumfordCurve(SageObject):
             test_fundamental_domain(G.generators(), Bs)
             self.balls = Bs
             self._transformation = G._transformation
-        self.W = G
+            self.W = G
+        else:
+            self.W = None
         return good_new_fixed_points    
 
     # m denotes the target precision, -1 means available one
@@ -950,7 +964,7 @@ class MumfordCurve(SageObject):
         naive = True
         aggressive = False
         while min(self._fixed_points_prec) < m:
-            if min(self._fixed_points_prec) > 8:
+            if min(self._fixed_points_prec) > 8 and not naive:
                 aggressive = True
             # aggressive = True # DEBUG: we will recompute the fundamental domain at each precision level
             try:
@@ -966,6 +980,13 @@ class MumfordCurve(SageObject):
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
                 continue
+        if self.W is None:
+            self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+            _ = self.W.balls()
+            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            _ = self.W.balls()
+        self.gens_W = self.W.generators()
+        self._fixed_points = gensW_to_fixed_points(self.gens_W, sg = Matrix(K, [[1,-2],[0,-1]]))
         self.balls = self.W.balls()
         self._transformation = self.W._transformation
         return self._fixed_points
@@ -1018,6 +1039,13 @@ class MumfordCurve(SageObject):
         except AttributeError:
             if m == -1:
                 raise ValueError('Set parameter m to a positive value')
+        try:
+            self.initialize_theta01(m)
+        except RuntimeError:
+            print('Could not compute theta01, things will not work later. You can try to fix it and call self.initialize_theta01(m) later.')
+            return
+                   
+    def initialize_theta01(self, m):
         sg = self.sg()
         self.theta01 = self.W.theta(m, a=0, b=1, s=sg, improve=True)
 
@@ -1157,7 +1185,7 @@ class MumfordCurve(SageObject):
         else:
             raise ValueError('Not a Weierstrass point')
 
-    # @cached_method # Remove caching for debugging purposes
+    @cached_method
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
         """
         Lift the x-coordinate to the Omega domain using Hensel lifting.
@@ -1172,6 +1200,7 @@ class MumfordCurve(SageObject):
         """
         record_val = 0
         record_z = None
+        xinfo = kwargs.get('xinfo', str(hash(str(x)))[:10])
         try:
             return self.lift_weierstrass(x)
         except ValueError: pass
@@ -1191,7 +1220,7 @@ class MumfordCurve(SageObject):
             verbose(f'Lifting with {ndigits = }', level=2)
             initial_lifts = new_initial_lifts
             new_initial_lifts = []
-            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = })'):
+            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = }, xinfo = {xinfo})'):
                 verbose(f'{initial_lift = }')
                 try:
                     z = initial_lift
@@ -1208,10 +1237,6 @@ class MumfordCurve(SageObject):
                         if num.valuation() > record_val:
                             record_val = num.valuation()
                             record_z = z
-                        if not num.valuation() > 2*B.valuation():
-                            if num.valuation() > ndigits: # DEBUG
-                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
 
                         if A == 1 or A == 0:
                             raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
@@ -1223,6 +1248,11 @@ class MumfordCurve(SageObject):
                         if num == 0 and z.add_bigoh(m) != 1:
                             verbose(f'Succeeded in lifting!, {x = }, {z = }')
                             return z
+                        if not num.valuation() > 2*B.valuation():
+                            if num.valuation() > ndigits: # DEBUG
+                               new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
+
                         if den.valuation() < -2*m:
                             new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
                             raise ValueError(f'Derivative approaching infinity ({v0 = })')
@@ -1319,6 +1349,18 @@ class MumfordCurve(SageObject):
         hp = self.half_periods(m,**kwargs)
         return igusa_clebsch_absolute_from_half_periods(*hp,prec=m)
 
+    def check_lambda_invertibility(self, m, rho, **kwargs):
+        gens = tuple(kwargs.get('gens', self.W.generators()))
+        mat = kwargs.get('mat', None)
+        if mat is None:
+            P = self.periods(m, gens=gens)
+            mat = P.apply_map(lambda x : rho(x))
+        try:
+            mdet = mat.determinant()
+            _ = ~mdet
+        except PrecisionError:
+            raise ValueError(f'Lambda-invertibility condition fails {mdet =}')
+
     def height(self, D, E, m, rho, **kwargs):
         r'''
 
@@ -1406,12 +1448,9 @@ class MumfordCurve(SageObject):
             D = D.apply_map(iso)
             E = E.apply_map(iso)
         gens = tuple(kwargs.get('gens', self.W.generators()))
-        mat = self.periods(m, gens=gens).apply_map(lambda x : rho(x))
-        try:
-            mdet = mat.determinant()
-            _ = ~mdet
-        except PrecisionError:
-            raise ValueError(f'Height cannot be computed, Lambda-invertibility fails {mdet =}')
+        P = self.periods(m, gens=gens)
+        mat = P.apply_map(lambda x : rho(x))
+        self.check_lambda_invertibility(m, rho, mat=mat)
         assert D.degree() == 0
         assert E.degree() == 0
 
