@@ -102,20 +102,19 @@ sage: f = x*(x-1)*prod((x - r) for r in rlist)
 sage: X = MumfordCurve(f, initial_fixed_points=ifplist[0])
 '''
 
-def theta(K, gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
+def theta(gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
     if z is None:
         raise ValueError('Need to pass an value to z')
     if z is Infinity:
         return 1
-    pi = K.uniformizer()
-    num = K(1)
-    den = K(1)
+    num = 1
+    den = 1
     can_stop = False
     for i in NN:
         if i > 5:
             verbose(f'{i = }')
-        new_num = K(1)
-        new_den = K(1)
+        new_num = 1
+        new_den = 1
         if i > 2 and max_length == -1:
             can_stop = True
         for _, g in enumerate_group_elements_involutions(gens, i):
@@ -242,10 +241,6 @@ def find_good_model(F, to_inf, to_zero, to_one):
     Fm = dt**-deg * tmp
     assert Fm.degree() % 2 == 1
     e2 = 1 / Fm.leading_coefficient()
-    # try:
-    #     e = e2.sqrt()
-    # except (NotImplementedError, ValueError):
-    #     raise NotImplementedError(f'Polynomial should have a square leading coefficient (need the square root of {e2})')
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
     def iso(xieta):
@@ -283,15 +278,12 @@ def try_lift(f, fixed_points):
         return False
     return True
 
-def fixed_points_to_matrix(K, a, b):
-    m = Matrix(K,2,2,[a, b, 1, 1])
-    return m**-1 * Matrix(K,2,2,[1,0,-1,0]) * m
-
 # TODO we'll always have infty, 1, 0, ... in the list
 # Think how to write this function in this case
 # The first matrix is sinf = [-1, 2, 0, 1]
 def fixed_point_list_to_generators(K, fplist):
-    return [fixed_points_to_matrix(K, a, b) for a, b in zip(fplist[::2], fplist[1::2])]
+    fp2mat = lambda a, b : Matrix(K,2,2,[a, b, 1, 1])**-1 * Matrix(K,2,2,[1,0,-1,0]) * Matrix(K,2,2,[a,b,1,1])
+    return [fp2mat(a, b) for a, b in zip(fplist[::2], fplist[1::2])]
 
 
 def fixed_pts(f, min_prec):
@@ -489,7 +481,7 @@ def gens_to_fixed_points(gens):
     return tuple(ans)
 
 def gensW_to_fixed_points(gensW, sg):
-    return gens_to_fixed_points([w * sg for w in gensW])
+    return gens_to_fixed_points([w * sg for w in gensW] + [sg])[1:-2]
 
 def local_cyclotomic_hom(x):
     if x == 0:
@@ -532,7 +524,7 @@ def find_initial_points_highgenus(rlist, K=None, m=1):
                 ablist = [pi**(m+1)] + alist + blist
                 try:
                     gens = fixed_points_to_gens(ablist)
-                    r2list = (theta(K, gens, m=z.valuation()+m+1, z=z, max_length=z.valuation()+m+1) for z in reversed(ablist))
+                    r2list = (theta(gens, m=z.valuation()+m+1, z=z, max_length=z.valuation()+m+1) for z in reversed(ablist))
                     if all(r1.is_equal_to(r2, r1.valuation()+m+1) for r1, r2 in zip(reversed(rlist), r2list)):
                         poss_init_pts.append(ablist)
                 except (ValueError, ZeroDivisionError, PrecisionError):
@@ -709,7 +701,7 @@ def improve_parallel(i0):
 
         if naive:
             verbose(f'Naive lifting, {kt = }')
-            Th = lambda z, recursive=False : theta(K, gens_Gamma, kt, a=0,b=1,z=z)
+            Th = lambda z, recursive=False : theta(gens_Gamma, kt, a=0,b=1,z=z)
         else:
             Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
         try:
@@ -1035,7 +1027,7 @@ class MumfordCurve(SageObject):
 
     def initialize_groups(self, m=-1):
         try:
-            generators = self.generators(m)
+            _ = self.generators(m)
         except AttributeError:
             if m == -1:
                 raise ValueError('Set parameter m to a positive value')
@@ -1086,24 +1078,15 @@ class MumfordCurve(SageObject):
 
 
     @cached_method
-    def theta_G(self, m):
-        K = self.Cp
-        DK = Divisors(K)
-        fixed_points = [Infinity, 0] + self.fixed_points()
-        D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), K(1))])
+    def theta_G(self, m):        
+        DK = Divisors(self.Cp)
+        fixed_points = [Infinity, 0] + list(self.fixed_points())
+        D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), 1)])
         D = self.W.find_equivalent_divisor(D)
         return self.W.theta(m, a=D, improve=True)
 
     def H_fc(self, z, m, **kwargs):
-        K = self.Cp
-        z = K(1) * z
-        # D = self.W.find_equivalent_divisor(Divisors(K)([(1,z), (-1, Infinity)]))
         D = self.W.to_fundamental_domain(z)[0]
-        # inf, wd = self.W.to_fundamental_domain(Infinity)
-        # if False: # len(wd) > 0:
-        #     D = self.W.find_equivalent_divisor(Divisors(K)([(1,z), (-1, Infinity)]))
-        # else:
-        #     D = z
         u = prod(self.W.u_function(g, m, z=D) for g in self.gens_W)
         ans = u * self.theta_G(m)(D)
         return ans
@@ -1113,8 +1096,8 @@ class MumfordCurve(SageObject):
 
     def polynomial(self, m=None, **kwargs):
         pd = self.polynomial_depleted()
-        x = polygen(self.Cp)
-        return  (x-ZZ(1)) * x * pd
+        x = pd.parent().gen()
+        return  (x-1) * x * pd
 
     @cached_method
     def scaling_factor(self, m=None, a=ZZ(0), b=ZZ(1), z=None):
@@ -1123,12 +1106,11 @@ class MumfordCurve(SageObject):
         '''
         if z is None:
             z = self.good_a()
-        ans = self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,a,b))
-        return ans
+        return self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,a,b))
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
-        L = x.parent() # self.Cp # DEBUG
+        L = x.parent()
         pi = L.uniformizer()
         sa = act(sg,a)
         sb = act(sg,b)
@@ -1158,7 +1140,6 @@ class MumfordCurve(SageObject):
         valuation_range = sorted(list(set(valuation_range)),key =lambda x : x.abs())
         L = self.Cp
         pi = L.uniformizer()
-        ans_list = []
         initial_lift = kwargs.pop('initial_lift', None)
         if initial_lift is not None:
             zlist = [(L(initial_lift).valuation(), initial_lift)]
@@ -1231,16 +1212,16 @@ class MumfordCurve(SageObject):
                         # verbose(f'{z = }', level=1)
                         z = z.lift_to_precision()
                         # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
-                        # B, A = Th.G.theta_derivative_naive(m, a, b, z, max_length=3, return_value=True)
                         B, A = Th.eval_derivative(z, return_value=True)
                         num = A - x
+                        den = B
                         if num.valuation() > record_val:
+                            print(f'{num.valuation() = }, {den.valuation() = }')
                             record_val = num.valuation()
                             record_z = z
-
                         if A == 1 or A == 0:
                             raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
-                        den = B
+                        
                         verbose(f'{num = }', level=2)
                         verbose(f'{den = }', level=2)
                         cc = num.valuation() - m - den.valuation()
@@ -1281,8 +1262,8 @@ class MumfordCurve(SageObject):
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         verbose(f'Lifting {xy = }')
         x, y = xy
-        x = self.Cp(1) * x
-        y = self.Cp(1) * y
+        # x = self.Cp(1) * x
+        # y = self.Cp(1) * y
         try:
             ans = self.lift_weierstrass(x)
             assert y == 0
@@ -1292,7 +1273,7 @@ class MumfordCurve(SageObject):
         z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
         z = self.W.to_fundamental_domain(z)[0]
         Hz0 = self.H_fc(z, 20, **kwargs) # DEBUG: do we fix the 20?
-        scaling_factor = self.Cp(self.scaling_factor(m, a, b))
+        scaling_factor = self.Cp(1) * self.scaling_factor(m, a, b)
         # cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
         A = Hz0 / y
         B = scaling_factor
