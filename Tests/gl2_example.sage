@@ -6,10 +6,27 @@ prec = 80
 x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
 g = f.change_ring(Qp(p,50)).factor()[3][0]
-L.<w> = Qp(3,prec).extension(g) # deg 2
-K.<u> = Qp(3,prec).extension(g(x**2)) # deg 4, contains L
-phi = L.hom([u**2])
-K.register_coercion(phi)
+# tmp = load('gl2_example_unramifiedext.sobj')
+# L = tmp[0][0].parent()
+# w = L.gen()
+# F = L.base_ring()
+# t = F.gen()
+
+F0.<a> = Qq(3**2,prec)
+L.<w> = F0.extension(g) # deg 2
+# L.<u> = F0.extension(g(x**2)) # deg 4, contains L
+
+# phi = F.hom([F.defining_polynomial().roots(F0)[0][0]], codomain=F0)
+# F1.register_coercion(phi)
+# psi = L.hom([w])
+#L1.register_coercion(psi)
+
+# psi(tmp[0][0]).parent().base()
+
+# tmp1 = [[psi(o) for o in tmp[0]], [o.apply_map(psi) for o in tmp[1]]]
+
+# phi = L1.hom([u**2])
+# K.register_coercion(phi)
 P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 s1 = 3
@@ -36,9 +53,10 @@ b2 = P2[1].change_ring(L)
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = K)
+X, iso = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L)
+#fixed_points_file='gl2_example_quarticbase.sobj')
 
-m = 40
+m = 14
 X.initialize_groups(m)
 
 
@@ -55,6 +73,10 @@ h3 = X.height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, is
 
 
 ####
+## DEBUG field of definition
+P = Div((s2, t2)).apply_map(iso).support()[0]
+x, y = (D1 - can_div1).support()[0]
+X.lift_x_to_Omega(x, m)
 
 # DEBUG with known preimage
 # vec, start = [2, 1, 2, 2, 2, 0, 2, 1, 0], 1
