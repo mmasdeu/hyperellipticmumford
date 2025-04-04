@@ -1244,9 +1244,7 @@ class MumfordCurve(SageObject):
                             raise ValueError(f'Will not converge (repeated iterates) ({v0 = })')
                         newval = (z / zold - 1).valuation()
                         if len(iterates) > 1 and newval <= oldval:
-                            print((z-initial_lift).valuation(), v0, ndigits)
-                            if (z - initial_lift).valuation() >= v0 + ndigits: # DEBUG - is this correct?
-                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                            new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
                             raise ValueError('Will not converge (valuation not increasing fast enough)')
                         oldval = newval
                         iterates.append(z)

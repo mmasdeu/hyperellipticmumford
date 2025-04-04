@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 3
-prec = 80
+prec = 100
 x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
 g = f.change_ring(Qp(p,50)).factor()[3][0]
@@ -12,12 +12,16 @@ g = f.change_ring(Qp(p,50)).factor()[3][0]
 # F = L.base_ring()
 # t = F.gen()
 
-F0.<a> = Qq(3**2,prec)
-L.<w> = F0.extension(g) # deg 2
+F0 = Qp(3, prec)
+M.<w> = F0.extension(g) # deg 2
+F.<a> = Qq(9, prec)
+L.<u> = F.extension(g)
+
 # L.<u> = F0.extension(g(x**2)) # deg 4, contains L
 
-# phi = F.hom([F.defining_polynomial().roots(F0)[0][0]], codomain=F0)
-# F1.register_coercion(phi)
+# phi = M.hom([u], codomain=L)
+# L.register_coercion(phi)
+
 # psi = L.hom([w])
 #L1.register_coercion(psi)
 
@@ -27,6 +31,8 @@ L.<w> = F0.extension(g) # deg 2
 
 # phi = L1.hom([u**2])
 # K.register_coercion(phi)
+
+
 P1 = [x^2 - x - 2, -4*x - 1]
 P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 s1 = 3
@@ -53,10 +59,9 @@ b2 = P2[1].change_ring(L)
 can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
-X, iso = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L)
-#fixed_points_file='gl2_example_quarticbase.sobj')
+X, iso = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L, ncpus=64) # , fixed_points_file='debug_280325.sobj')
 
-m = 14
+m = 26
 X.initialize_groups(m)
 
 
@@ -70,6 +75,40 @@ X.initialize_groups(m)
 h1 = X.height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h2 = X.height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
 h3 = X.height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+
+
+## DEBUG point that can't be lifted
+x0, y0 = can_div2.apply_map(iso).support()[0]
+z = X.lift_x_to_Omega(x0,m)
+
+z = u^3 + (2*a + 2)*u^4 + 2*a*u^5 + (a + 1)*u^6 + a*u^7 + (2*a + 2)*u^8 + 2*a*u^9 + (a + 1)*u^10 + (a + 2)*u^11 + a*u^12 + a*u^13
+x = X.F_fc(z,m,0,1)
+X.lift_x_to_Omega(x,m)
+
+# This function is just a hack to detect when an element is defined over a TR extension of Qp
+# It assumes that x lives in a TR extension of Qp(a), where a is an unramified primitive element.
+in_Qp = lambda x, prec : 'a' not in str(x.add_bigoh(prec))
+
+for cnt in range(1000):
+     z0 = L.random_element()
+     z0 = z0.unit_part()
+     z =  u**3 + (2*a+2)*u^4 + 2*a*u^5 + (a+1) * u^6 + a*u^7 + (2*a+2)*u^8+2*a*u^9+(a+1)*u^10+(a+2)*u^11 + a*u^12 + z0*u^13
+     # Make sure that z is not defined over Qp
+     # if in_Qp(z, 6):
+     #       continue
+     x = X.F_fc(z, m, 0, 1)
+     if (x - 1).valuation() > 8 or x.valuation() > 8:
+          continue
+     try:
+        # check if x is defined over a ramified extension of Qp       
+        # if in_Qp(x, 4):
+        if (x - x0).valuation() > 15:
+            print(f'{z = }')
+            print(f'{x = }')
+            break
+     except (ArithmeticError, ValueError, AttributeError) as e:
+          print(e)
+          continue
 
 
 ####
