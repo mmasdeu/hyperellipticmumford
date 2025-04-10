@@ -494,7 +494,8 @@ def local_cyclotomic_hom(x):
         else:
             nm = x
             while nm.parent().absolute_degree() > 1:
-                nm = nm.norm()
+                u = nm.unit_part()
+                nm = u.norm() * (nm / u).norm()
         return (nm.unit_part()).log() / deg
     except AttributeError:
         print(f'{x = }')
@@ -754,8 +755,8 @@ class MumfordCurve(SageObject):
     OOps
     !!!!
     '''
-    def __init__(self, pol, base = None, initial_fixed_points = None, Cp = None, **kwds):
-        fixed_points_file = kwds.pop('fixed_points_file', None)
+    def __init__(self, pol, base = None, initial_fixed_points = None, Cp = None, **kwargs):
+        fixed_points_file = kwargs.pop('fixed_points_file', None)
         if isinstance(pol, list):
             K = base if base is not None else pol[0].parent()
             ans = sorted([K(o) for o in pol], key = lambda x : K(x).abs())
@@ -764,8 +765,7 @@ class MumfordCurve(SageObject):
         else:
             ans = None
 
-            
-        self.ncpus = kwds.get('ncpus', 1)
+        self.ncpus = kwargs.get('ncpus', 1)
         # TODO: check that pol defines a Mumford Curve
         if base is None:
             K = pol.parent().base_ring()
@@ -819,7 +819,7 @@ class MumfordCurve(SageObject):
                 return
             except FileNotFoundError: pass
         if initial_fixed_points is None:
-            fixed_points_index = kwds.pop('fixed_points_index',0)
+            fixed_points_index = kwargs.pop('fixed_points_index',0)
             if len(self._roots) > 3:
                 ifp = find_initial_points_highgenus(self._roots, K)[fixed_points_index]
                 fixed_points_prec = tuple([o.valuation() for o in ifp])
@@ -844,6 +844,31 @@ class MumfordCurve(SageObject):
         self._fixed_points = initial_fixed_points
         if fixed_points_file is not None:
             self.save(fixed_points_file)
+
+    def change_ring(self, phi, Cp=None):
+        if Cp is not None:
+            self.Cp = Cp
+        try:
+            K = phi.codomain()
+        except AttributeError:
+            K = phi
+
+        self._base_field = K
+        self._roots = tuple([phi(o) for o in self._roots])
+        x = K['x'].gen()
+        self._polynomial = prod(x - o for o in self._roots)
+        self._fixed_points = [phi(o) for o in self._fixed_points]
+        # self._fixed_points_prec = tuple([o.precision_relative() for o in self._fixed_points])
+        gens_Gamma = fixed_points_to_gens(self._fixed_points)
+        sg = self.sg(gens_Gamma)
+        self.gens_W = [si * sg for si in gens_Gamma if si != sg]
+        self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+        _ = self.W.balls()
+        self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+        _ = self.W.balls()
+        self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)        
+        # self.initialize_groups()
+
 
     def sg(self, glist=None):
         if glist is None:
@@ -965,6 +990,8 @@ class MumfordCurve(SageObject):
             except (RuntimeError, AttributeError) as e:
                 if 'fractional' in str(e):
                     raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
+                else:
+                    print(str(e))
                 aggressive = False
                 continue
             except KeyboardInterrupt:
@@ -1111,7 +1138,6 @@ class MumfordCurve(SageObject):
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
         L = x.parent()
-        pi = L.uniformizer()
         sa = act(sg,a)
         sb = act(sg,b)
         H = 1
@@ -1198,62 +1224,71 @@ class MumfordCurve(SageObject):
         else:
             new_initial_lifts = [(initial_lift.valuation(), initial_lift)]
         while len(new_initial_lifts) > 0:
-            verbose(f'Lifting with {ndigits = }', level=2)
+            verbose(f'Lifting with {ndigits = } {record_val = }', level=2)
             initial_lifts = new_initial_lifts
             new_initial_lifts = []
-            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = }, xinfo = {xinfo})'):
+            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = }, xinfo = {xinfo}, rval = {record_val})'):
                 verbose(f'{initial_lift = }')
                 try:
-                    z = initial_lift
-                    iterates = []
-                    # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
-                    oldval = -Infinity
-                    while True:
-                        # verbose(f'{z = }', level=1)
-                        z = z.lift_to_precision()
-                        # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
-                        B, A = Th.eval_derivative(z, return_value=True)
-                        num = A - x
-                        den = B
-                        if num.valuation() > record_val:
-                            print(f'{num.valuation() = }, {den.valuation() = }')
-                            record_val = num.valuation()
-                            record_z = z
-                        if A == 1 or A == 0:
-                            raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
-                        
-                        verbose(f'{num = }', level=2)
-                        verbose(f'{den = }', level=2)
-                        cc = num.valuation() - m - den.valuation()
-                        verbose(f'{cc = }', level=2)
-                        if num == 0 and z.add_bigoh(m) != 1:
-                            verbose(f'Succeeded in lifting!, {x = }, {z = }')
-                            return z
-                        if not num.valuation() > 2*B.valuation():
-                            if num.valuation() > ndigits: # DEBUG
-                               new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
+                        should_subdivide = False
+                        z = initial_lift
+                        iterates = []
+                        # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
+                        oldval = -Infinity
+                        while True:
+                            # verbose(f'{z = }', level=1)
+                            z = z.lift_to_precision()
+                            # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
+                            B, A = Th.eval_derivative(z, return_value=True)
+                            num = A - x
+                            den = B
+                            if num.valuation() > record_val:
+                                # print(f'!! {num.valuation() = }, {den.valuation() = }')
+                                record_val = num.valuation()
+                                record_z = z
+                                should_subdivide = True
+                            if A == 1 or A == 0:
+                                raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
+                            
+                            verbose(f'{num = }', level=2)
+                            verbose(f'{den = }', level=2)
+                            cc = num.valuation() - m - den.valuation()
+                            verbose(f'{cc = }', level=2)
+                            if num == 0 and z.add_bigoh(m) != 1:
+                                verbose(f'Succeeded in lifting!, {x = }, {z = }')
+                                return z
+                            if not num.valuation() > 2*B.valuation():
+                                if num.valuation() - den.valuation() >= ndigits or should_subdivide: # DEBUG
+                                    verbose(f'Subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
+                                    new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                                else:
+                                    verbose(f'Not subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
+                                raise ValueError(f'Does not satisfy condition for Hensel lifting')
 
-                        if den.valuation() < -2*m:
-                            new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            raise ValueError(f'Derivative approaching infinity ({v0 = })')
-                        zold = z
-                        z -= num/den
-                        if z in iterates:
-                            # new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
-                            raise ValueError(f'Will not converge (repeated iterates) ({v0 = })')
-                        newval = (z / zold - 1).valuation()
-                        if len(iterates) > 1 and newval <= oldval:
-                            new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            raise ValueError('Will not converge (valuation not increasing fast enough)')
-                        oldval = newval
-                        iterates.append(z)
+                            if den.valuation() < -2*m:
+                                # new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                                raise ValueError(f'Derivative approaching infinity ({v0 = })')
+                            zold = z
+                            z -= num/den
+                            if z in iterates:
+                                # new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
+                                raise ValueError(f'Will not converge (repeated iterates) ({v0 = })')
+                            newval = (z / zold - 1).valuation()
+                            if len(iterates) > 1 and newval <= oldval:
+                                if newval >= ndigits or should_subdivide:
+                                    verbose('Subdividing')
+                                    new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                                else:
+                                    verbose(f'Not subdividing {newval = }, {oldval = }, {ndigits = }')
+                                raise ValueError('Will not converge (valuation not increasing fast enough)')
+                            oldval = newval
+                            iterates.append(z)
                 except (ValueError, PrecisionError) as e:
-                    verbose(str(e))
-                    pass
+                        verbose(str(e))
+                        pass
                 except KeyboardInterrupt:
-                    print(f'{record_val = }')
-                    print(f'{record_z = }')
+                        print(f'{record_val = }')
+                        print(f'{record_z = }')
             ndigits += 1
 
     @cached_method
@@ -1436,7 +1471,7 @@ class MumfordCurve(SageObject):
         Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
         El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
         v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in gens])
-        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])
+        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])        
         return rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
 
     height_list = height
