@@ -1694,7 +1694,7 @@ def free_generators(J):
         end while;
         gens[i] := P;
     end for;
-    assert #free_gens eq 2; // Need rank = 2
+    #assert #free_gens eq 2; // Need rank = 2
     index := &*indices;
     print gens, "cut", index;
     '''
@@ -1702,8 +1702,8 @@ def free_generators(J):
     ans = ans.split('cut')
     gens, index = [sage_eval(o, locals={'x': x}) for o in ans]
 
-    if gens[:2] == ">>":
-        raise AssertionError('Rank should be 2')
+    #if gens[:2] == ">>":
+    #    raise AssertionError('Rank should be 2')
     #ans = sage_eval(ans,locals={'x':x})
     assert all(o[0].degree() == o[-1] for o in gens)
     gens = [J(o[:2]) for o in gens]
@@ -1729,4 +1729,21 @@ def global_height(X, L, P1, P2, m, local_cyclotomic_hom, iso, **kwargs):
     can_div2 = Div((s2,t2)) + Div((s2,-t2))
     padic_height = X.height((D1 - can_div1), (D2 - can_div2), m, local_cyclotomic_hom, iso=iso)
     return 1 / ZZ(prod(factors)) * (padic_height + sum_away_heights)
+
+
+def regulator(X, f, L, F0, m, local_cyclotomic_hom, iso, **kwargs):
+    C = HyperellipticCurve(f)
+    J = Jacobian(C)
+    gens, index = free_generators(J)
+    rk = len(gens)
+    height_matrix = Matrix(F0, rk, rk)    
+    for i in range(rk):
+        for j in [i..rk-1]:
+            htij = X.global_height(X, L, J(gens[i]), J(gens[j]), local_cyclotomic_hom, iso, **kwargs)
+            height_matrix[i,j] = htij    
+            height_matrix[j,i] = htij    
+
+    return height_matrix.determinant()/index, height_matrix
+
+
 

@@ -51,12 +51,47 @@ X.initialize_groups(m)
 X.change_ring(phi, Cp = L)
 X.initialize_groups(m)
 
+C = HyperellipticCurve(f)
+J = Jacobian(C)
+
+print("Automated regulator computation")
+regulator(X, f, L, F0, m, local_cyclotomic_hom, iso)
+
+
+Jpt1 = J(P1)
+Jpt2 = J(P2)
+ht11 = global_height(X, L, Jpt1, Jpt1, m, local_cyclotomic_hom, iso)
+ht12 = global_height(X, L, Jpt1, Jpt2, m, local_cyclotomic_hom, iso)
+ht22 = global_height(X, L, Jpt2, Jpt2, m, local_cyclotomic_hom, iso)
+reg1 = ht11*ht22-ht12^2
+
+Jpt3 = J(P1)
+Jpt4 = -2*J(P2)
+ht11 = global_height(X, L, Jpt3, Jpt3, m, local_cyclotomic_hom, iso)
+ht12 = global_height(X, L, Jpt3, Jpt4, m, local_cyclotomic_hom, iso)
+ht22 = global_height(X, L, Jpt4, Jpt4, m, local_cyclotomic_hom, iso)
+reg2 = ht11*ht22-ht12^2
+print("Compare regulator")
+reg2/reg1-4
+
+
+Jpt5 = 5*J(P1)
+Jpt6 = 2*J(P2)
+ht11 = global_height(X, L, Jpt5, Jpt5, m, local_cyclotomic_hom, iso)
+ht12 = global_height(X, L, Jpt5, Jpt6, m, local_cyclotomic_hom, iso)
+ht22 = global_height(X, L, Jpt6, Jpt6, m, local_cyclotomic_hom, iso)
+reg3 = ht11*ht22-ht12^2
+print("Compare regulator")
+reg3/reg1-100
+
 
 # For the regulator, we need the following heights:
 # h1 = <D1 - can_div_1, D1minus - can_div2>
 # h2 = <D1 - can_div_1, D2minus - can_div2>
 # h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
+
+
 
 #####
 h1 = X.height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
