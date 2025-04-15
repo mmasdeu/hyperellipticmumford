@@ -1607,12 +1607,20 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
     Ps = []
     factors = []
     g = C.genus()
+    def check_poly(g):
+        if not g.is_squarefree():
+            return False
+        try:
+            return sum(e for o, e in g.change_ring(K).roots()) == g.degree()
+        except PrecisionError:
+            return True
+    
     for P in [P1, P2]:
         n = 0
         Q = J(0)
         while Q[0].degree() != g or f.gcd(Q[0]) != 1 or\
-              not sum(e for o, e in Q[0].change_ring(K).roots()) ==\
-              Q[0].degree() or Q in Ps:
+              not check_poly(Q[0]) or\
+                any(Q[0].gcd(R[0]) != 1 for R in Ps):
             n += 1
             if n > multiple_bound:
                 raise RuntimeError('Need larger multiple_bound. Or perhaps P is torsion?')
@@ -1694,7 +1702,7 @@ def free_generators(J):
         end while;
         gens[i] := P;
     end for;
-    #assert #free_gens eq 2; // Need rank = 2
+    // assert #free_gens eq 2; // Need rank = 2
     index := &*indices;
     print gens, "cut", index;
     '''
@@ -1728,19 +1736,20 @@ def global_height(X, L, P1, P2, m, local_cyclotomic_hom, iso, **kwargs):
     can_div1 = Div((s1,t1)) + Div((s1,-t1))
     can_div2 = Div((s2,t2)) + Div((s2,-t2))
     padic_height = X.height((D1 - can_div1), (D2 - can_div2), m, local_cyclotomic_hom, iso=iso)
+    print(factors)
     return 1 / ZZ(prod(factors)) * (padic_height + sum_away_heights)
 
 
-def regulator(J, X, L, local_cyclotomic_hom, iso, **kwargs):
+def regulator(J, X, L, m, local_cyclotomic_hom, iso, **kwargs):
     gens, index = free_generators(J)
     rk = len(gens)
     height_matrix = {}
     for i in range(rk):
-        for j in range(i, rk):
-            htij = global_height(X, L, J(gens[i]), J(gens[j]), local_cyclotomic_hom, iso, **kwargs)
+        for j in range(rk):
+            htij = global_height(X, L, J(*gens[i]), J(*gens[j]), m, local_cyclotomic_hom, iso, **kwargs)
             height_matrix[i,j] = htij    
-            height_matrix[j,i] = htij
     height_matrix = MatrixSpace(htij.parent(), 2, 2)(height_matrix)
+    assert height_matrix.is_symmetric(), 'Height matrix not symmetric, this is a bug!'
     return height_matrix.determinant()/index, height_matrix, gens, index
 
 
