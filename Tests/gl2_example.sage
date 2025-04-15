@@ -55,7 +55,7 @@ C = HyperellipticCurve(f)
 J = Jacobian(C)
 
 print("Automated regulator computation")
-regulator(X, f, L, F0, m, local_cyclotomic_hom, iso)
+regulator(J, X, L,local_cyclotomic_hom, iso)
 
 
 Jpt1 = J(P1)

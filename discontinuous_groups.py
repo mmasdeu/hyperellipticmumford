@@ -1474,7 +1474,7 @@ class MumfordCurve(SageObject):
         v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])        
         return rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
 
-    height_list = height
+    local_height = height
 
 def mumford_rep_to_div(P, L = None):
     if L != None:
@@ -1731,19 +1731,17 @@ def global_height(X, L, P1, P2, m, local_cyclotomic_hom, iso, **kwargs):
     return 1 / ZZ(prod(factors)) * (padic_height + sum_away_heights)
 
 
-def regulator(X, f, L, F0, m, local_cyclotomic_hom, iso, **kwargs):
-    C = HyperellipticCurve(f)
-    J = Jacobian(C)
+def regulator(J, X, L, local_cyclotomic_hom, iso, **kwargs):
     gens, index = free_generators(J)
     rk = len(gens)
-    height_matrix = Matrix(F0, rk, rk)    
+    height_matrix = {}
     for i in range(rk):
-        for j in [i..rk-1]:
-            htij = X.global_height(X, L, J(gens[i]), J(gens[j]), local_cyclotomic_hom, iso, **kwargs)
+        for j in range(i, rk):
+            htij = global_height(X, L, J(gens[i]), J(gens[j]), local_cyclotomic_hom, iso, **kwargs)
             height_matrix[i,j] = htij    
-            height_matrix[j,i] = htij    
-
-    return height_matrix.determinant()/index, height_matrix
+            height_matrix[j,i] = htij
+    height_matrix = MatrixSpace(htij.parent(), 2, 2)(height_matrix)
+    return height_matrix.determinant()/index, height_matrix, gens, index
 
 
 
