@@ -1,0 +1,65 @@
+# https://www.lmfdb.org/Genus2Curve/Q/103041/a/927369/1
+from discontinuous_groups import *
+from darmonpoints.padicperiods import *
+
+p = 5
+m = 20
+prec = 60
+x = polygen(QQ)
+L = Qp(p,prec)
+f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
+Cp.<t> = L.extension(x^2-p)
+
+
+X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
+X.initialize_groups(m)
+
+P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)
+P2 = (x^2 - 11/15*x + 1/30, -189/50*x + 26/25)
+s1 = 1
+s2 = 2
+s3 = 123
+Div = Divisors(L.cartesian_product(L))
+
+fL = f.change_ring(L)
+assert len(fL.roots()) >= 5
+
+D1 = 2 * Div((L(1/3),-1)) # computed in magma
+D2 = mumford_rep_to_div(P2, L)
+D1minus = minus(D1)
+D2minus = minus(D2)
+
+t1 = L(5)
+t2 = fL(s2).sqrt()
+t3 = fL(s3).sqrt()
+
+a1 = P1[0].change_ring(L)
+a2 = P2[0].change_ring(L)
+b1 = P1[1].change_ring(L)
+b2 = P2[1].change_ring(L)
+
+can_div1 = Div((s1,t1)) + Div((s1,-t1))
+can_div2 = Div((s2,t2)) + Div((s2,-t2))
+can_div3 = Div((s3,t3)) + Div((s3,-t3))
+
+a, b = 0, 1
+
+E = D1minus - can_div2
+h1 = X.local_height((D1 - can_div1), E, m, local_cyclotomic_hom, iso=iso)
+h1prime = X.local_height((D1 - can_div3), E, m, local_cyclotomic_hom, iso=iso)
+h2 = X.local_height((can_div1 - can_div3), E, m, local_cyclotomic_hom, iso=iso)
+
+F = lambda x : (x - s1) / (x - s3)
+eps = prod(F(P[0])**n for P, n in E)
+
+assert h2 == eps.log()
+assert h1+eps.log() == h1prime
+
+## Sanity check: test periods
+j1, j2, j3 = X.igusa_clebsch_absolute_from_half_periods(m)
+j1g, j2g, j3g = HyperellipticCurve(f).absolute_igusa_invariants_wamelen()
+assert (j1g/j1-1).valuation() >= m
+assert (j2g/j2-1).valuation() >= m
+assert (j3g/j3-1).valuation() >= m
+
+# jsm, 17-02-25: AssertionError:

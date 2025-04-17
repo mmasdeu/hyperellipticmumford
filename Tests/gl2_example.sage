@@ -14,35 +14,10 @@ L.<u> = F.extension(g)
 
 phi = M.hom([u], codomain=L)
 try:
-     L.register_coercion(phi)
+   L.register_coercion(phi)
 except AssertionError: pass
 
 
-P1 = [x^2 - x - 2, -4*x - 1]
-P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
-s1 = 3
-s2 = 5
-Div = Divisors(L.cartesian_product(L))
-
-fL = f.change_ring(L)
-assert len(fL.roots()) == 6
-
-D1 = mumford_rep_to_div(P1, L)
-D2 = mumford_rep_to_div(P2, L)
-D1minus = minus(D1)
-D2minus = minus(D2)
-assert fL(s1).is_square()
-assert fL(s2).is_square()
-t1 = fL(s1).square_root()
-t2 = fL(s2).square_root()
-
-a1 = P1[0].change_ring(L)
-a2 = P2[0].change_ring(L)
-b1 = P1[1].change_ring(L)
-b2 = P2[1].change_ring(L)
-
-can_div1 = Div((s1,t1)) + Div((s1,-t1))
-can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 X, iso = MumfordCurve_from_polynomial(f.change_ring(M), base=M, Cp = M, ncpus=64)
 
@@ -55,8 +30,16 @@ C = HyperellipticCurve(f)
 J = Jacobian(C)
 
 print("Automated regulator computation")
-regulator(J, X, L, m, local_cyclotomic_hom, iso)
+reg = regulator_cyclotomic(J, X, L, m, iso)[0]
+# 3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 3^6 + 3^7 + 2*3^8 + 2*3^9 + 2*3^12 + O(3^13)
+ 
 
+
+
+# Compare against regulator of finite index subgroups
+# <P1,P2>_Q has index 36 in J(Q)_Q
+P1 = [x^2 - x - 2, -4*x - 1]
+P2 = [x^2 + 4*x + 88/21, -9/7*x - 55/7]
 
 Jpt1 = J(P1)
 Jpt2 = J(P2)
@@ -64,6 +47,10 @@ ht11 = global_height(X, L, Jpt1, Jpt1, m, local_cyclotomic_hom, iso)
 ht12 = global_height(X, L, Jpt1, Jpt2, m, local_cyclotomic_hom, iso)
 ht22 = global_height(X, L, Jpt2, Jpt2, m, local_cyclotomic_hom, iso)
 reg1 = ht11*ht22-ht12^2
+reg11 = regulator_cyclotomic(J, X, L, m, iso, gens=[Jpt1, Jpt2])[0]
+print("Compare regulator")
+reg1-reg11
+reg1/reg-36
 
 Jpt3 = J(P1)
 Jpt4 = -2*J(P2)
@@ -84,27 +71,12 @@ reg3 = ht11*ht22-ht12^2
 print("Compare regulator")
 reg3/reg1-100
 
-
-# For the regulator, we need the following heights:
-# h1 = <D1 - can_div_1, D1minus - can_div2>
-# h2 = <D1 - can_div_1, D2minus - can_div2>
-# h3 = <D2 - can_div_1, D2minus - can_div2>
-# Note that the heights are independent of changes of model.
-
-
-
 #####
-h1 = X.height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-print(h1)
-h2 = X.height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-print(h2)
-h3 = X.height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-print(h3)
+#h1 = X.height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+#print(h1)
+#h2 = X.height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+#print(h2)
+#h3 = X.height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+#print(h3)
 
 
-
-# The sum of the heights away from 3 are (up to consistent sign):
-# [ -19874553409459*3 + O(3^30), 
-#   -8232875016712*3^2 + O(3^30), 
-#   -18036985125608*3 + O(3^30) ]
-#

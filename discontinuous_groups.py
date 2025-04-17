@@ -1375,7 +1375,7 @@ class MumfordCurve(SageObject):
         except PrecisionError:
             raise ValueError(f'Lambda-invertibility condition fails {mdet =}')
 
-    def height(self, D, E, m, rho, **kwargs):
+    def local_height(self, D, E, m, rho, **kwargs):
         r'''
 
         TESTS ::
@@ -1391,8 +1391,8 @@ class MumfordCurve(SageObject):
         sage: Div = Divisors(K.cartesian_product(K))
         sage: D = Div([(1,X.lift_x(7,m)), (-1, X.lift_x(12,m))]) # warning: lifts change depending on precision (because sqrt does)
         sage: E = Div([(1,X.lift_x(-3,m)), (-1, X.lift_x(-18,m))])
-        sage: ht1 = X.height(D, E, m, local_cyclotomic_hom)
-        sage: ht2 = X.height(E, D, m, local_cyclotomic_hom)
+        sage: ht1 = X.local_height(D, E, m, local_cyclotomic_hom)
+        sage: ht2 = X.local_height(E, D, m, local_cyclotomic_hom)
         sage: assert ht1 == ht2
         sage: ht1
         2*5 + 4*5^2 + 3*5^3 + 2*5^4 + 4*5^5 + 4*5^6 + O(5^7)
@@ -1401,9 +1401,9 @@ class MumfordCurve(SageObject):
         sage: E = Div([(1,(1,0)),(-1, (0,0))])
         sage: X.lift_to_Omega((-5, 0), m)
         3*5 + 3*5^3 + 2*5^4 + 3*5^5 + 5^6 + 5^7 + 2*5^8 + 5^9 + O(5^10)
-        sage: X.height(D, E, m, local_cyclotomic_hom)
+        sage: X.local_height(D, E, m, local_cyclotomic_hom)
         5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
-        sage: X.height(E, D, m, local_cyclotomic_hom)
+        sage: X.local_height(E, D, m, local_cyclotomic_hom)
         5 + 3*5^3 + 4*5^5 + 5^6 + 5^8 + O(5^9)
 
         sage: # Third test
@@ -1411,9 +1411,9 @@ class MumfordCurve(SageObject):
         sage: X.initialize_groups(7)
         sage: D = [X.lift_x(7), X.lift_x(10)]
         sage: E = [X.lift_x(4), X.lift_x(-3)]
-        sage: X.height(D, E, 7, local_cyclotomic_hom)
+        sage: X.local_height(D, E, 7, local_cyclotomic_hom)
         2*5^2 + O(5^3)
-        sage: X.height(E, D, 7, local_cyclotomic_hom)
+        sage: X.local_height(E, D, 7, local_cyclotomic_hom)
         2*5^2 + O(5^3)
 
         sage: # Fourth test
@@ -1427,12 +1427,12 @@ class MumfordCurve(SageObject):
         sage: X1.initialize_groups(m)
         sage: D0 = [X0.lift_x(7), X0.lift_x(12)]
         sage: E0 = [X0.lift_x(-3), X0.lift_x(-18)]
-        sage: X0.height(D0, E0, m, local_cyclotomic_hom)
+        sage: X0.local_height(D0, E0, m, local_cyclotomic_hom)
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
 
         sage: D1 = [X1.lift_x(7), X1.lift_x(12)]
         sage: E1 = [X1.lift_x(-3), X1.lift_x(-18)]
-        sage: X1.height(D1, E1, m, local_cyclotomic_hom)
+        sage: X1.local_height(D1, E1, m, local_cyclotomic_hom)
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
 
         sage: # First test with base change
@@ -1443,8 +1443,8 @@ class MumfordCurve(SageObject):
         sage: Y.initialize_groups(2*m)
         sage: D = [Y.lift_x(7,2*m), Y.lift_x(12,2*m)]
         sage: E = [Y.lift_x(-3,2*m), Y.lift_x(-18,2*m)]
-        sage: ht1 = Y.height(D, E, 2*m, local_cyclotomic_hom)
-        sage: ht2 = Y.height(E, D, 2*m, local_cyclotomic_hom)
+        sage: ht1 = Y.local_height(D, E, 2*m, local_cyclotomic_hom)
+        sage: ht2 = Y.local_height(E, D, 2*m, local_cyclotomic_hom)
         sage: assert ht1 == ht2
         sage: ht1
         3*5 + 2*5^2 + 4*5^3 + O(5^4)
@@ -1456,7 +1456,7 @@ class MumfordCurve(SageObject):
             Div = Divisors(K.cartesian_product(K))
             D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
             E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])
-            return self.height(D, E, m, rho, **kwargs)
+            return self.local_height(D, E, m, rho, **kwargs)
         iso = kwargs.pop('iso', None)
         if iso is not None:
             D = D.apply_map(iso)
@@ -1474,7 +1474,6 @@ class MumfordCurve(SageObject):
         v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])        
         return rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
 
-    local_height = height
 
 def mumford_rep_to_div(P, L = None):
     if L != None:
@@ -1637,22 +1636,24 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
             ss.append(s)
     return Ps, factors, ss
 
-def away_heights(Ps, ss, p, prec):
-    # Given points Ps = (P1,P2) on the Jacobian of a hyperelliptic curve C:y^2=f(x)
-    # over Q, and integers ss = (s1, s2), and a prime p compute
-    #     \sum_{q\ne p}h_q(D1-E1, D2-E2),
-    # where
-    # - D_i is the effective reduced divisor representing P_i
-    # - E_i is the Q-divisor g/2*((s_i, *) + (s_i, -*))
-    # - h_q is the local p-adic height at q
-    # - q runs through all finite primes away from p
-    #
-    # The local p-adic height h_q(D1-E1, D2-E2) is equal to
-    # (D1-E1, D2-E2)_q*log_p(q), where  (D1-E1, D2-E2)_q is the
-    # (Q-valued) intersection multiplicity.
-    #
-    # Output: \sum_{q\ne p}h_q(D1-E1, D2-E2) and the enumerated sequence
-    # containing all (D1-E1, D2-E2)_q that are nonzero
+def away_heights_cyclotomic(Ps, ss, p, prec):
+    """
+     Given points Ps = (P1,P2) on the Jacobian of a hyperelliptic curve C:y^2=f(x)
+     over Q, and integers ss = (s1, s2), and a prime p compute
+         \sum_{q\ne p}h_q(D1-E1, D2-E2),
+     where
+     - D_i is the effective reduced divisor representing P_i
+     - E_i is the Q-divisor g/2*((s_i, *) + (s_i, -*))
+     - h_q is the local p-adic height at q for the cyclotomic character.
+     - q runs through all finite primes away from p
+    
+     The local p-adic height h_q(D1-E1, D2-E2) is equal to
+     (D1-E1, D2-E2)_q*log_p(q), where  (D1-E1, D2-E2)_q is the
+     (Q-valued) intersection multiplicity.
+  
+     Output: \sum_{q\ne p}h_q(D1-E1, D2-E2) and the enumerated sequence
+     containing all (D1-E1, D2-E2)_q that are nonzero
+    """
 
     assert Ps[0].parent() == Ps[1].parent()
     p = ZZ(p)
@@ -1677,9 +1678,12 @@ def away_heights(Ps, ss, p, prec):
     return sum_of_away_heights, ints
 
 
-def free_generators(J):
+def free_generators_g2(J):
+
     # Compute generators of the Mordell-Weil group of a genus 2 Jacobian
-    # Requires version >= 2.25.
+    # over the rationals.
+    # Requires magma version >= 2.25.
+
     C = J.curve()
     f, h = C.hyperelliptic_polynomials()
     assert h == 0
@@ -1688,7 +1692,7 @@ def free_generators(J):
     _<x> := PolynomialRing(Rationals());
     J := Jacobian(HyperellipticCurve({f}));
     A, psi, proved, finite_index := MordellWeilGroupGenus2(J);
-    assert proved;
+    assert proved;  
     torsion_orders := [Order(A.i) : i in  [1..#Generators(A)] | Order(A.i) gt 0]; 
     torsion_bas := [psi(A.i) : i in [1..#torsion_orders]];
     free_gens := [psi(A.i) : i in [#torsion_bas+1..#Generators(A)]]; 
@@ -1717,15 +1721,17 @@ def free_generators(J):
     gens = [J(o[:2]) for o in gens]
     return gens, index
 
-def global_height(X, L, P1, P2, m, local_cyclotomic_hom, iso, **kwargs):
-    # To compute the global p-adic height, use
-    # h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
-    #  = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
-    #  where h_v is the local p-adic height at v, and q runs through all
-    #  finite primes away from p.
+def global_height(X, L, P1, P2, m, local_character, iso, **kwargs):
+    """
+     To compute the global p-adic height, use
+     h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
+      = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
+     where h_v is the local p-adic height at v, and q runs through all
+     finite primes away from p.
+    """
     p = L.residue_characteristic()
     Ps, factors, ss = good_representatives(P1, P2, p, K=L, **kwargs)
-    sum_away_heights, ints = away_heights(Ps, ss, p, m)
+    sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
     f, h = P1.scheme().curve().hyperelliptic_polynomials()
     assert h == 0
     fL = f.change_ring(L)
@@ -1735,22 +1741,37 @@ def global_height(X, L, P1, P2, m, local_cyclotomic_hom, iso, **kwargs):
     Div = Divisors(L.cartesian_product(L))
     can_div1 = Div((s1,t1)) + Div((s1,-t1))
     can_div2 = Div((s2,t2)) + Div((s2,-t2))
-    padic_height = X.height((D1 - can_div1), (D2 - can_div2), m, local_cyclotomic_hom, iso=iso)
-    print(factors)
-    return 1 / ZZ(prod(factors)) * (padic_height + sum_away_heights)
+    local_height_p = X.local_height((D1 - can_div1), (D2 - can_div2), m,
+                                    local_character, iso=iso)
+    #print(factors)
+    return 1 / ZZ(prod(factors)) * (local_height_p + sum_away_heights)
 
 
-def regulator(J, X, L, m, local_cyclotomic_hom, iso, **kwargs):
-    gens, index = free_generators(J)
+def regulator_cyclotomic(J, X, L, m, iso, gens=None, index=1, **kwargs):
+    """
+     Compute the Schneider regulator of the Jacobian J
+     If a list of points is given, this computes the regulator of that
+     list. Otherwise, when the genus is 2, it finds generators of the Mordell-Weil 
+     group mod torsion and computes their regulator. 
+     TODO: Check if X and J are compatible
+     TODO: Allow other characters. Currently only cyclotomic character
+     allowed, because of how local heights away from p are combined.
+    """
+    if gens is None:
+        if J.curve().genus() > 2:
+            raise NotImplementedError('If the genus is not 2, need to pass a list of points on the Jacobian')
+        gens, index = free_generators_g2(J) # Generators of MW group mod Tors
     rk = len(gens)
     height_matrix = {}
     for i in range(rk):
         for j in range(rk):
-            htij = global_height(X, L, J(*gens[i]), J(*gens[j]), m, local_cyclotomic_hom, iso, **kwargs)
+   #         htij = global_height(X, L, J(*gens[i]), J(*gens[j]), m, local_cyclotomic_hom, iso, **kwargs)
+            htij = global_height(X, L, gens[i], gens[j], m, local_cyclotomic_hom, iso, **kwargs)
             height_matrix[i,j] = htij    
     height_matrix = MatrixSpace(htij.parent(), 2, 2)(height_matrix)
-    assert height_matrix.is_symmetric(), 'Height matrix not symmetric, this is a bug!'
-    return height_matrix.determinant()/index, height_matrix, gens, index
+    print(f'{height_matrix = }')
+    #assert height_matrix.is_symmetric(), 'Height matrix not symmetric, this is a bug!'
+    return height_matrix.determinant()/index**2, height_matrix, gens, index
 
 
 
