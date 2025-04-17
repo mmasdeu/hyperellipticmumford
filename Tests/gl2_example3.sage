@@ -2,6 +2,8 @@
 #
 from discontinuous_groups import *
 
+
+
 def mumford_rep_to_div(P, L = None):
     if L != None:
       P[0] = P[0].change_ring(L)
@@ -40,6 +42,8 @@ g = f.change_ring(Qp(p,50)).factor()[2][0]
 L.<w> = Qq(p**2,prec)
 #K.<b> = Qp(p,prec).extension(g(x**2)) # deg 4, contains L
 #phi = L.hom([b**2])
+X, iso = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L, ncpus=64)
+
 P1 = [x^2 + x - 2, x-x-5] 
 P2 = [x^2 + 1, 2*x - 1]
 s1 = 2
@@ -105,12 +109,12 @@ h1 = 0
 for D in zip(tt0(D1), tt0(can_div1)):
     for E in zip(tt0(D1minus), tt0(can_div2)):
         print('...')
-        h1 += X.height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=15)
+        h1 += X.local_height(D, E, m, local_cyclotomic_hom, m_periods=20, max_length=15)
 
 
-h1 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h2 = X.height_list(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
-h3 = X.height_list(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h1 = X.local_height(tt([(D1, 1), (can_div1, -1)]), tt([(D1minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h2 = X.local_height(tt([(D1, 1), (can_div1, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
+h3 = X.local_height(tt([(D2, 1), (can_div2, -1)]), tt([(D2minus, 1), (can_div2,-1)]), m, local_cyclotomic_hom, m_periods=20)
 
 # Local heights away from 5 (possibly up to sign):
 # [
