@@ -815,7 +815,7 @@ class MumfordCurve(SageObject):
                 _ = self.W.balls()
                 self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
                 _ = self.W.balls()
-                self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
+                # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
                 return
             except FileNotFoundError: pass
         if initial_fixed_points is None:
@@ -837,7 +837,8 @@ class MumfordCurve(SageObject):
             _ = self.W.balls()
             self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
             _ = self.W.balls()            
-            self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
+            self._fixed_points = initial_fixed_points
+            # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
 
         verbose(f'{fixed_points_prec = }')
         self._fixed_points_prec = fixed_points_prec
@@ -866,7 +867,7 @@ class MumfordCurve(SageObject):
         _ = self.W.balls()
         self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
         _ = self.W.balls()
-        self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)        
+        # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)        
         # self.initialize_groups()
 
 
@@ -1005,7 +1006,7 @@ class MumfordCurve(SageObject):
             self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
             _ = self.W.balls()
         self.gens_W = self.W.generators()
-        self._fixed_points = gensW_to_fixed_points(self.gens_W, sg = Matrix(K, [[1,-2],[0,-1]]))
+        # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg = Matrix(K, [[1,-2],[0,-1]]))
         self.balls = self.W.balls()
         self._transformation = self.W._transformation
         return self._fixed_points
@@ -1637,7 +1638,7 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
     return Ps, factors, ss
 
 def away_heights_cyclotomic(Ps, ss, p, prec):
-    """
+    r"""
      Given points Ps = (P1,P2) on the Jacobian of a hyperelliptic curve C:y^2=f(x)
      over Q, and integers ss = (s1, s2), and a prime p compute
          \sum_{q\ne p}h_q(D1-E1, D2-E2),
@@ -1722,7 +1723,7 @@ def free_generators_g2(J):
     return gens, index
 
 def global_height(X, L, P1, P2, m, local_character, iso, **kwargs):
-    """
+    r"""
      To compute the global p-adic height, use
      h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
       = h_p(D1-E1, D2-E2)/(n1*n2) + \sum_{q\ne p}h_q(D1-E1, D2-E2)/(n1*n2)
