@@ -229,6 +229,7 @@ def our_sqrt(xx,K = None,return_all = False):
 
 def find_good_model(F, to_inf, to_zero, to_one):
     deg = F.degree()
+    K = F.parent().base_ring()
     if to_inf == Infinity:
         m = matrix(2,2,[1, -to_zero, 0, to_one - to_zero])
     else:
@@ -243,11 +244,8 @@ def find_good_model(F, to_inf, to_zero, to_one):
     e2 = 1 / Fm.leading_coefficient()
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
-    def iso(xieta):
-        K = xieta[0].parent()
-        a, b, c, d = K(aa), K(bb), K(cc), K(dd)
-        return ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (K(e2).sqrt() * xieta[1]) / denom**(deg // 2))
-    return monic_ans, iso
+    isodata = (aa, bb, cc, dd, e2, deg)
+    return monic_ans, isodata
 
 def enumerate_group_elements_involutions(V, length):
     if length == 0:
@@ -765,7 +763,11 @@ class MumfordCurve(SageObject):
         else:
             ans = None
 
-        self.ncpus = kwargs.get('ncpus', 1)
+        self.isodata = kwargs.get('isodata', None)
+        if self.isodata is None:
+            self.isodata = (1, 0, 0, 1, 1, 2)
+
+        self.ncpus = kwargs.get('ncpus', cpu_count())
         # TODO: check that pol defines a Mumford Curve
         if base is None:
             K = pol.parent().base_ring()
@@ -846,6 +848,15 @@ class MumfordCurve(SageObject):
         if fixed_points_file is not None:
             self.save(fixed_points_file)
 
+    def iso(self, xieta):
+        K = self.base_field()
+        a, b, c, d, e2, deg = self.isodata
+        try:
+            ee = K(e2).sqrt()
+        except NotImplementedError:
+            raise TypeError(f'The element {K(e2)} has no square root in {K}')
+        return ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))
+
     def change_ring(self, phi, Cp=None):
         if Cp is not None:
             self.Cp = Cp
@@ -869,6 +880,7 @@ class MumfordCurve(SageObject):
         _ = self.W.balls()
         # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)        
         # self.initialize_groups()
+        return self
 
 
     def sg(self, glist=None):
@@ -1108,7 +1120,7 @@ class MumfordCurve(SageObject):
     @cached_method
     def theta_G(self, m):        
         DK = Divisors(self.Cp)
-        fixed_points = [Infinity, 0] + list(self.fixed_points())
+        fixed_points = [Infinity, 0] + list(self.fixed_points(m))
         D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), 1)])
         D = self.W.find_equivalent_divisor(D)
         return self.W.theta(m, a=D, improve=True)
@@ -1296,6 +1308,14 @@ class MumfordCurve(SageObject):
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         verbose(f'Lifting {xy = }')
         x, y = xy
+        y1, y2 = self.polynomial()(x).sqrt(all=True)
+        m1 = (y - y1).valuation()
+        m2 = (y - y2).valuation()
+        if  m1 > m2:
+            y = y1
+        else:
+            y = y2
+        
         # x = self.Cp(1) * x
         # y = self.Cp(1) * y
         try:
@@ -1458,10 +1478,8 @@ class MumfordCurve(SageObject):
             D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
             E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])
             return self.local_height(D, E, m, rho, **kwargs)
-        iso = kwargs.pop('iso', None)
-        if iso is not None:
-            D = D.apply_map(iso)
-            E = E.apply_map(iso)
+        D = D.apply_map(lambda x : self.iso(x))
+        E = E.apply_map(lambda x : self.iso(x))
         gens = tuple(kwargs.get('gens', self.W.generators()))
         P = self.periods(m, gens=gens)
         mat = P.apply_map(lambda x : rho(x))
@@ -1524,13 +1542,14 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             to_inf = Infinity
             to_zero, to_one = S
             try:
-                newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
+                newpol, isodata = find_good_model(f.change_ring(base), to_inf, to_zero, to_one)
             except NotImplementedError as e:
                 print(f'Skipping {sigma} : {e}')
                 continue
             try:
+                kwargs['isodata'] = isodata
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
-                return X, iso
+                return X
             except (AssertionError, ValueError, IndexError) as e:
                 print(e)
                 continue
@@ -1540,13 +1559,14 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             S = sigma(S0)
             to_inf, to_zero, to_one = S
             try:
-                newpol, iso = find_good_model(f, to_inf, to_zero, to_one)
+                newpol, isodata = find_good_model(f, to_inf, to_zero, to_one)
             except NotImplementedError as e:
                 print(f'Skipping {sigma} : {e}')
                 continue
             try:
+                kwargs['isodata'] = isodata
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
-                return X, iso
+                return X
             except (AssertionError, ValueError, IndexError) as e:
                 print(e)
                 continue
@@ -1679,6 +1699,7 @@ def away_heights_cyclotomic(Ps, ss, p, prec):
     return sum_of_away_heights, ints
 
 
+@cached_function
 def free_generators_g2(J):
 
     # Compute generators of the Mordell-Weil group of a genus 2 Jacobian
@@ -1722,7 +1743,7 @@ def free_generators_g2(J):
     gens = [J(o[:2]) for o in gens]
     return gens, index
 
-def global_height(X, L, P1, P2, m, local_character, iso, **kwargs):
+def global_height(X, L, P1, P2, m, local_character, **kwargs):
     r"""
      To compute the global p-adic height, use
      h(P1,P2) = h(n1*P1, n2*P2)/(n1*n2)
@@ -1743,12 +1764,12 @@ def global_height(X, L, P1, P2, m, local_character, iso, **kwargs):
     can_div1 = Div((s1,t1)) + Div((s1,-t1))
     can_div2 = Div((s2,t2)) + Div((s2,-t2))
     local_height_p = X.local_height((D1 - can_div1), (D2 - can_div2), m,
-                                    local_character, iso=iso)
+                                    local_character)
     #print(factors)
     return 1 / ZZ(prod(factors)) * (local_height_p + sum_away_heights)
 
 
-def regulator_cyclotomic(J, X, L, m, iso, gens=None, index=1, **kwargs):
+def regulator_cyclotomic(J, X, L, m, gens=None, index=1, **kwargs):
     """
      Compute the Schneider regulator of the Jacobian J
      If a list of points is given, this computes the regulator of that
@@ -1766,8 +1787,8 @@ def regulator_cyclotomic(J, X, L, m, iso, gens=None, index=1, **kwargs):
     height_matrix = {}
     for i in range(rk):
         for j in range(rk):
-   #         htij = global_height(X, L, J(*gens[i]), J(*gens[j]), m, local_cyclotomic_hom, iso, **kwargs)
-            htij = global_height(X, L, gens[i], gens[j], m, local_cyclotomic_hom, iso, **kwargs)
+   #         htij = global_height(X, L, J(*gens[i]), J(*gens[j]), m, local_cyclotomic_hom, **kwargs)
+            htij = global_height(X, L, gens[i], gens[j], m, local_cyclotomic_hom, **kwargs)
             height_matrix[i,j] = htij    
     height_matrix = MatrixSpace(htij.parent(), 2, 2)(height_matrix)
     print(f'{height_matrix = }')

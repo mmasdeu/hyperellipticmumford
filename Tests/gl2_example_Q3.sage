@@ -33,7 +33,7 @@ can_div1 = Div((s1,t1)) + Div((s1,-t1))
 can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 Cp.<t> = L.extension(x^2-p)
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, fixed_points_file='fixed_points_gl2_example_Q3_40.sobj')
+X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
 m = 40
 X.initialize_groups(m)
 
@@ -44,11 +44,11 @@ X.initialize_groups(m)
 # Note that the heights are independent of changes of model.
 
 a, b = 0, 1
-h1 = X.height_list((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-h2 = X.height_list((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
-h3 = X.height_list((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom, iso=iso)
+h1 = X.local_height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom)
+h2 = X.local_height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom)
+h3 = X.local_height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom)
 
-htest = X.height_list((D1 - D2), (can_div1 - can_div2), m, local_cyclotomic_hom, iso=iso)
+htest = X.height_list((D1 - D2), (can_div1 - can_div2), m, local_cyclotomic_hom)
 F = lambda x : (x - s1) / (x - s2)
 eps = local_cyclotomic_hom(prod(F(P[0])**n for P, n in (D1 - D2)))
 print(htest / eps) # Should be very close to 1
