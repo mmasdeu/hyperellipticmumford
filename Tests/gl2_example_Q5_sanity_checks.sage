@@ -11,7 +11,7 @@ f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
 Cp.<t> = L.extension(x^2-p)
 
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
+X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
 X.initialize_groups(m)
 
 P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)

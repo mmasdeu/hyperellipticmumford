@@ -14,9 +14,62 @@ Cp.<t> = L.extension(x^2-p)
 fL = f.change_ring(L)
 assert len(fL.roots()) >= 5
 
-X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp, ncpus=64)
+X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp)
 m = 15
 X.initialize_groups(m)
+
+
+### DEBUG
+def define_D(self,m):
+    DK = Divisors(self.Cp)
+    fixed_points = [Infinity, 0, 1] + list(self.fixed_points(m))
+    D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), 1)])
+    return D
+
+def theta_G(self, m):        
+    D = define_D(self,m)
+    D = self.W.find_equivalent_divisor(D)
+    return self.W.theta(m, a=D, improve=True)
+
+def H_fc(self, z, m, **kwargs):
+    z = self.W.to_fundamental_domain(z)[0]
+    w = kwargs.get('w', Infinity)
+    DK = Divisors(self.Cp)
+    D = DK([(1,z), (-1,w)])
+    D = self.W.find_equivalent_divisor(D)
+    u = prod(self.W.u_function(g, m, z=D) for g in self.gens_W)
+    ans = u * self.theta_G(m)(D)
+    return ans
+
+def F_fc(self, z, m, a, b, **kwargs):
+    generators = self.generators(m)
+    fixed_points = self.fixed_points(m)
+    z = self.W.to_fundamental_domain(z)[0]
+    DK = Divisors(self.Cp)
+    w = kwargs.get('w', Infinity)
+    z = DK([(1,z), (-1, w)])
+    if (a,b) == (0, 1):
+        th = self.theta01
+    else:
+        th = self.W.theta(m, a, b, s=self.sg(generators), **kwargs)
+        th = th.improve(m)
+    return th(z)
+
+def scaling_factor(self, m=None, a=ZZ(0), b=ZZ(1), z=None, w=Infinity):
+    '''
+    Returns c such that H^2 = c f(F)
+    '''
+    if z is None:
+        z = self.good_a()
+    return H_fc(self, z,m, w=w)**2 / self.polynomial()(F_fc(self,z,m,a,b, w=w))
+
+z = X.W.to_fundamental_domain(X.good_a())[0]
+
+####
+
+
+
+
 
 M = Qq(7**2, prec, names='g')
 Cp2.<u> = M.extension(x^2-p)

@@ -10,13 +10,11 @@ C = HyperellipticCurve(f)
 J = Jacobian(C)
 P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)
 P2 = (x^2 - 11/15*x + 1/30, -189/50*x + 26/25)
-L = Qp(p,prec)
-x = polygen(L)
-f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
+L = Qp(p, prec)
 Cp.<t> = L.extension(x^2-p)
 
 
-X, iso = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus=4)
+X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
 X.initialize_groups(m)
 
 index = 4

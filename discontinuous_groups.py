@@ -1551,7 +1551,6 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X
             except (AssertionError, ValueError, IndexError) as e:
-                print(e)
                 continue
     else:
         # assert len(rlist) == 6
@@ -1568,7 +1567,6 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
                 X = MumfordCurve(newpol, base = base, embedding = embedding, **kwargs)
                 return X
             except (AssertionError, ValueError, IndexError) as e:
-                print(e)
                 continue
     raise RuntimeError('Could not find model')
 

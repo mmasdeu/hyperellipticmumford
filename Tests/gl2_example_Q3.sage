@@ -34,7 +34,7 @@ can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 Cp.<t> = L.extension(x^2-p)
 X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
-m = 40
+m = 10
 X.initialize_groups(m)
 
 # For the regulator, we need the following heights:
