@@ -14,9 +14,33 @@ Cp.<t> = L.extension(x^2-p)
 fL = f.change_ring(L)
 assert len(fL.roots()) >= 5
 
-X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp)
-m = 15
+X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp, ncpus = 5)
+m = 10
 X.initialize_groups(m)
+
+
+gens_Gamma = fixed_points_to_gens(X._fixed_points)
+sage: z = X.good_a()
+sage: sg = X.sg()
+sage: X.H_fc(act(sg,z),m)/X.H_fc(z,m)
+#3 + 4*t + 5*t^2 + 4*t^3 + t^4 + 4*t^5 + t^6 + 4*t^8 + 3*t^9 + O(t^10)
+sage: quotz=X.H_fc(act(sg,z),m)/X.H_fc(z,m)
+sage: s0 = gens_Gamma[0]
+sage: assert X.H_fc(act(s0,z),m)/X.H_fc(z,m) == quotz
+sage: X.H_fc(act(sg,z-1),m)/X.H_fc(z-1,m)
+#5*t^2 + 2*t^3 + 6*t^4 + 4*t^5 + 2*t^7 + 3*t^8 + 4*t^9 + 3*t^11 + O(t^12)
+sage: quotzm1 = X.H_fc(act(sg,z-1),m)/X.H_fc(z-1,m)
+sage: assert X.H_fc(act(s0,z-1),m)/X.H_fc(z-1,m) == quotzm1
+
+DK = Divisors(X.Cp)
+fixed_points = [Infinity, X.Cp(0)] + list(X.fixed_points(m))
+D = X.W.find_equivalent_divisor(DK([(1,o) for o in fixed_points]) + DK([(-5,X.Cp(1))]))
+sg = X.sg()
+w = X.gens_W[0]*X.gens_W[1]
+iW = X.W.find_equivalent_divisor(DK([(1,X.good_a()), (-1,act_flt(w,X.good_a()))]))
+HH = lambda D, z : X.W.theta(m,a = D,improve=True)(X.W.to_fundamental_domain(z)[0])
+sage: HH(-iW,act(sg,z))/HH(iW,z) # not 1, as for Q3
+
 
 
 ### DEBUG
