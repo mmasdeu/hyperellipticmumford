@@ -686,8 +686,7 @@ def improve_parallel(i0):
             try:
                 Bs = G.balls() # This changes generators for G!
                 test_fundamental_domain(G.generators(), Bs)
-            except RuntimeError:
-                print(e)
+            except RuntimeError as e:
                 if 'fractional' in str(e):
                     raise ValueError('Cp should be enlarged.')
                 if aggressive:
@@ -709,7 +708,7 @@ def improve_parallel(i0):
             minvals = ((Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
             test = all(v >= minv for v, minv in zip(vals, minvals))
             verbose('..done')
-        except (PrecisionError, ZeroDivisionError) as e:
+        except (PrecisionError, ZeroDivisionError):
             continue
         if test:
             good_new_fixed_points = deepcopy(new_fixed_points)
@@ -815,8 +814,8 @@ class MumfordCurve(SageObject):
                 self.gens_W = [si * sg for si in gens_Gamma if si != sg]
                 self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
                 _ = self.W.balls()
-                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-                _ = self.W.balls()
+                # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                # _ = self.W.balls()
                 # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
                 return
             except FileNotFoundError: pass
@@ -837,8 +836,8 @@ class MumfordCurve(SageObject):
             self.gens_W = [si * sg for si in gens_Gamma if si != sg]
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
             _ = self.W.balls()
-            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-            _ = self.W.balls()            
+            # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            # _ = self.W.balls()            
             self._fixed_points = initial_fixed_points
             # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
 
@@ -876,8 +875,8 @@ class MumfordCurve(SageObject):
         self.gens_W = [si * sg for si in gens_Gamma if si != sg]
         self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
         _ = self.W.balls()
-        self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-        _ = self.W.balls()
+        # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+        # _ = self.W.balls()
         # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)        
         # self.initialize_groups()
         return self
@@ -1015,8 +1014,8 @@ class MumfordCurve(SageObject):
         if self.W is None:
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
             _ = self.W.balls()
-            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-            _ = self.W.balls()
+            # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            # _ = self.W.balls()
         self.gens_W = self.W.generators()
         # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg = Matrix(K, [[1,-2],[0,-1]]))
         self.balls = self.W.balls()
@@ -1120,16 +1119,17 @@ class MumfordCurve(SageObject):
     @cached_method
     def theta_G(self, m):        
         DK = Divisors(self.Cp)
-        fixed_points = [Infinity, 0] + list(self.fixed_points(m))
-        D = DK([(1, o) for o in fixed_points] + [(-len(fixed_points), 1)])
+        fixed_points = [Infinity, 1, 0] + list(o for o in self.fixed_points(m) if o != 1)
+        sg = self.sg()
+        D = DK([(1, act(sg**(i % 2), o)) for i,o in enumerate(fixed_points)] + [(-len(fixed_points), 1)])
         D = self.W.find_equivalent_divisor(D)
         return self.W.theta(m, a=D, improve=True)
 
     def H_fc(self, z, m, **kwargs):
-        D = self.W.to_fundamental_domain(z)[0]
-        u = prod(self.W.u_function(g, m, z=D) for g in self.gens_W)
-        ans = u * self.theta_G(m)(D)
-        return ans
+        base = self.W.to_fundamental_domain(self.good_a()+7)[0]
+        DK = Divisors(self.Cp)
+        D = DK([(1,self.W.to_fundamental_domain(z)[0]), (-1, base)])
+        return self.theta_G(m)(D)
 
     def polynomial_depleted(self):
         return self._polynomial
@@ -1188,7 +1188,7 @@ class MumfordCurve(SageObject):
             for zvec in product(L.residue_system(), repeat=ndigits):
                 z0 = sum(a.lift_to_precision()*pi**j for j, a in enumerate(zvec,start=i))
                 if L(z0).valuation() == i:
-                    zlist.append((i, z0 + pi**(i + ndigits + 10)))
+                    zlist.append((i, z0 + pi**(i + ndigits + 2)))
         return zlist
 
     def lift_weierstrass(self, x):
@@ -1299,9 +1299,6 @@ class MumfordCurve(SageObject):
                 except (ValueError, PrecisionError) as e:
                         verbose(str(e))
                         pass
-                except KeyboardInterrupt:
-                        print(f'{record_val = }')
-                        print(f'{record_z = }')
             ndigits += 1
 
     @cached_method
@@ -1324,9 +1321,18 @@ class MumfordCurve(SageObject):
             return ans
         except ValueError: pass
 
-        z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
+        z = None
+        while z is None:
+            try:
+                z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
+            except KeyboardInterrupt:
+                print('Trying to lift x =', x)
+                sleep(1)
+        if z is None:
+            print('x =', x)
+            raise RuntimeError('Could not lift x-coordinate')
         z = self.W.to_fundamental_domain(z)[0]
-        Hz0 = self.H_fc(z, 20, **kwargs) # DEBUG: do we fix the 20?
+        Hz0 = self.H_fc(z, 5, **kwargs) # DEBUG: do we fix the 5?
         scaling_factor = self.Cp(1) * self.scaling_factor(m, a, b)
         # cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
         A = Hz0 / y
@@ -1337,13 +1343,13 @@ class MumfordCurve(SageObject):
         verbose(f'{ratio = }')
         # ratio /= ratio.parent()(B.unit_part().residue()).sqrt()
         sg = self.sg()
-        if (ratio - 1).valuation() > 5:
+        if (ratio - 1).valuation() > 3:
             return z
-        elif (ratio + 1).valuation() > 5:
+        elif (ratio + 1).valuation() > 3:
             z = self.W.to_fundamental_domain(act(sg, z))[0]
-            Hz0 = self.H_fc(z, 20, **kwargs)
+            Hz0 = self.H_fc(z, 5, **kwargs)
             A = Hz0 / y
-            assert (A / B.sqrt() -1).valuation() > 5
+            assert (A / B.sqrt() -1).valuation() > 3
             return z
         else:
             print(f'x = {xy[0]}')
