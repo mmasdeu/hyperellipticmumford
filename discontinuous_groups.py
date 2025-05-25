@@ -1504,12 +1504,13 @@ def mumford_rep_to_div(P, L = None):
     if L != None:
         P = (P[0].change_ring(L), P[1].change_ring(L))
     a = P[0]
+    print(f'{a= }')
     rts = a.roots()
     assert sum([rt[1] for rt in rts]) == a.degree()
     base_field = rts[0][0].parent()
     Div = Divisors(base_field.cartesian_product(base_field))
     D = Div([])
-    for x_coord, e in a.roots():
+    for x_coord, e in rts:
         D += e * Div((x_coord, -P[1](x_coord))) # DEBUG: should the - sign be there??? (it wasn't)
     return D
 
@@ -1756,10 +1757,68 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
      finite primes away from p.
     """
     p = L.residue_characteristic()
-    Ps, factors, ss = good_representatives(P1, P2, p, K=L, **kwargs)
-    sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
-    f, h = P1.scheme().curve().hyperelliptic_polynomials()
+    assert P1.parent() == P2.parent()
+    p = ZZ(p)
+    assert p.is_prime()
+    J = P1.scheme()
+    C = J.curve()
+    f, h = C.hyperelliptic_polynomials()
+    x = QQ['x'].gen()
     assert h == 0
+    assert sum(e for o, e in f.change_ring(L).roots()) == f.degree()
+    # For now, require points to split over Qp, rather than L. This is a
+    # stronger condition, but it makes it easier to check below, since
+    # otherwise we'd have to pass the field L to magma somehow
+    #
+    # assert L.defining_polynomial().degree() == 1 # TODO: Generalize
+    #
+    # Compute good representatives
+    magma_query = f'''
+    _<x> := PolynomialRing(Rationals());
+    C := HyperellipticCurve({f});
+    g := Genus(C);
+    J := Jacobian(C);
+    p := {p};
+    L := pAdicField(p, {L.precision_cap()});
+    P1 := J![{P1[0]}, {P1[1]}];
+    P2 := J![{P2[0]}, {P2[1]}];
+    Ps := [];
+    factors := [];
+    for P in [P1,P2] do
+        n := 0;
+        Q := Zero(J);
+        repeat
+            n +:= 1;
+            Q +:= P;
+            roots := Roots(ChangeRing(Q[1], L));
+            splits := #roots eq 0 select false else &+[rt[2] : rt in roots] eq Degree(Q[1]);
+        until &and[Degree(Q[1]) eq g, GCD({f}, Q[1]) eq 1, splits, &and[GCD(Q[1], P[1]) eq 1 : P in Ps]];
+        Append(~Ps, Q);
+        Append(~factors, n);
+    end for;
+    ss := [];
+    s := 0;
+    repeat
+        s +:= 1;
+        if &and[Evaluate(P[1], s) ne 0 : P in Ps] and IsSquare(L!Evaluate({f}, s)) then Append(~ss, s);
+        end if;
+    until #ss eq 2;
+
+    print Ps, "cut", factors, "cut", ss;
+    '''
+    ans = magma_free(magma_query).split('cut')
+    print(f'{ans = }')
+    Ps, factors, ss = [sage_eval(o, locals={'x': x}) for o in ans]
+    print(f'{Ps = }')
+    print(f'{factors = }')
+    print(f'{ss = }')
+    Ps = [J(o[:2]) for o in Ps]
+
+#    Ps, factors, ss = good_representatives(P1, P2, p, K=L, **kwargs)
+#    print(f'{Ps = }')
+#    print(f'{factors = }')
+#    print(f'{ss = }')
+    sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
     fL = f.change_ring(L)
     D1, D2 = [mumford_rep_to_div(P, L) for P in Ps]
     s1, s2 = ss
@@ -1767,8 +1826,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     Div = Divisors(L.cartesian_product(L))
     can_div1 = Div((s1,t1)) + Div((s1,-t1))
     can_div2 = Div((s2,t2)) + Div((s2,-t2))
-    local_height_p = X.local_height((D1 - can_div1), (D2 - can_div2), m,
-                                    local_character)
+    local_height_p = X.local_height((D1 - can_div1), (D2 - can_div2), m, local_character)
     #print(factors)
     return 1 / ZZ(prod(factors)) * (local_height_p + sum_away_heights)
 
