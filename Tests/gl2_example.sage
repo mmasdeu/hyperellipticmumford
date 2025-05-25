@@ -13,11 +13,11 @@ F.<a> = Qq(9, prec)
 L.<u> = F.extension(g)
 
 phi = M.hom([u], codomain=L)
-try:
-   L.register_coercion(phi)
-except AssertionError: pass
+#try:
+L.register_coercion(phi)
+#except AssertionError: pass
 
-X = MumfordCurve_from_polynomial(f.change_ring(M), base=M, Cp = M, ncpus=64)
+X = MumfordCurve_from_polynomial(f.change_ring(M), base=M, Cp = M, ncpus=4)
 
 m = 25
 X.initialize_groups(m)

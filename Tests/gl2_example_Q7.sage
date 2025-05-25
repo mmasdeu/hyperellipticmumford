@@ -14,7 +14,7 @@ Cp.<t> = L.extension(x^2-p)
 fL = f.change_ring(L)
 assert len(fL.roots()) >= 5
 
-X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp)
+X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp, ncpus = 5)
 m = 10
 X.initialize_groups(m)
 
@@ -32,9 +32,10 @@ X = X.change_ring(M, Cp = Cp2)
 
 
 J = Jacobian(HyperellipticCurve(f))
-reg = regulator_cyclotomic(J, X, M, m)[0]
 
-gens = free_generators(J)
+gens = free_generators_g2(J)
+
+reg = regulator_cyclotomic(J, X, M, m)[0]
 new_gens = [3*gens[0], -2*gens[1]]
 reg_new = regulator_cyclotomic(J, X, L, m, gens=new_gens, index=6)[0]
 reg_new/reg
