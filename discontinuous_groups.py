@@ -813,10 +813,10 @@ class MumfordCurve(SageObject):
                 sg = self.sg(gens_Gamma)
                 self.gens_W = [si * sg for si in gens_Gamma if si != sg]
                 self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-                _ = self.W.balls()
-                # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-                # _ = self.W.balls()
-                # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
+                balls = self.W.balls()
+                if any(b.radius not in ZZ for b in balls.values()):
+                    self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                    _ = self.W.balls()
                 return
             except FileNotFoundError: pass
         if initial_fixed_points is None:
@@ -835,11 +835,11 @@ class MumfordCurve(SageObject):
             sg = self.sg(gens_Gamma)
             self.gens_W = [si * sg for si in gens_Gamma if si != sg]
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-            _ = self.W.balls()
-            # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-            # _ = self.W.balls()            
+            balls = self.W.balls()
+            if any(b.radius not in ZZ for b in balls.values()):
+                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                _ = self.W.balls()
             self._fixed_points = initial_fixed_points
-            # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)
 
         verbose(f'{fixed_points_prec = }')
         self._fixed_points_prec = fixed_points_prec
@@ -874,10 +874,10 @@ class MumfordCurve(SageObject):
         sg = self.sg(gens_Gamma)
         self.gens_W = [si * sg for si in gens_Gamma if si != sg]
         self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-        _ = self.W.balls()
-        # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-        # _ = self.W.balls()
-        # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg)        
+        balls = self.W.balls()
+        if any(b.radius not in ZZ for b in balls.values()):
+            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            _ = self.W.balls()
         # self.initialize_groups()
         return self
 
@@ -1013,11 +1013,11 @@ class MumfordCurve(SageObject):
                 continue
         if self.W is None:
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-            _ = self.W.balls()
-            # self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-            # _ = self.W.balls()
+            balls = self.W.balls()
+            if any(b.radius not in ZZ for b in balls.values()):
+                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                _ = self.W.balls()
         self.gens_W = self.W.generators()
-        # self._fixed_points = gensW_to_fixed_points(self.gens_W, sg = Matrix(K, [[1,-2],[0,-1]]))
         self.balls = self.W.balls()
         self._transformation = self.W._transformation
         return self._fixed_points
