@@ -1500,17 +1500,19 @@ class MumfordCurve(SageObject):
         return rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
 
 
-def mumford_rep_to_div(P, L = None):
+def mumford_rep_to_div(P, L = None, roots=None):
     if L != None:
         P = (P[0].change_ring(L), P[1].change_ring(L))
     a = P[0]
-    print(f'{a= }')
-    rts = a.roots()
-    assert sum([rt[1] for rt in rts]) == a.degree()
-    base_field = rts[0][0].parent()
+    # print(f'{a= }')
+    if roots is None:
+        roots = a.roots()
+    assert sum([rt[1] for rt in roots]) == a.degree()
+    base_field = roots[0][0].parent() if L is None else L
     Div = Divisors(base_field.cartesian_product(base_field))
     D = Div([])
-    for x_coord, e in rts:
+    for x_coord, e in roots:
+        x_coord = base_field(x_coord)
         D += e * Div((x_coord, -P[1](x_coord))) # DEBUG: should the - sign be there??? (it wasn't)
     return D
 
@@ -1783,7 +1785,8 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     P1 := J![{P1[0]}, {P1[1]}];
     P2 := J![{P2[0]}, {P2[1]}];
     Ps := [];
-    Psr := [];
+    Psr1 := [];
+    Psr2 := [];
     factors := [];
     for P in [P1,P2] do
         n := 0;
@@ -1795,7 +1798,8 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
             splits := #roots eq 0 select false else &+[rt[2] : rt in roots] eq Degree(Q[1]);
         until &and[Degree(Q[1]) eq g, GCD({f}, Q[1]) eq 1, splits, &and[GCD(Q[1], P[1]) eq 1 : P in Ps]];
         Append(~Ps, Q);
-        Append(~Psr, roots);
+        Append(~Psr1, [r[1] : r in roots]);
+        Append(~Psr2, [r[2] : r in roots]);
         Append(~factors, n);
     end for;
     ss := [];
@@ -1806,23 +1810,20 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
         end if;
     until #ss eq 2;
 
-    print Ps, "cut", Psr, "cut", factors, "cut", ss;
+    print Ps, "cut", Psr1, "cut", Psr2, "cut", factors, "cut", ss;
     '''
     ans = magma_free(magma_query).split('cut')
-    print(f'{ans = }')
-    Ps, Psr, factors, ss = [sage_eval(o, locals={'x': x}) for o in ans]
-    print(f'{Ps = }')
-    print(f'{factors = }')
-    print(f'{ss = }')
+    Ps, Psr1, Psr2, factors, ss = [sage_eval(o, locals={'x': x, 'O' : O}) for o in ans]
+    # print(f'{Ps = }')
+    # print(f'{factors = }')
+    # print(f'{ss = }')
+    print('Ps_orig', Ps)
     Ps = [J(o[:2]) for o in Ps]
+    print('Ps_sage', Ps)
 
-#    Ps, factors, ss = good_representatives(P1, P2, p, K=L, **kwargs)
-#    print(f'{Ps = }')
-#    print(f'{factors = }')
-#    print(f'{ss = }')
     sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
     fL = f.change_ring(L)
-    D1, D2 = [mumford_rep_to_div(Pr, L) for Pr in Psr]
+    D1, D2 = [mumford_rep_to_div(P, L, roots=[(r, e) for r, e in zip(rts, exps)]) for P, rts, exps in zip(Ps, Psr1, Psr2)]
     s1, s2 = ss
     t1, t2 = fL(s1).square_root(), fL(s2).square_root()
     Div = Divisors(L.cartesian_product(L))

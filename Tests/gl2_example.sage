@@ -19,7 +19,7 @@ L.register_coercion(phi)
 
 X = MumfordCurve_from_polynomial(f.change_ring(M), base=M, Cp = M, ncpus=4)
 
-m = 25
+m = 20
 X.initialize_groups(m)
 X.change_ring(phi, Cp = L)
 
@@ -27,7 +27,7 @@ C = HyperellipticCurve(f)
 J = Jacobian(C)
 
 print("Automated regulator computation")
-reg = regulator_cyclotomic(J, X, L, m)[0]
+reg1 = regulator_cyclotomic(J, X, L, m)[0]
 # 3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 3^6 + 3^7 + 2*3^8 + 2*3^9 + 2*3^12 + O(3^13)
  
 
