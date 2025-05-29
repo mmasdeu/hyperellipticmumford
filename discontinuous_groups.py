@@ -1783,6 +1783,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     P1 := J![{P1[0]}, {P1[1]}];
     P2 := J![{P2[0]}, {P2[1]}];
     Ps := [];
+    Psr := [];
     factors := [];
     for P in [P1,P2] do
         n := 0;
@@ -1794,6 +1795,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
             splits := #roots eq 0 select false else &+[rt[2] : rt in roots] eq Degree(Q[1]);
         until &and[Degree(Q[1]) eq g, GCD({f}, Q[1]) eq 1, splits, &and[GCD(Q[1], P[1]) eq 1 : P in Ps]];
         Append(~Ps, Q);
+        Append(~Psr, roots);
         Append(~factors, n);
     end for;
     ss := [];
@@ -1804,11 +1806,11 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
         end if;
     until #ss eq 2;
 
-    print Ps, "cut", factors, "cut", ss;
+    print Ps, "cut", Psr, "cut", factors, "cut", ss;
     '''
     ans = magma_free(magma_query).split('cut')
     print(f'{ans = }')
-    Ps, factors, ss = [sage_eval(o, locals={'x': x}) for o in ans]
+    Ps, Psr, factors, ss = [sage_eval(o, locals={'x': x}) for o in ans]
     print(f'{Ps = }')
     print(f'{factors = }')
     print(f'{ss = }')
@@ -1820,7 +1822,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
 #    print(f'{ss = }')
     sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
     fL = f.change_ring(L)
-    D1, D2 = [mumford_rep_to_div(P, L) for P in Ps]
+    D1, D2 = [mumford_rep_to_div(Pr, L) for Pr in Psr]
     s1, s2 = ss
     t1, t2 = fL(s1).square_root(), fL(s2).square_root()
     Div = Divisors(L.cartesian_product(L))
