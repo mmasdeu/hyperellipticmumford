@@ -1817,9 +1817,9 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     # print(f'{Ps = }')
     # print(f'{factors = }')
     # print(f'{ss = }')
-    print('Ps_orig', Ps)
+    # print('Ps_orig', Ps)
     Ps = [J(o[:2]) for o in Ps]
-    print('Ps_sage', Ps)
+    # print('Ps_sage', Ps)
 
     sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
     fL = f.change_ring(L)
