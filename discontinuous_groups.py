@@ -19,6 +19,7 @@ from sage.rings.big_oh import O as big_oh
 from sage.misc.prandom import randint
 from sage.misc.persist import save, load
 from sage.interfaces.magma_free import magma_free
+from sage.interfaces.magma import magma
 from copy import deepcopy
 from time import sleep, time
 from sage.misc.timing import walltime
@@ -37,6 +38,12 @@ from multiprocessing import Process, Manager, Pool, cpu_count
 from concurrent import futures
 import signal, psutil
 
+
+try:
+    magma.eval('2+2')
+except (TypeError, RuntimeError):
+    magma = magma_free
+    
 par_data = {}
 
 def kill_child_processes(parent_pid, sig=signal.SIGTERM):
@@ -143,7 +150,7 @@ def subdivide(L, z, v0, ndigits):
     zlist = []
     for zz in L.residue_system():
         z0 = z + zz.lift_to_precision()*pi**(v0+ndigits)
-        zlist.append((v0, z0 + pi**(v0 + ndigits + 10))) # DEBUG: should it be v0 or v0 + 1 in the first component??
+        zlist.append((v0, z0 + pi**(v0 + ndigits + 1))) # DEBUG: should it be v0 or v0 + 1 in the first component??
     return zlist
 
 def frac_trans(z, to_inf, to_zero, to_one):
@@ -1103,7 +1110,6 @@ class MumfordCurve(SageObject):
 
         """
         generators = self.generators(m)
-        fixed_points = self.fixed_points(m)
         z = self.W.to_fundamental_domain(z)[0]
         naive = kwargs.get('naive', False)
         if naive:
@@ -1144,9 +1150,16 @@ class MumfordCurve(SageObject):
         '''
         Returns c such that H^2 = c f(F)
         '''
+        pol = self.polynomial()
         if z is None:
-            z = self.good_a()
-        return self.H_fc(z,m)**2 / self.polynomial()(self.F_fc(z,m,a,b))
+            z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
+            pvalue = pol(self.F_fc(z,m,a,b))
+            while pvalue.valuation() != 0:
+                z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
+                pvalue = pol(self.F_fc(z,m,a,b))
+        else:
+            pvalue = pol(self.F_fc(z,m,a,b))
+        return self.H_fc(z,m)**2 / pvalue
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
@@ -1167,15 +1180,20 @@ class MumfordCurve(SageObject):
         # verbose(f'{[o.valuation() for o in Hxnum]}')
         ans = sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:-x.abs())
         verbose(ans)
-        return ans
+        return ans, Hxnum
 
-    def _initial_lift_Omega(self, x, a=0, b=1, **kwargs):
-        m = ZZ(4)
-        max_length = kwargs.get('max_length', -1)
-        valuation_range = kwargs.pop('valuation_range', None)
+    def initial_lift_generator(self, x, a, b, valuation_range, Hx):
+        valuation_range = sorted(list(set(valuation_range)),key =lambda x : x.abs())
+        L = self.Cp
+        pi = L.uniformizer()
+        while True:
+            z0 = L.random_element().unit_part()
+            yield [(v, self.W.to_fundamental_domain(pi**v * z0)[0]) for v in valuation_range]
+
+
+    def _initial_lift_Omega_old(self, x, a=0, b=1, valuation_range=None, Hx=None, **kwargs):
+        assert valuation_range is not None
         ndigits = kwargs.pop('ndigits', 1)
-        if valuation_range is None:
-            valuation_range = self._possible_slopes(x, a=a, b=b, **kwargs)
         valuation_range = sorted(list(set(valuation_range)),key =lambda x : x.abs())
         L = self.Cp
         pi = L.uniformizer()
@@ -1191,21 +1209,44 @@ class MumfordCurve(SageObject):
                     zlist.append((i, z0 + pi**(i + ndigits + 2)))
         return zlist
 
-    def lift_weierstrass(self, x):
-        pol = self.polynomial()
-        px = pol(x)
-        if px == 0 or x in [ZZ(0), ZZ(1)]: # Lifting of a Weierstrass point
-            if x == 0:
-                return 0
-            elif x == 1:
-                return Infinity
-            else:
-                i = next(i for i, o in enumerate(self._roots) if x == o)
-                return self.fixed_points()[i]
+    def _initial_lift_Omega(self, x, a=0, b=1, valuation_range=None, Hx=None, **kwargs):
+        assert valuation_range is not None
+        ndigits = kwargs.pop('ndigits', 1)
+        valuation_range = sorted(list(set(valuation_range)),key =lambda x : x.abs())
+        L = self.Cp
+        pi = L.uniformizer()
+        initial_lift = kwargs.pop('initial_lift', None)
+        if initial_lift is not None:
+            zlist = [(L(initial_lift).valuation(), initial_lift)]
         else:
+            zlist = []
+        for i in valuation_range:
+            for zvec in product(L.residue_system(), repeat=ndigits):
+                z0 = sum(a.lift_to_precision()*pi**j for j, a in enumerate(zvec,start=i))
+                try:
+                    x1 = self.F_fc(z0, 2*ndigits, a, b,**kwargs)
+                except AssertionError:
+                    # print('.')
+                    continue
+                if L(z0).valuation() == i and ((x1 - x).valuation() >=  x1.valuation()):
+                    zlist.append((i, self.W.to_fundamental_domain(z0 + pi**(i + ndigits))[0]))
+        return zlist
+
+    def lift_weierstrass(self, x, m):
+        x = self.Cp(x)
+        pol = self.polynomial(m)
+        px = pol(x)
+        if x.valuation() >= m:
+            return 0
+        elif (x-1).valuation() >= m:
+            return Infinity
+        try:
+            i = next(i for i, o in enumerate(self._roots) if (x - self.Cp(o)).valuation() >= m)
+            return self.fixed_points()[i]
+        except StopIteration:
             raise ValueError('Not a Weierstrass point')
 
-    @cached_method
+    # @cached_method
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
         """
         Lift the x-coordinate to the Omega domain using Hensel lifting.
@@ -1218,88 +1259,94 @@ class MumfordCurve(SageObject):
         Returns:
         The lifted x-coordinate in the Omega domain.
         """
-        record_val = 0
+        record_val = x.valuation()
         record_z = None
         xinfo = kwargs.get('xinfo', str(hash(str(x)))[:10])
         try:
-            return self.lift_weierstrass(x)
+            return self.lift_weierstrass(x, m)
         except ValueError: pass
         # We use Hensel lifting
         ndigits = kwargs.pop('ndigits', 1)
         # Ensure that a and b are 0 and 1 respectively, as the function is designed to work with these specific values.
         if (a,b) != (0,1):
             raise NotImplementedError
-        Th = self.theta01
-        valuation_range = kwargs.pop('valuation_range', self._possible_slopes(x, a=a, b=b, **kwargs))
+        try:
+            Th = self.theta01
+        except AttributeError:
+            self.initialize_theta01(m)
+            Th = self.theta01
+        val_range, Hx = self._possible_slopes(x, a=a, b=b, **kwargs)
+        valuation_range = tuple(kwargs.pop('valuation_range', val_range))
         initial_lift = kwargs.pop('initial_lift', None)
         if initial_lift is None:
-            new_initial_lifts = self._initial_lift_Omega(x,a,b, ndigits=ndigits, valuation_range=valuation_range, **kwargs)
+            new_initial_lifts = self._initial_lift_Omega(x,a,b, ndigits=ndigits, valuation_range=valuation_range, Hx=Hx, **kwargs)
         else:
-            new_initial_lifts = [(initial_lift.valuation(), initial_lift)]
+            v0 = kwargs.pop('v0', initial_lift.valuation())
+            new_initial_lifts = [(v0, initial_lift)]
+
+        # I = self.initial_lift_generator(x, a, b, valuation_range=valuation_range, Hx=Hx)
+        # new_initial_lifts = next(I)
         while len(new_initial_lifts) > 0:
             verbose(f'Lifting with {ndigits = } {record_val = }', level=2)
             initial_lifts = new_initial_lifts
             new_initial_lifts = []
-            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = }, xinfo = {xinfo}, rval = {record_val})'):
+            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = }, xinfo = {xinfo})'):
                 verbose(f'{initial_lift = }')
                 try:
-                        should_subdivide = False
-                        z = initial_lift
-                        iterates = []
-                        # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
-                        oldval = -Infinity
-                        while True:
-                            # verbose(f'{z = }', level=1)
-                            z = z.lift_to_precision()
-                            # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
-                            B, A = Th.eval_derivative(z, return_value=True)
-                            num = A - x
-                            den = B
-                            if num.valuation() > record_val:
-                                # print(f'!! {num.valuation() = }, {den.valuation() = }')
-                                record_val = num.valuation()
-                                record_z = z
-                                should_subdivide = True
-                            if A == 1 or A == 0:
-                                raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
-                            
-                            verbose(f'{num = }', level=2)
-                            verbose(f'{den = }', level=2)
-                            cc = num.valuation() - m - den.valuation()
-                            verbose(f'{cc = }', level=2)
-                            if num == 0 and z.add_bigoh(m) != 1:
-                                verbose(f'Succeeded in lifting!, {x = }, {z = }')
-                                return z
-                            if not num.valuation() > 2*B.valuation():
-                                if num.valuation() - den.valuation() >= ndigits or should_subdivide: # DEBUG
-                                    verbose(f'Subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
-                                    new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                                else:
-                                    verbose(f'Not subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
-                                raise ValueError(f'Does not satisfy condition for Hensel lifting')
+                    should_subdivide = False
+                    z = initial_lift
+                    iterates = []
+                    # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
+                    oldval = -Infinity
+                    while True:
+                        # verbose(f'{z = }', level=1)
+                        z = z.lift_to_precision()
+                        # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
+                        A = Th.evaluate(z)
+                        num = A - x
+                        if num.valuation() > record_val:
+                            # print(f'!! {num.valuation() = }, {den.valuation() = }')
+                            record_val = num.valuation()
+                            record_z = z
+                            should_subdivide = True
+                        if A == 1 or A == 0:
+                            raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
+                        if num.valuation() < x.valuation():
+                            raise ValueError('Not good')
+                        den = A * Th.eval_dlog(z)
+                        verbose(f'{num = }', level=2)
+                        verbose(f'{den = }', level=2)
+                        if num == 0 and z.add_bigoh(m) != 1:
+                            verbose(f'Succeeded in lifting!, {x = }, {z = }')
+                            return z
+                        if not num.valuation() > 2*den.valuation():
+                            if should_subdivide: # num.valuation() - den.valuation() >= ndigits or should_subdivide: # DEBUG
+                                verbose(f'Subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
+                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                            else:
+                                verbose(f'Not subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
+                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
 
-                            if den.valuation() < -2*m:
-                                # new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                                raise ValueError(f'Derivative approaching infinity ({v0 = })')
-                            zold = z
-                            z -= num/den
-                            if z in iterates:
-                                # new_initial_lifts.extend(subdivide(self.Cp, z, v0, ndigits))
-                                raise ValueError(f'Will not converge (repeated iterates) ({v0 = })')
-                            newval = (z / zold - 1).valuation()
-                            if len(iterates) > 1 and newval <= oldval:
-                                if newval >= ndigits or should_subdivide:
-                                    verbose('Subdividing')
-                                    new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                                else:
-                                    verbose(f'Not subdividing {newval = }, {oldval = }, {ndigits = }')
-                                raise ValueError('Will not converge (valuation not increasing fast enough)')
-                            oldval = newval
-                            iterates.append(z)
-                except (ValueError, PrecisionError) as e:
+                        if den.valuation() < -2*m:
+                            raise ValueError(f'Derivative approaching infinity ({v0 = })')
+                        zold = z
+                        z -= num/den
+                        newval = (z / zold - 1).valuation()
+                        if len(iterates) > 0 and newval <= oldval:
+                            if should_subdivide: # newval >= ndigits or should_subdivide:
+                                verbose('Subdividing')
+                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                            else:
+                                verbose(f'Not subdividing {newval = }, {oldval = }, {ndigits = }')
+                            raise ValueError('Will not converge (valuation not increasing fast enough)')
+                        oldval = newval
+                        iterates.append(z)
+                except (ValueError, PrecisionError, AssertionError) as e:
                         verbose(str(e))
                         pass
             ndigits += 1
+            # new_initial_lifts = next(I)
+        return None
 
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
@@ -1316,7 +1363,7 @@ class MumfordCurve(SageObject):
         # x = self.Cp(1) * x
         # y = self.Cp(1) * y
         try:
-            ans = self.lift_weierstrass(x)
+            ans = self.lift_weierstrass(x, m)
             assert y == 0
             return ans
         except ValueError: pass
@@ -1343,9 +1390,9 @@ class MumfordCurve(SageObject):
         verbose(f'{ratio = }')
         # ratio /= ratio.parent()(B.unit_part().residue()).sqrt()
         sg = self.sg()
-        if (ratio - 1).valuation() > 3:
+        if (ratio - 1).valuation() > 0:
             return z
-        elif (ratio + 1).valuation() > 3:
+        elif (ratio + 1).valuation() > 0:
             z = self.W.to_fundamental_domain(act(sg, z))[0]
             Hz0 = self.H_fc(z, 5, **kwargs)
             A = Hz0 / y
@@ -1700,7 +1747,7 @@ def away_heights_cyclotomic(Ps, ss, p, prec):
     ints := [[t[1], t[2]] : t in LocalIntersectionData(J!{Ps[0]}, J!{Ps[1]} : lambda := {ss[0]}, mu := {ss[1]}) | t[1] ne {p} and t[2] ne 0];
     print ints;
     '''
-    ints = sage_eval(magma_free(magma_query))
+    ints = sage_eval(magma(magma_query))
     K = Qp(p, prec)
     sum_of_away_heights = -sum(K(v)*K(u).log() for u, v in ints)
     return sum_of_away_heights, ints
@@ -1739,7 +1786,7 @@ def free_generators_g2(J):
     index := &*indices;
     print gens, "cut", index;
     '''
-    ans = magma_free(magma_query)
+    ans = magma(magma_query)
     ans = ans.split('cut')
     gens, index = [sage_eval(o, locals={'x': x}) for o in ans]
 
@@ -1812,7 +1859,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
 
     print Ps, "cut", Psr1, "cut", Psr2, "cut", factors, "cut", ss;
     '''
-    ans = magma_free(magma_query).split('cut')
+    ans = magma(magma_query).split('cut')
     Ps, Psr1, Psr2, factors, ss = [sage_eval(o, locals={'x': x, 'O' : O}) for o in ans]
     # print(f'{Ps = }')
     # print(f'{factors = }')
