@@ -949,13 +949,15 @@ class MumfordCurve(SageObject):
             'step' : ncpus,
             'naive' : naive,
             'aggressive' : aggressive }
-        if aggressive:
-            par_data['transf'] = self._transformation
-            par_data['balls'] = self.balls
-        else:
-            par_data['transf'] = None
-            par_data['balls'] = None
+        par_data['transf'] = None
+        par_data['balls'] = None
 
+        if aggressive:
+            try:
+                par_data['transf'] = self._transformation
+                par_data['balls'] = self.balls
+            except AttributeError:
+                aggressive = False
 
         with futures.ProcessPoolExecutor(max_workers=ncpus) as executor:
             # Iteration
@@ -974,12 +976,11 @@ class MumfordCurve(SageObject):
                     # Kill remaining child processes
                     kill_child_processes(os.getpid())
                     break
-
         if ans is None:
             raise RuntimeError('Could not lift!')
-        
         # print('Doing nonparallel work...')
         _, good_new_fixed_points, gens_W, G = ans
+        assert ans is not None
         t1 = walltime(t0)
         print(f'Finished in {t1:.2f}s after {num_tests} tests ({(walltime(t0) / num_tests):.2f}s/test)')
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
@@ -1002,11 +1003,12 @@ class MumfordCurve(SageObject):
         while min(self._fixed_points_prec) < m:
             if min(self._fixed_points_prec) > 8 and not naive:
                 aggressive = True
-            # aggressive = True # DEBUG: we will recompute the fundamental domain at each precision level
+            else:
+                aggressive = False
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
                 self._fixed_points = ans
-            except (RuntimeError, AttributeError) as e:
+            except (RuntimeError) as e:
                 if 'fractional' in str(e):
                     raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
                 else:
@@ -1125,11 +1127,15 @@ class MumfordCurve(SageObject):
     @cached_method
     def theta_G(self, m):        
         DK = Divisors(self.Cp)
-        fixed_points = [Infinity, 1, 0] + list(o for o in self.fixed_points(m) if o != 1)
+        fixed_points = [0] + list(o for o in self.fixed_points(m) if o != 1) + [Infinity, 1]
         sg = self.sg()
         D = DK([(1, act(sg**(i % 2), o)) for i,o in enumerate(fixed_points)] + [(-len(fixed_points), 1)])
         D = self.W.find_equivalent_divisor(D)
-        return self.W.theta(m, a=D, improve=True)
+        ThetaG = self.W.theta(m, a=D, improve=True)
+        base = self.W.to_fundamental_domain(self.good_a()+7)[0]
+        sgb = self.W.to_fundamental_domain(act(sg, base))[0]
+        assert ThetaG(DK([(1, sgb), (-1, base)])) == -1
+        return ThetaG
 
     def H_fc(self, z, m, **kwargs):
         base = self.W.to_fundamental_domain(self.good_a()+7)[0]
@@ -1158,6 +1164,7 @@ class MumfordCurve(SageObject):
                 z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
                 pvalue = pol(self.F_fc(z,m,a,b))
         else:
+            z = self.W.to_fundamental_domain(z)[0]
             pvalue = pol(self.F_fc(z,m,a,b))
         return self.H_fc(z,m)**2 / pvalue
 
@@ -1247,7 +1254,7 @@ class MumfordCurve(SageObject):
             raise ValueError('Not a Weierstrass point')
 
     # @cached_method
-    def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
+    def lift_x_to_Omega_old(self, x, m, a=0, b=1, **kwargs):
         """
         Lift the x-coordinate to the Omega domain using Hensel lifting.
 
@@ -1307,7 +1314,7 @@ class MumfordCurve(SageObject):
                         if num.valuation() > record_val:
                             # print(f'!! {num.valuation() = }, {den.valuation() = }')
                             record_val = num.valuation()
-                            record_z = z
+                            record_z = (initial_lift, v0, ndigits)
                             should_subdivide = True
                         if A == 1 or A == 0:
                             raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
@@ -1320,9 +1327,9 @@ class MumfordCurve(SageObject):
                             verbose(f'Succeeded in lifting!, {x = }, {z = }')
                             return z
                         if not num.valuation() > 2*den.valuation():
-                            if should_subdivide: # num.valuation() - den.valuation() >= ndigits or should_subdivide: # DEBUG
+                            if True: # should_subdivide: # num.valuation() - den.valuation() >= ndigits or should_subdivide: # DEBUG
                                 verbose(f'Subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
-                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
+                                # new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
                             else:
                                 verbose(f'Not subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
                             raise ValueError(f'Does not satisfy condition for Hensel lifting')
@@ -1333,7 +1340,7 @@ class MumfordCurve(SageObject):
                         z -= num/den
                         newval = (z / zold - 1).valuation()
                         if len(iterates) > 0 and newval <= oldval:
-                            if should_subdivide: # newval >= ndigits or should_subdivide:
+                            if should_subdivide and newval > ndigits:
                                 verbose('Subdividing')
                                 new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
                             else:
@@ -1345,8 +1352,102 @@ class MumfordCurve(SageObject):
                         verbose(str(e))
                         pass
             ndigits += 1
+            new_initial_lifts  = subdivide(self.Cp, *record_z) #new_initial_lifts
             # new_initial_lifts = next(I)
         return None
+
+    @cached_method
+    def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
+        """
+        Lift the x-coordinate to the Omega domain using Hensel lifting.
+
+        Parameters:
+        x : The x-coordinate to be lifted.
+        m : The target precision.
+        a,b : The base points for Theta (default is 0, 1).
+
+        Returns:
+        The lifted x-coordinate in the Omega domain.
+        """
+        xinfo = kwargs.get('xinfo', str(hash(str(x)))[:10])
+        try:
+            return self.lift_weierstrass(x, m)
+        except ValueError: pass
+        # We use Hensel lifting
+        # Ensure that a and b are 0 and 1 respectively, as the function is designed to work with these specific values.
+        if (a,b) != (0,1):
+            raise NotImplementedError
+        try:
+            Th = self.theta01
+        except AttributeError:
+            self.initialize_theta01(m)
+            Th = self.theta01
+
+        val_range, Hx = self._possible_slopes(x, a=a, b=b, **kwargs)
+        valuation_range = tuple(kwargs.pop('valuation_range', val_range))
+
+        digits = [o.lift_to_precision(m) for o in self.Cp.residue_system()]
+        pi = self.Cp.uniformizer()
+        zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
+        n = 0
+        while True:
+            vlist = []
+            for v, z in zlist:
+                try:
+                    vlist.append((v, z, A:=Th.evaluate(z), (A - x).valuation()))
+                except AssertionError:
+                    pass
+            # vlist = [(v, z, A := Th.evaluate(z), (A - x).valuation()) for v, z in zlist]
+            rval = max([o[-1] for o in vlist])
+            vlist = [o for o in vlist if o[-1] == rval] # Get record points
+            verbose(f'{len(vlist)} candidates for {xinfo = } with {n = }, {rval = }', level=2)
+            for v, z, A, _ in vlist:
+                try:
+                    return self.try_lift(x, self.W.to_fundamental_domain(z)[0], m, A=A)
+                except ValueError:
+                    pass
+            n += 1
+            zlist = [(v, z + d * pi**(v + n)) for v, z, A, _ in vlist for d in digits]
+         
+    def try_lift(self, x, initial_lift, m, r=0, A=None):
+        Th = self.theta01
+        try:
+            z = initial_lift
+            pi = z.parent().uniformizer()
+            # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
+            newval = -Infinity
+            oldval = -Infinity
+            if A is None:
+                A = Th.evaluate(z)  
+            while True:
+                num = pi**r * (A - x)
+                if A == 1 or A == 0:
+                    raise ValueError(f'We are not lifting 0 or 1!')
+                if num.valuation() < x.valuation():
+                    raise ValueError('Not good')
+                den = pi**r * (Th.evaluate(z) * Th.eval_dlog(z))
+                verbose(f'{num = }', level=2)
+                verbose(f'{den = }', level=2)
+                if num == 0 and z.add_bigoh(m) != 1:
+                    # verbose(f'Succeeded in lifting!, {x = }, {z = }')
+                    return z
+                # if not num.valuation() > 2*den.valuation():
+                #     raise ValueError(f'Does not satisfy condition for Hensel lifting')
+                if den.valuation() < -2*m:
+                    raise ValueError(f'Derivative approaching infinity')
+                zold = z
+                # print(f'{z = }')
+                z -= num/den
+                oldval = newval
+                newval = (z / zold - 1).valuation()
+                if newval <= oldval:
+                    raise ValueError('Will not converge (valuation not increasing fast enough)')
+                # print(f'{newval = }')
+                oldval = newval
+                A = Th.evaluate(z)
+        except (ValueError, PrecisionError, AssertionError) as e:
+                # verbose(str(e))
+                raise ValueError(str(e))
 
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
@@ -1359,9 +1460,6 @@ class MumfordCurve(SageObject):
             y = y1
         else:
             y = y2
-        
-        # x = self.Cp(1) * x
-        # y = self.Cp(1) * y
         try:
             ans = self.lift_weierstrass(x, m)
             assert y == 0

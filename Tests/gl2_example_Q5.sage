@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 5
-m = 10
+m = 16
 prec = 60
 x = polygen(QQ)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x

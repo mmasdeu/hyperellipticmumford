@@ -43,7 +43,6 @@ X.initialize_groups(m)
 # h3 = <D2 - can_div_1, D2minus - can_div2>
 # Note that the heights are independent of changes of model.
 
-a, b = 0, 1
 h1 = X.local_height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_hom)
 h2 = X.local_height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom)
 h3 = X.local_height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom)
