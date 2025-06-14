@@ -1128,6 +1128,7 @@ class MumfordCurve(SageObject):
     def theta_G(self, m):        
         DK = Divisors(self.Cp)
         fixed_points = [0] + list(o for o in self.fixed_points(m) if o != 1) + [Infinity, 1]
+        
         sg = self.sg()
         D = DK([(1, act(sg**(i % 2), o)) for i,o in enumerate(fixed_points)] + [(-len(fixed_points), 1)])
         D = self.W.find_equivalent_divisor(D)
@@ -1138,7 +1139,9 @@ class MumfordCurve(SageObject):
         return ThetaG
 
     def H_fc(self, z, m, **kwargs):
-        base = self.W.to_fundamental_domain(self.good_a()+7)[0]
+        base = kwargs.get('base', None)
+        if base is None:
+            base = self.W.to_fundamental_domain(self.good_a()+7)[0]
         DK = Divisors(self.Cp)
         D = DK([(1,self.W.to_fundamental_domain(z)[0]), (-1, base)])
         return self.theta_G(m)(D)
@@ -1429,6 +1432,7 @@ class MumfordCurve(SageObject):
                 verbose(f'{num = }', level=2)
                 verbose(f'{den = }', level=2)
                 if num == 0 and z.add_bigoh(m) != 1:
+                    print(f'{num = }')
                     # verbose(f'Succeeded in lifting!, {x = }, {z = }')
                     return z
                 # if not num.valuation() > 2*den.valuation():
@@ -1437,7 +1441,7 @@ class MumfordCurve(SageObject):
                     raise ValueError(f'Derivative approaching infinity')
                 zold = z
                 # print(f'{z = }')
-                z -= num/den
+                z -= num.lift_to_precision()/den.lift_to_precision()
                 oldval = newval
                 newval = (z / zold - 1).valuation()
                 if newval <= oldval:
