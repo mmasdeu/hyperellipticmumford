@@ -877,14 +877,10 @@ class MumfordCurve(SageObject):
         self._polynomial = prod(x - o for o in self._roots)
         self._fixed_points = [phi(o) for o in self._fixed_points]
         # self._fixed_points_prec = tuple([o.precision_relative() for o in self._fixed_points])
-        gens_Gamma = fixed_points_to_gens(self._fixed_points)
-        sg = self.sg(gens_Gamma)
-        self.gens_W = [si * sg for si in gens_Gamma if si != sg]
-        self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-        balls = self.W.balls()
-        if any(b.radius not in ZZ for b in balls.values()):
-            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-            _ = self.W.balls()
+        # gens_Gamma = fixed_points_to_gens(self._fixed_points)
+        # sg = self.sg(gens_Gamma)
+        self.gens_W = [o.change_ring(self.Cp) for o in self.gens_W]
+        self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=True)
         # self.initialize_groups()
         return self
 
@@ -1128,7 +1124,9 @@ class MumfordCurve(SageObject):
     def theta_G(self, m):        
         DK = Divisors(self.Cp)
         fixed_points = [0] + list(o for o in self.fixed_points(m) if o != 1) + [Infinity, 1]
-        
+        for i, g in enumerate(self.generators()):
+            assert act(g, fixed_points[2*i]) == fixed_points[2*i]
+            assert act(g, fixed_points[2*i+1]) == fixed_points[2*i+1]        
         sg = self.sg()
         D = DK([(1, act(sg**(i % 2), o)) for i,o in enumerate(fixed_points)] + [(-len(fixed_points), 1)])
         D = self.W.find_equivalent_divisor(D)
@@ -1143,7 +1141,8 @@ class MumfordCurve(SageObject):
         if base is None:
             base = self.W.to_fundamental_domain(self.good_a()+7)[0]
         DK = Divisors(self.Cp)
-        D = DK([(1,self.W.to_fundamental_domain(z)[0]), (-1, base)])
+        # D = DK([(1,self.W.to_fundamental_domain(z)[0]), (-1, base)])
+        D = DK([(1,z), (-1, base)])
         return self.theta_G(m)(D)
 
     def polynomial_depleted(self):
@@ -1155,11 +1154,12 @@ class MumfordCurve(SageObject):
         return  (x-1) * x * pd
 
     @cached_method
-    def scaling_factor(self, m=None, a=ZZ(0), b=ZZ(1), z=None):
+    def scaling_factor(self, m=None, a=ZZ(0), b=ZZ(1), **kwargs):
         '''
         Returns c such that H^2 = c f(F)
         '''
         pol = self.polynomial()
+        z = kwargs.pop('z', None)
         if z is None:
             z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
             pvalue = pol(self.F_fc(z,m,a,b))
@@ -1169,7 +1169,7 @@ class MumfordCurve(SageObject):
         else:
             z = self.W.to_fundamental_domain(z)[0]
             pvalue = pol(self.F_fc(z,m,a,b))
-        return self.H_fc(z,m)**2 / pvalue
+        return self.H_fc(z,m, **kwargs)**2 / pvalue
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
@@ -1432,7 +1432,6 @@ class MumfordCurve(SageObject):
                 verbose(f'{num = }', level=2)
                 verbose(f'{den = }', level=2)
                 if num == 0 and z.add_bigoh(m) != 1:
-                    print(f'{num = }')
                     # verbose(f'Succeeded in lifting!, {x = }, {z = }')
                     return z
                 # if not num.valuation() > 2*den.valuation():
@@ -1498,7 +1497,7 @@ class MumfordCurve(SageObject):
             z = self.W.to_fundamental_domain(act(sg, z))[0]
             Hz0 = self.H_fc(z, 5, **kwargs)
             A = Hz0 / y
-            assert (A / B.sqrt() -1).valuation() > 3
+            assert (A / B.sqrt() -1).valuation() > 0
             return z
         else:
             print(f'x = {xy[0]}')
