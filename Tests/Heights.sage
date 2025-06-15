@@ -5,13 +5,13 @@ prec = 100
 x = QQ['x'].gen()
 K = Qp(pp, prec)
 Cp.<t> = K.extension(x^2-pp)
-m = 50
+m = 27
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
 tt = walltime()
-X = MumfordCurve(pol, base=K, Cp=Cp)
+X = MumfordCurve(pol, base=K, Cp=Cp, ncpus=32, fixed_points_file='testheights.sobj')
 X.initialize_groups(m)
 print(f'Time = {walltime(tt)}')
 
@@ -27,60 +27,60 @@ f = lambda x, y : (x - K(5)) / (x + K(8))
 divf = Div([(1,X.lift_x(K(5),m,1)), (1,X.lift_x(K(5),m,-1)), (-1, X.lift_x(K(-8),m,1)), (-1, X.lift_x(K(-8),m,-1))])
 # Replace 5 by 7 in f --> works
 f1 = lambda x, y : (x - K(7)) / (x + K(8))
-divf1 = Div([(1,X.lift_x(7,m,1)), (1,X.lift_x(7,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
+divf1 = Div([(1,X.lift_x(K(7),m,1)), (1,X.lift_x(K(7),m,-1)), (-1, X.lift_x(K(-8),m,1)), (-1, X.lift_x(K(-8),m,-1))])
 # Replace -8 by 7 in f --> doesn't work
 f2 = lambda x, y : (x - K(5)) / (x - K(7))
-divf2 = Div([(1,X.lift_x(5,m,1)), (1,X.lift_x(5,m,-1)), (-1, X.lift_x(7,m,1)), (-1, X.lift_x(7,m,-1))])
+divf2 = Div([(1,X.lift_x(K(5),m,1)), (1,X.lift_x(K(5),m,-1)), (-1, X.lift_x(K(7),m,1)), (-1, X.lift_x(K(7),m,-1))])
 
 R = X.lift_x(K(-3),m)
 S = X.lift_x(K(-18),m)
 E = Div([(1,R)]) - Div([(1,S)])
 
-h2 = X.height(divf, E, m, local_cyclotomic_hom)
-h2prime = X.height(E, divf, m, local_cyclotomic_hom)
+h2 = X.local_height(divf, E, m, local_cyclotomic_hom)
+h2prime = X.local_height(E, divf, m, local_cyclotomic_hom)
 print(h2/ h2prime) # JSM, 03/12/24: works
 h2good = local_cyclotomic_hom(Cp(prod(f(*P)**n for P, n in E)))
 print(f'{h2/h2good = }') # MMS, 11/12/24: works, gets correctly about m / 2 digits. (tested with m=50).
 
-h21 = X.height(divf1, E, m, local_cyclotomic_hom)
+h21 = X.local_height(divf1, E, m, local_cyclotomic_hom)
 h21good = local_cyclotomic_hom(K(prod(f1(*P)**n for P, n in E)))
 print('h21/h21good', h21/ h21good)
-h22 = X.height(divf2, E, m, local_cyclotomic_hom)
+h22 = X.local_height(divf2, E, m, local_cyclotomic_hom)
 h22good = local_cyclotomic_hom(K(prod(f2(*P)**n for P, n in E)))
 print('h22/h22good', h22/ h22good)
 
 
-R1 = X.lift_x(12,m)
-S1 = X.lift_x(10,m)
+R1 = X.lift_x(K(12),m)
+S1 = X.lift_x(K(10),m)
 E1 = Div([(1,R1), (-1,S1)])
-h4 = X.height(divf, E1, m, local_cyclotomic_hom)
+h4 = X.local_height(divf, E1, m, local_cyclotomic_hom)
 h4good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E1)))
 print('h4/h4good', h4/ h4good)
 
 # JSM, 03/12/24: Works
-h41 = X.height(divf1, E1, m, local_cyclotomic_hom)
+h41 = X.local_height(divf1, E1, m, local_cyclotomic_hom)
 h41good = local_cyclotomic_hom(K(prod(f1(*P)**n for P, n in E1)))
 print('h41/h41good', h41/ h41good)
 
 
-h42 = X.height(divf2, E1, m, local_cyclotomic_hom)
+h42 = X.local_height(divf2, E1, m, local_cyclotomic_hom)
 h42good = local_cyclotomic_hom(K(prod(f2(*P)**n for P, n in E1)))
 print('h42/h42good', h42/ h42good)
 
 # Consider the function (x + 4) / (x + 8), which has divisor:
 f = lambda x, y : (x + 4) / (x + 8)
-divf = Div([(1,X.lift_x(-4,m,1)), (1,X.lift_x(-4,m,-1)), (-1, X.lift_x(-8,m,1)), (-1, X.lift_x(-8,m,-1))])
-h2 = X.height(divf, E, m, local_cyclotomic_hom)
+divf = Div([(1,X.lift_x(K(-4),m,1)), (1,X.lift_x(K(-4),m,-1)), (-1, X.lift_x(K(-8),m,1)), (-1, X.lift_x(K(-8),m,-1))])
+h2 = X.local_height(divf, E, m, local_cyclotomic_hom)
 h2good = local_cyclotomic_hom(K(prod(f(*P)**n for P, n in E)))
 print(f'{h2 / h2good = }')
 # MMS 15/5/2025: works
 
 # First test: points defined over Qp, no Weierstrass points
 for s0, s1, s2, s3 in product([-1,1], repeat=4):
-    D = Div([(1,X.lift_x(7,m,s0))]) - Div([(1,X.lift_x(12,m,s1))])
-    E = Div([(1,X.lift_x(-3,m,s2))]) - Div([(1,X.lift_x(-18,m,s3))])
-    ht1 = X.height_list(D, E, m, local_cyclotomic_hom)
-    ht2 = X.height_list(E, D, m, local_cyclotomic_hom)
+    D = Div([(1,X.lift_x(K(7),m,s0))]) - Div([(1,X.lift_x(K(12),m,s1))])
+    E = Div([(1,X.lift_x(K(-3),m,s2))]) - Div([(1,X.lift_x(K(-18),m,s3))])
+    ht1 = X.local_height(D, E, m, local_cyclotomic_hom)
+    ht2 = X.local_height(E, D, m, local_cyclotomic_hom)
     print(s0,s1,s2,s3,':::',ht1)
     assert ht1 == ht2
 
@@ -90,8 +90,8 @@ ht1 # 2*5 + 4*5^2 + 3*5^3 + 3*5^5 + 2*5^7 + 5^8 + 3*5^9 + 4*5^10 + 3*5^11 + 4*5^
 ## Second test: points defined over Qp, involving Weierstrass points --
 E = Div([(1,(K(1),K(0))), (-1,(K(0),K(0)))])
 
-ht1 = X.height_list(D, E, m, local_cyclotomic_hom)
-ht2 = X.height_list(E, D, m, local_cyclotomic_hom)
+ht1 = X.local_height(D, E, m, local_cyclotomic_hom)
+ht2 = X.local_height(E, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
 # ht1 = 2*5 + 5^3 + 5^4 + 2*5^5 + 4*5^6 + 2*5^7 + 5^8 + 4*5^9 + 4*5^10 + 3*5^11 + 5^13 + 5^14 + 2*5^15 + 2*5^16 + 3*5^17 + 4*5^18 + O(5^20) # Computed on March 31, 2024
 ht1 # 2*5 + 5^2 + 3*5^3 + 2*5^4 + O(5^5)
@@ -110,9 +110,9 @@ X = MumfordCurve(pol, base=K, Cp = K.extension(x^2-p,names='t'))
 X.initialize_groups(m)
 
 Div = Divisors(K.cartesian_product(K))
-D = Div([(sgn, (x0, pol(x0).sqrt())) for sgn, x0 in zip([1,-1],[2,7])])
-E = Div([(sgn, (x0, pol(x0).sqrt())) for sgn, x0 in zip([1,-1],[12,17])])
-ht1 = X.height(D, E, m, local_cyclotomic_hom)
-ht2 = X.height(E, D, m, local_cyclotomic_hom)
+D = Div([(sgn, (K(x0), pol(x0).sqrt())) for sgn, x0 in zip([1,-1],[2,7])])
+E = Div([(sgn, (K(x0), pol(x0).sqrt())) for sgn, x0 in zip([1,-1],[12,17])])
+ht1 = X.local_height(D, E, m, local_cyclotomic_hom)
+ht2 = X.local_height(E, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
 

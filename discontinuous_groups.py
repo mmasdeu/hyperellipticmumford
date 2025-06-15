@@ -1387,23 +1387,27 @@ class MumfordCurve(SageObject):
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
         verbose(f'Lifting {xy = }')
         x, y = xy
+        try:
+            ans = self.lift_weierstrass(x, m)
+            assert y == 0
+            return ans
+        except ValueError: pass
         y1, y2 = self.polynomial()(x).sqrt(all=True)
+        if (y1**2 - y**2).valuation() < m:
+            raise ValueError(f'Cannot lift {xy = } to Omega, because it is not a point on the curve')
         m1 = (y - y1).valuation()
         m2 = (y - y2).valuation()
         if  m1 > m2:
             y = y1
         else:
             y = y2
-        try:
-            ans = self.lift_weierstrass(x, m)
-            assert y == 0
-            return ans
-        except ValueError: pass
+
 
         z = None
-        while z is None:
+        while True:
             try:
                 z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
+                break
             except KeyboardInterrupt:
                 print('Trying to lift x =', x)
                 sleep(1)
@@ -1411,24 +1415,22 @@ class MumfordCurve(SageObject):
             print('x =', x)
             raise RuntimeError('Could not lift x-coordinate')
         z = self.W.to_fundamental_domain(z)[0]
-        Hz0 = self.H_fc(z, 5, **kwargs) # DEBUG: do we fix the 5?
+        Hz0 = self.H_fc(z, m, **kwargs)
         scaling_factor = self.Cp(1) * self.scaling_factor(m, a, b)
-        # cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
-        A = Hz0 / y
-        B = scaling_factor
-        verbose(f'{A.valuation() = }')
-        verbose(f'{2 * B.valuation() = }')
-        ratio = A / B.sqrt()
+        root_sc = scaling_factor.sqrt()
+        A = Hz0 / root_sc
+        B = y
+        ratio = A / B
         verbose(f'{ratio = }')
-        # ratio /= ratio.parent()(B.unit_part().residue()).sqrt()
+
         sg = self.sg()
-        if (ratio - 1).valuation() > 0:
+        if ratio == 1:
             return z
-        elif (ratio + 1).valuation() > 0:
+        elif ratio == -1:
             z = self.W.to_fundamental_domain(act(sg, z))[0]
-            Hz0 = self.H_fc(z, 5, **kwargs)
-            A = Hz0 / y
-            assert (A / B.sqrt() -1).valuation() > 0
+            Hz0 = self.H_fc(z, m, **kwargs) # This is needed to avoid bugs but could be removed
+            A = Hz0 / root_sc
+            assert A / y  == 1
             return z
         else:
             print(f'x = {xy[0]}')
