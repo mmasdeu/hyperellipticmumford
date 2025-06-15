@@ -19,7 +19,6 @@ from sage.rings.big_oh import O as big_oh
 from sage.misc.prandom import randint
 from sage.misc.persist import save, load
 from sage.interfaces.magma_free import magma_free
-from sage.interfaces.magma import magma
 from copy import deepcopy
 from time import sleep, time
 from sage.misc.timing import walltime
@@ -35,16 +34,27 @@ from darmonpoints.schottky import *
 from darmonpoints.padicperiods import *
 from darmonpoints.util import *
 from multiprocessing import Process, Manager, Pool, cpu_count
+from socket import gaierror
 from concurrent import futures
 import signal, psutil
 
 
-try:
-    magma.eval('2+2')
-except (TypeError, RuntimeError):
-    magma = magma_free
-    
+
 par_data = {}
+
+def get_magma(magma):
+    if magma is None:
+        from sage.interfaces.magma import magma
+        try:
+            magma('2+2')
+            ver = magma.version()[0]
+            if ver[0] < 2 or ver[1] < 25:
+                raise TypeError
+        except (TypeError, RuntimeError, gaierror):
+            magma = magma_free
+    else:
+        magma = magma.eval
+    return magma
 
 def kill_child_processes(parent_pid, sig=signal.SIGTERM):
     try:
@@ -768,7 +778,7 @@ class MumfordCurve(SageObject):
             pol = x*(x-1)*prod(ans)
         else:
             ans = None
-
+        self._theta_G = dict()
         self.isodata = kwargs.get('isodata', None)
         if self.isodata is None:
             self.isodata = (1, 0, 0, 1, 1, 2)
@@ -880,8 +890,12 @@ class MumfordCurve(SageObject):
         # gens_Gamma = fixed_points_to_gens(self._fixed_points)
         # sg = self.sg(gens_Gamma)
         self.gens_W = [o.change_ring(self.Cp) for o in self.gens_W]
-        self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=True)
+        balls = {i : b.change_ring(self.Cp) for i, b in self.balls.items()}
+        self.W = SchottkyGroup(self.Cp, self.gens_W, balls=balls, transformation=self.W._transformation, keep_generators=True, check=False)
+        self.balls = self.W.balls()
         # self.initialize_groups()
+        del self.theta01
+        self._theta_G = dict()
         return self
 
 
@@ -1120,8 +1134,11 @@ class MumfordCurve(SageObject):
         return th(z)
 
 
-    @cached_method
     def theta_G(self, m):        
+        try:
+            return self._theta_G[m]
+        except KeyError:
+            pass
         DK = Divisors(self.Cp)
         fixed_points = [0] + list(o for o in self.fixed_points(m) if o != 1) + [Infinity, 1]
         for i, g in enumerate(self.generators()):
@@ -1134,6 +1151,7 @@ class MumfordCurve(SageObject):
         base = self.W.to_fundamental_domain(self.good_a()+7)[0]
         sgb = self.W.to_fundamental_domain(act(sg, base))[0]
         assert ThetaG(DK([(1, sgb), (-1, base)])) == -1
+        self._theta_G[m] = ThetaG
         return ThetaG
 
     def H_fc(self, z, m, **kwargs):
@@ -1236,7 +1254,6 @@ class MumfordCurve(SageObject):
                 try:
                     x1 = self.F_fc(z0, 2*ndigits, a, b,**kwargs)
                 except AssertionError:
-                    # print('.')
                     continue
                 if L(z0).valuation() == i and ((x1 - x).valuation() >=  x1.valuation()):
                     zlist.append((i, self.W.to_fundamental_domain(z0 + pi**(i + ndigits))[0]))
@@ -1256,108 +1273,47 @@ class MumfordCurve(SageObject):
         except StopIteration:
             raise ValueError('Not a Weierstrass point')
 
-    # @cached_method
-    def lift_x_to_Omega_old(self, x, m, a=0, b=1, **kwargs):
-        """
-        Lift the x-coordinate to the Omega domain using Hensel lifting.
-
-        Parameters:
-        x : The x-coordinate to be lifted.
-        m : The target precision.
-        a,b : The base points for Theta (default is 0, 1).
-
-        Returns:
-        The lifted x-coordinate in the Omega domain.
-        """
-        record_val = x.valuation()
-        record_z = None
-        xinfo = kwargs.get('xinfo', str(hash(str(x)))[:10])
+    def try_lift(self, x, initial_lift, m, A=None):
+        Th = self.theta01
         try:
-            return self.lift_weierstrass(x, m)
-        except ValueError: pass
-        # We use Hensel lifting
-        ndigits = kwargs.pop('ndigits', 1)
-        # Ensure that a and b are 0 and 1 respectively, as the function is designed to work with these specific values.
-        if (a,b) != (0,1):
-            raise NotImplementedError
-        try:
-            Th = self.theta01
-        except AttributeError:
-            self.initialize_theta01(m)
-            Th = self.theta01
-        val_range, Hx = self._possible_slopes(x, a=a, b=b, **kwargs)
-        valuation_range = tuple(kwargs.pop('valuation_range', val_range))
-        initial_lift = kwargs.pop('initial_lift', None)
-        if initial_lift is None:
-            new_initial_lifts = self._initial_lift_Omega(x,a,b, ndigits=ndigits, valuation_range=valuation_range, Hx=Hx, **kwargs)
-        else:
-            v0 = kwargs.pop('v0', initial_lift.valuation())
-            new_initial_lifts = [(v0, initial_lift)]
-
-        # I = self.initial_lift_generator(x, a, b, valuation_range=valuation_range, Hx=Hx)
-        # new_initial_lifts = next(I)
-        while len(new_initial_lifts) > 0:
-            verbose(f'Lifting with {ndigits = } {record_val = }', level=2)
-            initial_lifts = new_initial_lifts
-            new_initial_lifts = []
-            for v0, initial_lift in tqdm(initial_lifts, desc=f'Lifting ({record_val = }, xinfo = {xinfo})'):
-                verbose(f'{initial_lift = }')
-                try:
-                    should_subdivide = False
-                    z = initial_lift
-                    iterates = []
-                    # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
-                    oldval = -Infinity
-                    while True:
-                        # verbose(f'{z = }', level=1)
-                        z = z.lift_to_precision()
-                        # Add check: if it does not pass Hensel's lemma condition, get rid of this initial lift
-                        A = Th.evaluate(z)
-                        num = A - x
-                        if num.valuation() > record_val:
-                            # print(f'!! {num.valuation() = }, {den.valuation() = }')
-                            record_val = num.valuation()
-                            record_z = (initial_lift, v0, ndigits)
-                            should_subdivide = True
-                        if A == 1 or A == 0:
-                            raise ValueError(f'We are not lifting 0 or 1! ({v0 = })')
-                        if num.valuation() < x.valuation():
-                            raise ValueError('Not good')
-                        den = A * Th.eval_dlog(z)
-                        verbose(f'{num = }', level=2)
-                        verbose(f'{den = }', level=2)
-                        if num == 0 and z.add_bigoh(m) != 1:
-                            verbose(f'Succeeded in lifting!, {x = }, {z = }')
-                            return z
-                        if not num.valuation() > 2*den.valuation():
-                            if True: # should_subdivide: # num.valuation() - den.valuation() >= ndigits or should_subdivide: # DEBUG
-                                verbose(f'Subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
-                                # new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            else:
-                                verbose(f'Not subdividing: {num.valuation() = }, {den.valuation() = }, {ndigits = }')
-                            raise ValueError(f'Does not satisfy condition for Hensel lifting')
-
-                        if den.valuation() < -2*m:
-                            raise ValueError(f'Derivative approaching infinity ({v0 = })')
-                        zold = z
-                        z -= num/den
-                        newval = (z / zold - 1).valuation()
-                        if len(iterates) > 0 and newval <= oldval:
-                            if should_subdivide and newval > ndigits:
-                                verbose('Subdividing')
-                                new_initial_lifts.extend(subdivide(self.Cp, initial_lift, v0, ndigits))
-                            else:
-                                verbose(f'Not subdividing {newval = }, {oldval = }, {ndigits = }')
-                            raise ValueError('Will not converge (valuation not increasing fast enough)')
-                        oldval = newval
-                        iterates.append(z)
-                except (ValueError, PrecisionError, AssertionError) as e:
-                        verbose(str(e))
-                        pass
-            ndigits += 1
-            new_initial_lifts  = subdivide(self.Cp, *record_z) #new_initial_lifts
-            # new_initial_lifts = next(I)
-        return None
+            z = self.Cp(initial_lift)
+            zfun = self.W.to_fundamental_domain(z)[0]
+            # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
+            newval = -Infinity
+            oldval = -Infinity
+            if A is None:
+                A = Th.evaluate(zfun)  
+            while True:
+                num = A - x
+                if A == 1 or A == 0:
+                    raise ValueError(f'We are not lifting 0 or 1!')
+                if num.valuation() < x.valuation():
+                    raise ValueError('Not good')
+                verbose(f'Trying to lift {x = } to {z = }')
+                den = Th.evaluate(zfun) * Th.eval_dlog(zfun)
+                verbose(f'{num = }', level=2)
+                verbose(f'{den = }', level=2)
+                if num == 0 and z.add_bigoh(m) != 1:
+                    # verbose(f'Succeeded in lifting!, {x = }, {z = }')
+                    return z
+                # if not num.valuation() > 2*den.valuation():
+                #     raise ValueError(f'Does not satisfy condition for Hensel lifting')
+                if den.valuation() < -2*m:
+                    raise ValueError(f'Derivative approaching infinity')
+                zold = z
+                # print(f'{z = }')
+                z -= num.lift_to_precision()/den.lift_to_precision()
+                zfun = self.W.to_fundamental_domain(z)[0]
+                oldval = newval
+                newval = (z / zold - 1).valuation()
+                if newval <= oldval:
+                    raise ValueError('Will not converge (valuation not increasing fast enough)')
+                # print(f'{newval = }')
+                oldval = newval
+                A = Th.evaluate(zfun)
+        except (ValueError, PrecisionError, AssertionError) as e:
+                verbose(str(e))
+                raise ValueError(str(e))
 
     @cached_method
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
@@ -1393,9 +1349,24 @@ class MumfordCurve(SageObject):
         pi = self.Cp.uniformizer()
         zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
         n = 0
+        # If x is close to a Weierstrass point, we can start with a simple lift
+        if x.valuation() < 0:
+            verbose('valuation < 0')
+            zlist = [(0, 1 + pi * d + pi**2) for d in digits]
+            n = 1
+        elif x.valuation() > 0:
+            verbose('valuation > 0')
+            zlist = [(1, pi * d + pi**2) for d in digits]
+            n = 0
+        elif (x-1).valuation() > 0:
+            verbose('x-1 valuation > 0')
+            valuation_range = [v for v in valuation_range if v < 0]
+            zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
+            n = 0
+
         while True:
             vlist = []
-            for v, z in zlist:
+            for v, z in tqdm(zlist):
                 try:
                     vlist.append((v, z, A:=Th.evaluate(z), (A - x).valuation()))
                 except AssertionError:
@@ -1404,53 +1375,13 @@ class MumfordCurve(SageObject):
             rval = max([o[-1] for o in vlist])
             vlist = [o for o in vlist if o[-1] == rval] # Get record points
             verbose(f'{len(vlist)} candidates for {xinfo = } with {n = }, {rval = }', level=2)
-            for v, z, A, _ in vlist:
+            for v, z, A, _ in tqdm(vlist):
                 try:
                     return self.try_lift(x, self.W.to_fundamental_domain(z)[0], m, A=A)
                 except ValueError:
                     pass
             n += 1
             zlist = [(v, z + d * pi**(v + n)) for v, z, A, _ in vlist for d in digits]
-         
-    def try_lift(self, x, initial_lift, m, r=0, A=None):
-        Th = self.theta01
-        try:
-            z = initial_lift
-            pi = z.parent().uniformizer()
-            # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
-            newval = -Infinity
-            oldval = -Infinity
-            if A is None:
-                A = Th.evaluate(z)  
-            while True:
-                num = pi**r * (A - x)
-                if A == 1 or A == 0:
-                    raise ValueError(f'We are not lifting 0 or 1!')
-                if num.valuation() < x.valuation():
-                    raise ValueError('Not good')
-                den = pi**r * (Th.evaluate(z) * Th.eval_dlog(z))
-                verbose(f'{num = }', level=2)
-                verbose(f'{den = }', level=2)
-                if num == 0 and z.add_bigoh(m) != 1:
-                    # verbose(f'Succeeded in lifting!, {x = }, {z = }')
-                    return z
-                # if not num.valuation() > 2*den.valuation():
-                #     raise ValueError(f'Does not satisfy condition for Hensel lifting')
-                if den.valuation() < -2*m:
-                    raise ValueError(f'Derivative approaching infinity')
-                zold = z
-                # print(f'{z = }')
-                z -= num.lift_to_precision()/den.lift_to_precision()
-                oldval = newval
-                newval = (z / zold - 1).valuation()
-                if newval <= oldval:
-                    raise ValueError('Will not converge (valuation not increasing fast enough)')
-                # print(f'{newval = }')
-                oldval = newval
-                A = Th.evaluate(z)
-        except (ValueError, PrecisionError, AssertionError) as e:
-                # verbose(str(e))
-                raise ValueError(str(e))
 
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
@@ -1812,7 +1743,7 @@ def good_representatives(P1, P2, p, multiple_bound = 20, can_divs_bound = 30, K 
             ss.append(s)
     return Ps, factors, ss
 
-def away_heights_cyclotomic(Ps, ss, p, prec):
+def away_heights_cyclotomic(Ps, ss, p, prec, magma=None):
     r"""
      Given points Ps = (P1,P2) on the Jacobian of a hyperelliptic curve C:y^2=f(x)
      over Q, and integers ss = (s1, s2), and a prime p compute
@@ -1831,6 +1762,7 @@ def away_heights_cyclotomic(Ps, ss, p, prec):
      containing all (D1-E1, D2-E2)_q that are nonzero
     """
 
+    magma = get_magma(magma)
     assert Ps[0].parent() == Ps[1].parent()
     p = ZZ(p)
     assert p.is_prime()
@@ -1855,11 +1787,12 @@ def away_heights_cyclotomic(Ps, ss, p, prec):
 
 
 @cached_function
-def free_generators_g2(J):
+def free_generators_g2(J, magma=None):
 
     # Compute generators of the Mordell-Weil group of a genus 2 Jacobian
     # over the rationals.
     # Requires magma version >= 2.25.
+    magma = get_magma(magma)
 
     C = J.curve()
     f, h = C.hyperelliptic_polynomials()
@@ -1960,6 +1893,9 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
 
     print Ps, "cut", Psr1, "cut", Psr2, "cut", factors, "cut", ss;
     '''
+    magma = kwargs.get('magma', None)
+    magma = get_magma(magma)
+
     ans = magma(magma_query).split('cut')
     Ps, Psr1, Psr2, factors, ss = [sage_eval(o, locals={'x': x, 'O' : O}) for o in ans]
     # print(f'{Ps = }')
@@ -1969,7 +1905,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     Ps = [J(o[:2]) for o in Ps]
     # print('Ps_sage', Ps)
 
-    sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m)
+    sum_away_heights, ints = away_heights_cyclotomic(Ps, ss, p, m, **kwargs)
     fL = f.change_ring(L)
     D1, D2 = [mumford_rep_to_div(P, L, roots=[(r, e) for r, e in zip(rts, exps)]) for P, rts, exps in zip(Ps, Psr1, Psr2)]
     s1, s2 = ss
@@ -1995,7 +1931,7 @@ def regulator_cyclotomic(J, X, L, m, gens=None, index=1, **kwargs):
     if gens is None:
         if J.curve().genus() > 2:
             raise NotImplementedError('If the genus is not 2, need to pass a list of points on the Jacobian')
-        gens, index = free_generators_g2(J) # Generators of MW group mod Tors
+        gens, index = free_generators_g2(J, **kwargs) # Generators of MW group mod Tors
     rk = len(gens)
     height_matrix = {}
     for i in range(rk):

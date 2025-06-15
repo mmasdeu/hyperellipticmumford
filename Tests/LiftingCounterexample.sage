@@ -24,14 +24,14 @@ KadzielaExampleData = {\
 
 
 p = 5
-m = 16
+m = 20
 prec = 50
 x = QQ['x'].gen()
 K =  Qp(p,prec)
 f = KadzielaExampleData[3]['f']
 
 L.<a> = Qq(p**2, prec)
-X, iso = MumfordCurve_from_polynomial(f, base=K, Cp = L, fixed_points_file='counterexample_16.sobj', ncpus=4)
+X = MumfordCurve_from_polynomial(f, base=K, Cp = L, ncpus=64)
 X.initialize_groups(m)
 
 ## Here is a counterexample
