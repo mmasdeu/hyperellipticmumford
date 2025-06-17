@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 5
-m = 16
+m = 25
 prec = 60
 x = polygen(QQ)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
@@ -14,7 +14,7 @@ L = Qp(p, prec)
 Cp.<t> = L.extension(x^2-p)
 
 
-X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus =5)
+X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus =1)
 X.initialize_groups(m)
 
 index = 4

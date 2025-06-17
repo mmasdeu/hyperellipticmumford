@@ -14,9 +14,9 @@ Cp.<t> = L.extension(x^2-p)
 fL = f.change_ring(L)
 assert len(fL.roots()) >= 5
 
-X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp, fixed_points_file='testQ7.sobj', ncpus=4)
+X = MumfordCurve_from_polynomial(fL, base=L, Cp = Cp, ncpus=1)
 
-m = 15
+m = 20
 X.initialize_groups(m)
 
 M.<g> = Qq(7**2, prec)

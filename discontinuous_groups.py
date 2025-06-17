@@ -121,7 +121,7 @@ sage: X = MumfordCurve(f, initial_fixed_points=ifplist[0])
 
 def theta(gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
     if z is None:
-        raise ValueError('Need to pass an value to z')
+        raise ValueError('Need to pass a value to z')
     if z is Infinity:
         return 1
     num = 1
@@ -460,7 +460,6 @@ def fixed_points_to_gens(fixed_points):
             0 < K(fixed_points[0]).abs() <  K(fixed_points[1]).abs() and \
             all( K(fixed_points[i]).abs() <= K(fixed_points[i+1]).abs() for i in range(1, lth-1) ) and \
             K(fixed_points[-1]).abs() < 1):
-            # warnings.warn("Fixed points do not satisfy Kadziela's condition")
             raise ValueError("Fixed points do not satisfy Kadziela's condition")
 
         b0 = fixed_points[0]
@@ -937,7 +936,7 @@ class MumfordCurve(SageObject):
             prec = self.max_prec()
         return (x, sign * self.polynomial()(x).sqrt())
 
-    def _improve(self, naive=False, aggressive=True):
+    def _improve_old(self, naive=False, aggressive=True):
         ncpus = self.ncpus
         K = self.base_field()
         Cp = self.Cp
@@ -1006,6 +1005,106 @@ class MumfordCurve(SageObject):
         return good_new_fixed_points    
 
     # m denotes the target precision, -1 means available one
+    def fixed_points_old(self, m=-1):
+        K = self.base_field()
+        naive = True
+        aggressive = False
+        while min(self._fixed_points_prec) < m:
+            if min(self._fixed_points_prec) > 8 and not naive:
+                aggressive = True
+            else:
+                aggressive = False
+            try:
+                ans = self._improve_old(naive=naive, aggressive=aggressive)
+                self._fixed_points = ans
+            except (RuntimeError) as e:
+                if 'fractional' in str(e):
+                    raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
+                else:
+                    print(str(e))
+                aggressive = False
+                continue
+            except KeyboardInterrupt:
+                naive = not naive
+                print(f'Switching to {"naive" if naive else "overconvergent"}...')
+                sleep(1)
+                continue
+        if self.W is None:
+            self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+            balls = self.W.balls()
+            if any(b.radius not in ZZ for b in balls.values()):
+                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                _ = self.W.balls()
+        self.gens_W = self.W.generators()
+        self.balls = self.W.balls()
+        self._transformation = self.W._transformation
+        return self._fixed_points
+
+    def _improve(self, naive=False, aggressive=True):       
+        Cp = self.Cp
+        K = self.base_field()
+        pp = K.uniformizer()
+        k = Cp(pp).valuation()
+        fplist = self._fixed_points
+        fp_prec = self._fixed_points_prec
+        ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
+        print(f'{ell}.', end=' ', flush=True)
+        m = k * max(fp_prec)
+        roots = self.roots()
+        n = len(fplist)
+        gens_Gamma = fixed_points_to_gens(fplist)
+        sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
+        gens_W = [si * sg for si in gens_Gamma if si != sg]
+
+        old_fixed_points = vector(K, fplist)
+        balls = None
+        keep_generators = False
+        transf = None
+        if not naive:
+            G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
+            try:
+                Bs = G.balls() # This changes generators for G!
+                test_fundamental_domain(G.generators(), Bs)
+            except RuntimeError as e:
+                if 'fractional' in str(e):
+                    raise ValueError('Cp should be enlarged.')
+                if aggressive:
+                    raise RuntimeError
+                else:
+                    naive = True
+        else:
+            G = None
+        Thnaive = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
+        if naive:
+            Th = Thnaive
+        else:
+            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, improve=True)
+
+        print(1)
+        T = vector(K, [Th(fplist[i]).lift_to_precision() for i in range(n)])
+        Tdebug = vector(K, [Thnaive(fplist[i]).lift_to_precision() for i in range(n)])
+        print([o.valuation() for o in list(T - Tdebug)])
+        print(2)
+
+        all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
+        derivatives = [(dict(), K(0), K(1))] + \
+            [({2*k-1 : (2*b*b / (a+b)**2, (2-4*b+2*b*b) / (2 - a - b)**2), 
+            2*k : (2*a*a / (a+b)**2, (2-4*a+2*a*a) / (2 - a - b)**2)}, 2*a*b / (a+b), (a+b-2*a*b) / (2 - a - b))
+                for k, (a, b) in enumerate(zip(all_fixed_points[:-2:2], all_fixed_points[1:-2:2]))] + \
+            [(dict(), K(2), K(1))]    
+        J = matrix(K, n, n, [T[i] * Jacobian_Hensel_log(i, j, fplist, derivatives).lift_to_precision() for i in range(n) for j in range(n)])
+        num = T - vector(K, roots)
+        num_val = min([o.valuation() for o in num])
+        # print(f'{num_val = }\t {J.determinant().valuation() = }')
+        if num_val <= 2 * J.determinant().valuation():
+            raise PrecisionError('Hensel condition not satisfied')
+        Jinv = (~J).apply_map(lambda x : x.lift_to_precision())
+        self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
+        if naive:
+            self.W = None
+            self.gens_W = gens_W
+        return list(old_fixed_points - Jinv * num)
+
     def fixed_points(self, m=-1):
         K = self.base_field()
         naive = True
@@ -1018,13 +1117,17 @@ class MumfordCurve(SageObject):
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
                 self._fixed_points = ans
-            except (RuntimeError) as e:
+            except RuntimeError as e:
                 if 'fractional' in str(e):
                     raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
                 else:
                     print(str(e))
                 aggressive = False
                 continue
+            except (PrecisionError, ZeroDivisionError) as e:
+                print('Using old method', str(e))
+                ans = self._improve_old(naive=True, aggressive=False)
+                self._fixed_points = ans
             except KeyboardInterrupt:
                 naive = not naive
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
@@ -1416,8 +1519,6 @@ class MumfordCurve(SageObject):
         # cc = FF2(scaling_factor.residue()).sqrt() # DEBUG: what if scaling factor is not a unit??
         A = Hz0 / y
         B = scaling_factor
-        verbose(f'{A.valuation() = }')
-        verbose(f'{2 * B.valuation() = }')
         ratio = A / B.sqrt()
         verbose(f'{ratio = }')
         # ratio /= ratio.parent()(B.unit_part().residue()).sqrt()
@@ -1943,6 +2044,33 @@ def regulator_cyclotomic(J, X, L, m, gens=None, index=1, **kwargs):
     print(f'{height_matrix = }')
     #assert height_matrix.is_symmetric(), 'Height matrix not symmetric, this is a bug!'
     return height_matrix.determinant()/index**2, height_matrix, gens, index
+
+
+def Jacobian_Hensel_log(i, j, depleted_fixed_points, derivatives):
+    r'''
+    fixed_points is the an approximation to the fixed points, including oo, 0, 1.
+    The function compute T, the list of approximations to generators for Gamma, and the identity matrix.
+
+    We return the formula
+
+    \sum_{t \in T} \frac{1}{c_i - t_0} (\delta_ij - \frac{\partial t_0}{\partial c_j})
+    - \sum_{t \in T} \frac{1}{c_i - t_1} (\delta_ij - \frac{\partial t_1}{\partial c_j})
+    
+    where depleted_fixed_points = [b_0,a_1, b_1, ..., a_{g-1}, b_{g-1}] (i, j run from 0 to 2g+1)
+    and fixed_points = [c_0, c_1, ..., c_{2g+1}] = [0, b_0, a_1, b_1, ..., a_{g-1}, b_{g-1}, 1, oo]
+    '''
+    ai = depleted_fixed_points[i]
+    ans = 0    
+    for idx, t0, t1 in derivatives:
+        if j in idx:
+            der_t0_aj, der_t1_aj = idx[j]
+        else:
+            der_t0_aj = 0
+            der_t1_aj = 0
+        ans0 = 1 / (ai - t0) * ((1 if i == j else 0) - der_t0_aj)
+        ans1 = 1 / (ai - t1) * ((1 if i == j else 0) - der_t1_aj)
+        ans += ans0 - ans1
+    return ans
 
 
 

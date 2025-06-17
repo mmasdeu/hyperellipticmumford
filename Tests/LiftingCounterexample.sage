@@ -31,12 +31,21 @@ K =  Qp(p,prec)
 f = KadzielaExampleData[3]['f']
 
 L.<a> = Qq(p**2, prec)
-X = MumfordCurve_from_polynomial(f, base=K, Cp = L, ncpus=64)
+X = MumfordCurve_from_polynomial(f, base=K, Cp = L, ncpus=4)
 X.initialize_groups(m)
 
 ## Here is a counterexample
-x0 = K(3 + 3*5 + 4*5^3 + 4*5^4 + 4*5^5 + 3*5^6 + 2*5^7 + 3*5^8 + 5^10 + 5^11 + 4*5^12)
-z = X.lift_x_to_Omega(x0, m) # Not in Qp!
+x = L(3 + 3*5 + 4*5^3 + 4*5^4 + 4*5^5 + 3*5^6 + 2*5^7 + 3*5^8 + 5^10 + 5^11 + 4*5^12)
+y = X.polynomial()(x).sqrt()
+yc = y.polynomial().map_coefficients(lambda x : x.trace() - x)(u)
+z1 = X.lift_to_Omega((x,y), m)
+sgz1 = X.W.to_fundamental_domain(act(X.sg(), z1))[0]
+z2 = X.W.to_fundamental_domain(z1.trace() - z1)[0]
+sgz2 = X.W.to_fundamental_domain(act(X.sg(), z2))[0]
+
+assert X.H_fc(z, m) / X.scaling_factor(m).sqrt() == y
+
+# z = X.lift_x_to_Omega((x,y), m) # Not in Qp!
 
 
 ## Try to find a counterexample over L
@@ -81,7 +90,7 @@ phi = L.hom([v])
 
 M.register_coercion(phi)
 
-X, iso = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L)#, fixed_points_file='gl2_example_quadraticbase.sobj')
+X = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp = L)#, fixed_points_file='gl2_example_quadraticbase.sobj')
 
 m = 20
 X.initialize_groups(m)
