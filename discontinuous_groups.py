@@ -50,10 +50,12 @@ def get_magma(magma):
             ver = magma.version()[0]
             if ver[0] < 2 or ver[1] < 25:
                 raise TypeError
+            magma = magma.eval
         except (TypeError, RuntimeError, gaierror):
             magma = magma_free
     else:
-        magma = magma.eval
+        if hasattr(magma, 'eval'):
+            magma = magma.eval
     return magma
 
 def kill_child_processes(parent_pid, sig=signal.SIGTERM):
@@ -1062,16 +1064,10 @@ class MumfordCurve(SageObject):
         transf = None
         if not naive:
             G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
-            try:
-                Bs = G.balls() # This changes generators for G!
-                test_fundamental_domain(G.generators(), Bs)
-            except RuntimeError as e:
-                if 'fractional' in str(e):
-                    raise ValueError('Cp should be enlarged.')
-                if aggressive:
-                    raise RuntimeError
-                else:
-                    naive = True
+            balls = G.balls()
+            if any(b.radius not in ZZ for b in balls.values()):
+                G = SchottkyGroup(self.Cp, G.generators(), keep_generators=False) # DEBUG!
+                balls = G.balls()
         else:
             G = None
         Thnaive = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
@@ -1080,11 +1076,9 @@ class MumfordCurve(SageObject):
         else:
             Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, improve=True)
 
-        print(1)
         T = vector(K, [Th(fplist[i]).lift_to_precision() for i in range(n)])
-        Tdebug = vector(K, [Thnaive(fplist[i]).lift_to_precision() for i in range(n)])
-        print([o.valuation() for o in list(T - Tdebug)])
-        print(2)
+        # Tdebug = vector(K, [Thnaive(fplist[i]).lift_to_precision() for i in range(n)])
+        # print([o.valuation() for o in list(T - Tdebug)])
 
         all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
         derivatives = [(dict(), K(0), K(1))] + \
@@ -1133,6 +1127,9 @@ class MumfordCurve(SageObject):
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
                 continue
+
+
+
         if self.W is None:
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
             balls = self.W.balls()
@@ -1253,7 +1250,11 @@ class MumfordCurve(SageObject):
         ThetaG = self.W.theta(m, a=D, improve=True)
         base = self.W.to_fundamental_domain(self.good_a()+7)[0]
         sgb = self.W.to_fundamental_domain(act(sg, base))[0]
-        assert ThetaG(DK([(1, sgb), (-1, base)])) == -1
+        minus_one = ThetaG(DK([(1, sgb), (-1, base)]))
+        if minus_one != -1:
+            print(minus_one)
+            assert 0
+            
         self._theta_G[m] = ThetaG
         return ThetaG
 
@@ -1866,7 +1867,6 @@ def away_heights_cyclotomic(Ps, ss, p, prec, magma=None):
      Output: \sum_{q\ne p}h_q(D1-E1, D2-E2) and the enumerated sequence
      containing all (D1-E1, D2-E2)_q that are nonzero
     """
-
     magma = get_magma(magma)
     assert Ps[0].parent() == Ps[1].parent()
     p = ZZ(p)
