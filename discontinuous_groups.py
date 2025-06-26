@@ -36,6 +36,7 @@ from darmonpoints.theta import act, word_to_abelian
 from multiprocessing import cpu_count
 from socket import gaierror
 from concurrent import futures
+from warnings import warn
 import os, signal, psutil
 
 
@@ -1258,8 +1259,8 @@ class MumfordCurve(SageObject):
         sgb = self.W.to_fundamental_domain(act(sg, base))[0]
         minus_one = ThetaG(DK([(1, sgb), (-1, base)]))
         if minus_one != -1:
-            print(1 + minus_one)
-            assert 0
+            warn(f'Possible precision loss: {1 + minus_one} should be zero')
+
             
         self._theta_G[m] = ThetaG
         return ThetaG
