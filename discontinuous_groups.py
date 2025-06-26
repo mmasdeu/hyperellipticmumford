@@ -782,6 +782,8 @@ class MumfordCurve(SageObject):
 
         self.ncpus = kwargs.get('ncpus', cpu_count())
         self.W = None
+        self.F = None
+
         # TODO: check that pol defines a Mumford Curve
         if base is None:
             K = pol.parent().base_ring()
@@ -871,6 +873,10 @@ class MumfordCurve(SageObject):
             raise TypeError(f'The element {K(e2)} has no square root in {K}')
         return ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))
 
+    def _repr_(self):
+        K = self.base_field()
+        return f'Mumford Curve defined over {K}'
+    
     def change_ring(self, phi, Cp=None):
         if Cp is not None:
             self.Cp = Cp
@@ -894,8 +900,6 @@ class MumfordCurve(SageObject):
         # self.initialize_groups()
         del self.theta01
         self._theta_G = dict()
-        return self
-
 
     def sg(self, glist=None):
         if glist is None:
@@ -1080,7 +1084,7 @@ class MumfordCurve(SageObject):
             Th = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
             self.F = None
         else:
-            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = None, improve=True)
+            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = self.F, improve=True, m=1, implementation='fixedpoint')
             self.F = Th.Fnlist[-1]
 
         T = vector(K, [Th(fplist[i]).lift_to_precision() for i in range(n)])
