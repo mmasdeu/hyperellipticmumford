@@ -1,9 +1,12 @@
 from sage.rings.padics.precision_error import PrecisionError
 from sage.rings.integer_ring import Z as ZZ
-from sage.matrix.constructor import Matrix
+from sage.rings.big_oh import O as big_O
+from sage.modules.free_module_element import free_module_element as vector
+from sage.matrix.constructor import Matrix, matrix
+from sage.matrix.matrix_space import MatrixSpace
 from sage.combinat.subset import Subsets
 from sage.groups.perm_gps.permgroup_named import SymmetricGroup
-from sage.rings.all import NN, QQ, FiniteField
+from sage.rings.all import NN, QQ, Qp
 from sage.misc.misc_c import prod
 from sage.misc.mrange import cartesian_product_iterator
 from sage.structure.sage_object import SageObject
@@ -12,31 +15,28 @@ from sage.rings.infinity import Infinity
 from sage.rings.padics.factory import Qq
 from sage.rings.polynomial.polynomial_ring import polygen
 from sage.schemes.hyperelliptic_curves.constructor import HyperellipticCurve
-from sage.misc.verbose import verbose
-from sage.arith.srange import srange
-import warnings
-from sage.rings.big_oh import O as big_oh
-from sage.misc.prandom import randint
+from sage.misc.verbose import verbose, get_verbose, set_verbose
 from sage.misc.persist import save, load
+from sage.misc.lazy_attribute import lazy_attribute
+from sage.misc.sage_eval import sage_eval
 from sage.interfaces.magma_free import magma_free
 from copy import deepcopy
 from time import sleep, time
 from sage.misc.timing import walltime
-from itertools import product,chain,groupby,islice,tee,starmap
-from collections import Counter
+from itertools import product,chain
 try:
     from tqdm import tqdm
 except ModuleNotFoundError:
     tqdm = lambda x,**kwargs : x
-from random import choice
-from darmonpoints.divisors import *
-from darmonpoints.schottky import *
-from darmonpoints.padicperiods import *
-from darmonpoints.util import *
-from multiprocessing import Process, Manager, Pool, cpu_count
+
+from darmonpoints.divisors import Divisors
+from darmonpoints.schottky import SchottkyGroup, test_fundamental_domain
+from darmonpoints.padicperiods import igusa_clebsch_absolute_from_half_periods
+from darmonpoints.util import act, word_to_abelian
+from multiprocessing import cpu_count
 from socket import gaierror
 from concurrent import futures
-import signal, psutil
+import os, signal, psutil
 
 
 
@@ -699,27 +699,23 @@ def improve_parallel(i0):
             balls = None
 
         kt = k * max(fp_prec)
+        G = None
+        Th = lambda z, recursive=False : theta(gens_Gamma, kt, a=0,b=1,z=z)        
         if not naive:
             G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
             try:
                 Bs = G.balls() # This changes generators for G!
                 test_fundamental_domain(G.generators(), Bs)
+                Th = G.theta(kt, a=0, b=1, s=sg, improve=True)                
             except RuntimeError as e:
                 if 'fractional' in str(e):
                     raise ValueError('Cp should be enlarged.')
                 if aggressive:
                     raise RuntimeError
                 else:
-                    naive = True
-        else:
-            G = None
-            naive = True
+                    verbose(f'Naive lifting, {kt = }')
+                    G = None
 
-        if naive:
-            verbose(f'Naive lifting, {kt = }')
-            Th = lambda z, recursive=False : theta(gens_Gamma, kt, a=0,b=1,z=z)
-        else:
-            Th = G.theta(kt, a=0, b=1, s=sg, improve=True)
         try:
             verbose('Evaluating theta...')
             vals = (Cp(Th(Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
@@ -785,6 +781,7 @@ class MumfordCurve(SageObject):
             self.isodata = (1, 0, 0, 1, 1, 2)
 
         self.ncpus = kwargs.get('ncpus', cpu_count())
+        self.W = None
         # TODO: check that pol defines a Mumford Curve
         if base is None:
             K = pol.parent().base_ring()
@@ -1059,26 +1056,34 @@ class MumfordCurve(SageObject):
         gens_W = [si * sg for si in gens_Gamma if si != sg]
 
         old_fixed_points = vector(K, fplist)
-        balls = None
+        if aggressive:
+            balls = self.balls
+        else:
+            balls = None
         keep_generators = False
         transf = None
         if not naive:
             G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
-            balls = G.balls()
-            if any(b.radius not in ZZ for b in balls.values()):
-                G = SchottkyGroup(self.Cp, G.generators(), keep_generators=False) # DEBUG!
+            if aggressive and balls is not None:
+                assert balls == G.balls(), (balls, G.balls())
+            else:
                 balls = G.balls()
+                if any(b.radius not in ZZ for b in balls.values()):
+                    G = SchottkyGroup(self.Cp, G.generators(), keep_generators=False) # DEBUG!
+                    balls = G.balls()
+                self.balls = balls
         else:
             G = None
-        Thnaive = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
+            self.balls = None
+        
         if naive:
-            Th = Thnaive
+            Th = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
+            self.F = None
         else:
-            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, improve=True)
+            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = self.F, improve=True)
+            self.F = Th.Fnlist[-1]
 
         T = vector(K, [Th(fplist[i]).lift_to_precision() for i in range(n)])
-        # Tdebug = vector(K, [Thnaive(fplist[i]).lift_to_precision() for i in range(n)])
-        # print([o.valuation() for o in list(T - Tdebug)])
 
         all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
         derivatives = [(dict(), K(0), K(1))] + \
@@ -1094,9 +1099,8 @@ class MumfordCurve(SageObject):
             raise PrecisionError('Hensel condition not satisfied')
         Jinv = (~J).apply_map(lambda x : x.lift_to_precision())
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
-        if naive:
-            self.W = None
-            self.gens_W = gens_W
+        self.W = None
+        self.gens_W = gens_W
         return list(old_fixed_points - Jinv * num)
 
     def fixed_points(self, m=-1):
@@ -1127,8 +1131,6 @@ class MumfordCurve(SageObject):
                 print(f'Switching to {"naive" if naive else "overconvergent"}...')
                 sleep(1)
                 continue
-
-
 
         if self.W is None:
             self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
@@ -1526,7 +1528,7 @@ class MumfordCurve(SageObject):
         B = y
         ratio = A / B
         verbose(f'{ratio = }')
-
+        ratio = ratio.add_bigoh(m // 2) # DEBUG: sometimes we loose precision...
         sg = self.sg()
         if ratio == 1:
             return z
@@ -2002,7 +2004,7 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     magma = get_magma(magma)
 
     ans = magma(magma_query).split('cut')
-    Ps, Psr1, Psr2, factors, ss = [sage_eval(o, locals={'x': x, 'O' : O}) for o in ans]
+    Ps, Psr1, Psr2, factors, ss = [sage_eval(o, locals={'x': x, 'O' : big_O}) for o in ans]
     # print(f'{Ps = }')
     # print(f'{factors = }')
     # print(f'{ss = }')
