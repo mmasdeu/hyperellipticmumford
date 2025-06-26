@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 3
-prec = 200
+prec = 100
 x = polygen(QQ)
 f = -3*x^6 + 26*x^4 + 10*x^3 - 55*x^2 - 18*x + 33
 g = f.change_ring(Qp(p,prec)).factor()[3][0]
@@ -28,29 +28,7 @@ J = Jacobian(C)
 
 print("Automated regulator computation")
 reg1 = regulator_cyclotomic(J, X, L, m)[0]
-# 3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 3^6 + 3^7 + 2*3^8 + 2*3^9 + 2*3^12 + O(3^13)
-
-
-
-### DEBUG ThetaG
-def theta_G(self, m):        
-    DK = Divisors(self.Cp)
-    fixed_points = [0] + list(o for o in self.fixed_points(m) if o != 1) + [Infinity, 1] 
-    sg = self.sg()
-    D = DK([(1, act(sg**(i % 2), o)) for i,o in enumerate(fixed_points)] + [(-len(fixed_points), 1)])
-    D = self.W.find_equivalent_divisor(D)
-    ThetaG = self.W.theta(2*m, a=D, improve=True) # DEBUG
-    base = self.W.to_fundamental_domain(self.good_a()+7)[0]
-    sgb = self.W.to_fundamental_domain(act(sg, base))[0]
-    divtest = DK([(1, sgb), (-1, base)])
-    minus_one = ThetaG(divtest)
-    print(minus_one + 1)
-    return ThetaG, D, divtest
-
-T, D, divtest = theta_G(X,m)
-
-###############################################
-
+# 3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 3^6 + 3^7 + 2*3^8 + 2*3^9 + 2*3^12 + 3^13 + 2*3^14 + 2*3^16 + 3^18 + 2*3^19 + O(3^20)
 
 
 # Compare against regulator of finite index subgroups

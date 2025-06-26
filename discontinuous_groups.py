@@ -32,7 +32,7 @@ except ModuleNotFoundError:
 from darmonpoints.divisors import Divisors
 from darmonpoints.schottky import SchottkyGroup, test_fundamental_domain
 from darmonpoints.padicperiods import igusa_clebsch_absolute_from_half_periods
-from darmonpoints.util import act, word_to_abelian
+from darmonpoints.theta import act, word_to_abelian
 from multiprocessing import cpu_count
 from socket import gaierror
 from concurrent import futures
@@ -1080,7 +1080,7 @@ class MumfordCurve(SageObject):
             Th = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
             self.F = None
         else:
-            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = self.F, improve=True)
+            Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = None, improve=True)
             self.F = Th.Fnlist[-1]
 
         T = vector(K, [Th(fplist[i]).lift_to_precision() for i in range(n)])
@@ -1254,7 +1254,7 @@ class MumfordCurve(SageObject):
         sgb = self.W.to_fundamental_domain(act(sg, base))[0]
         minus_one = ThetaG(DK([(1, sgb), (-1, base)]))
         if minus_one != -1:
-            print(minus_one)
+            print(1 + minus_one)
             assert 0
             
         self._theta_G[m] = ThetaG
@@ -1265,7 +1265,6 @@ class MumfordCurve(SageObject):
         if base is None:
             base = self.W.to_fundamental_domain(self.good_a()+7)[0]
         DK = Divisors(self.Cp)
-        # D = DK([(1,self.W.to_fundamental_domain(z)[0]), (-1, base)])
         D = DK([(1,z), (-1, base)])
         return self.theta_G(m)(D)
 
@@ -1534,7 +1533,7 @@ class MumfordCurve(SageObject):
             return z
         elif ratio == -1:
             z = self.W.to_fundamental_domain(act(sg, z))[0]
-            Hz0 = self.H_fc(z, m, **kwargs) # This is needed to avoid bugs but could be removed
+            Hz0 = self.H_fc(z, m, **kwargs).add_bigoh(m // 2) # This is needed to avoid bugs but could be removed
             A = Hz0 / root_sc
             assert A / y  == 1
             return z
