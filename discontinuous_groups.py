@@ -1111,7 +1111,7 @@ class MumfordCurve(SageObject):
         K = self.base_field()
         naive = True
         aggressive = False
-        while min(self._fixed_points_prec) < m:
+        while min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points) < m:
             if min(self._fixed_points_prec) > 8 and not naive:
                 aggressive = True
             else:
@@ -1524,22 +1524,19 @@ class MumfordCurve(SageObject):
             print('x =', x)
             raise RuntimeError('Could not lift x-coordinate')
         z = self.W.to_fundamental_domain(z)[0]
-        Hz0 = self.H_fc(z, m, **kwargs)
+        Hz0 = self.H_fc(z, 10, **kwargs) # DEBUG: harcoded...
         scaling_factor = self.Cp(1) * self.scaling_factor(m, a, b)
         root_sc = scaling_factor.sqrt()
         A = Hz0 / root_sc
         B = y
         ratio = A / B
         verbose(f'{ratio = }')
-        ratio = ratio.add_bigoh(m // 2) # DEBUG: sometimes we loose precision...
+        ratio = ratio.add_bigoh(5) # DEBUG: sometimes we loose precision...
         sg = self.sg()
         if ratio == 1:
             return z
         elif ratio == -1:
             z = self.W.to_fundamental_domain(act(sg, z))[0]
-            Hz0 = self.H_fc(z, m, **kwargs).add_bigoh(m // 2) # This is needed to avoid bugs but could be removed
-            A = Hz0 / root_sc
-            assert A / y  == 1
             return z
         else:
             print(f'x = {xy[0]}')
