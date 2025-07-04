@@ -1008,43 +1008,7 @@ class MumfordCurve(SageObject):
             self.W = None
         return good_new_fixed_points    
 
-    # m denotes the target precision, -1 means available one
-    def fixed_points_old(self, m=-1):
-        K = self.base_field()
-        naive = True
-        aggressive = False
-        while min(self._fixed_points_prec) < m:
-            if min(self._fixed_points_prec) > 8 and not naive:
-                aggressive = True
-            else:
-                aggressive = False
-            try:
-                ans = self._improve_old(naive=naive, aggressive=aggressive)
-                self._fixed_points = ans
-            except (RuntimeError) as e:
-                if 'fractional' in str(e):
-                    raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
-                else:
-                    print(str(e))
-                aggressive = False
-                continue
-            except KeyboardInterrupt:
-                naive = not naive
-                print(f'Switching to {"naive" if naive else "overconvergent"}...')
-                sleep(1)
-                continue
-        if self.W is None:
-            self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-            balls = self.W.balls()
-            if any(b.radius not in ZZ for b in balls.values()):
-                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-                _ = self.W.balls()
-        self.gens_W = self.W.generators()
-        self.balls = self.W.balls()
-        self._transformation = self.W._transformation
-        return self._fixed_points
-
-    def _improve(self, naive=False, aggressive=True):       
+    def _improve(self, naive=False, aggressive=True):
         Cp = self.Cp
         K = self.base_field()
         pp = K.uniformizer()
@@ -1059,54 +1023,51 @@ class MumfordCurve(SageObject):
         gens_Gamma = fixed_points_to_gens(fplist)
         sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
         gens_W = [si * sg for si in gens_Gamma if si != sg]
-
+        all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
         old_fixed_points = vector(K, fplist)
         if aggressive:
             balls = self.balls
         else:
             balls = None
-        keep_generators = False
-        transf = None
         if not naive:
-            G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
+            G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=False, transformation=None, parameters=None, check=True)
             if aggressive and balls is not None:
                 assert balls == G.balls(), (balls, G.balls())
             else:
                 balls = G.balls()
                 if any(b.radius not in ZZ for b in balls.values()):
-                    G = SchottkyGroup(self.Cp, G.generators(), keep_generators=False) # DEBUG!
+                    G = SchottkyGroup(Cp, G.generators(), keep_generators=False) # DEBUG!
                     balls = G.balls()
                 self.balls = balls
         else:
             G = None
             self.balls = None
-        
         if naive:
             Th = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
             self.F = None
         else:
             Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = self.F, improve=True, m=1, implementation='fixedpoint')
             self.F = Th.Fnlist[-1]
-
-        T = vector(K, [Th(fplist[i]).lift_to_precision() for i in range(n)])
-
-        all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
+        T = vector(Cp, [Th(fplist[i]).lift_to_precision() for i in range(n)])
         derivatives = [(dict(), K(0), K(1))] + \
             [({2*k-1 : (2*b*b / (a+b)**2, (2-4*b+2*b*b) / (2 - a - b)**2), 
             2*k : (2*a*a / (a+b)**2, (2-4*a+2*a*a) / (2 - a - b)**2)}, 2*a*b / (a+b), (a+b-2*a*b) / (2 - a - b))
                 for k, (a, b) in enumerate(zip(all_fixed_points[:-2:2], all_fixed_points[1:-2:2]))] + \
             [(dict(), K(2), K(1))]    
-        J = matrix(K, n, n, [T[i] * Jacobian_Hensel_log(i, j, fplist, derivatives).lift_to_precision() for i in range(n) for j in range(n)])
-        num = T - vector(K, roots)
+        J = matrix(Cp, n, n, [T[i] * Jacobian_Hensel_log(i, j, fplist, derivatives).lift_to_precision() for i in range(n) for j in range(n)])
+        num = T - vector(Cp, roots)
         num_val = min([o.valuation() for o in num])
-        # print(f'{num_val = }\t {J.determinant().valuation() = }')
+
         if num_val <= 2 * J.determinant().valuation():
             raise PrecisionError('Hensel condition not satisfied')
         Jinv = (~J).apply_map(lambda x : x.lift_to_precision())
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.W = None
         self.gens_W = gens_W
-        return list(old_fixed_points - Jinv * num)
+        ans = list(old_fixed_points - Jinv * num)
+        if K != Cp:
+            ans = [o.trace() / 2 for o in ans]
+        return ans
 
     def fixed_points(self, m=-1):
         K = self.base_field()
@@ -1114,7 +1075,7 @@ class MumfordCurve(SageObject):
         aggressive = False
         while min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points) < m:
             if min(self._fixed_points_prec) > 8 and not naive:
-                aggressive = True
+                aggressive = False
             else:
                 aggressive = False
             try:
@@ -1685,7 +1646,8 @@ class MumfordCurve(SageObject):
         El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
         v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in gens])
         v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])        
-        return rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
+        ans = rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
+        return ans
 
 
 def mumford_rep_to_div(P, L = None, roots=None):

@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 5
-m = 25
+m = 40
 prec = 60
 x = polygen(QQ)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
@@ -25,7 +25,7 @@ print('Compare regulators')
 # jsm: checks out using good_representatives -- 23/05/25
 # Doesn't check out if we use magma to find representatives because roots
 # can be computed over Q5, but not over L. 
-regP1P2-reg # 4*5^9 + O(5^10) 
+regP1P2-reg # O(5^16) # MMS
 
 # The following doesn't work yet. Need Timo for the p-adic L-function...
 gamma = L(1+p)
