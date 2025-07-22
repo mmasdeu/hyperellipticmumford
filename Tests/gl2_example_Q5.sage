@@ -2,8 +2,8 @@
 from discontinuous_groups import *
 
 p = 5
-m = 40
-prec = 60
+m = 80
+prec = 120
 x = polygen(QQ)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
 C = HyperellipticCurve(f)
@@ -20,12 +20,14 @@ X.initialize_groups(m)
 index = 4
 #
 reg = regulator_cyclotomic(J, X, L, m)[0]
+print(reg)
+# 5^2 + 3*5^3 + 4*5^4 + 5^5 + 2*5^7 + 2*5^8 + 3*5^9 + 2*5^10 + 3*5^11 + 3*5^12 + 5^13 + 4*5^14 + 5^15 + 5^16 + 2*5^17 + 2*5^18 + 2*5^19 + 2*5^20 + 4*5^21 + 4*5^22 + 5^24 + 4*5^25 + 3*5^29 + 5^30 + 5^31 + 5^33 + O(5^35)
 regP1P2 = regulator_cyclotomic(J, X, L, m, gens = [J(P1), J(P2)], index = 4)[0]
 print('Compare regulators')
 # jsm: checks out using good_representatives -- 23/05/25
 # Doesn't check out if we use magma to find representatives because roots
 # can be computed over Q5, but not over L. 
-regP1P2-reg # O(5^16) # MMS
+regP1P2-reg # O(5^34) # MMS
 
 # The following doesn't work yet. Need Timo for the p-adic L-function...
 gamma = L(1+p)
