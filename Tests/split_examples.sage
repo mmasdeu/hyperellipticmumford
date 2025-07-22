@@ -30,6 +30,7 @@ def Lseries(space, p, prec = 5):
     """
     Compute p-adic L-series of a modular symbol space corresponding to
     a  modular abelian surface 
+    This assumes that p||N
     """
     phi = ps_modsym_from_simple_modsym_space(space)
     c1,c2 = phi.completions(p,prec+2)
@@ -537,24 +538,28 @@ candidates = [
 [665, 7, 16*x^6 + 40*x^5 - 67*x^4 + 115*x^3 - 24*x^2 - 80*x],
 [806, 31, -12*x^6 - 36*x^5 + 513*x^4 - 774*x^3 - 963*x^2 + 72*x + 456] ]
 
+"""
 lvals = []
+candidates = [candidates[i] for i in [100..len(candidates)-1]]
+for cand in candidates:
+  N, p, f = cand
+  #if p < 20 and p>10:
+  if p < 10:
+      print(f'{cand = }')
+      C = HyperellipticCurve(f)
+      space = find_eigenspace_curve(C, N)
+      assert space.dimension() == 2
 
-#for cand in candidates:
-#  N, p, f = cand
-#  print(f'{cand = }')
-#  C = HyperellipticCurve(f)
-#  space = find_eigenspace_curve(C, N)
-#  assert space.dimension() == 2
-#  try: 
-#      lval = Lvaluerank2(space, p, prec=5)
-#      print("success!!")
-#      print(f'{lval = }')
-#      lvals.append([N,p,f,lval])
-#  except (TypeError, NotImplementedError) as e:
-#      print(str(e))
-#      continue
+      try: 
+          lval = Lvaluerank2(space, p, prec=4)
+          print("success!!")
+          print(f'{lval = }')
+          lvals.append([N,p,f,lval])
+      except (TypeError, NotImplementedError) as e:
+          print(str(e))
+          continue
 
-
+"""
 
 
 
@@ -570,7 +575,7 @@ lvals = []
 ##lval, Ls = Lvaluerank2(space, t[2], prec=5)
 #J = Jacobian(C)
 #gens = free_generators(J)
-
+"""
 lvals = [[437,
   23,
   x^6 + 8*x^5 + 16*x^4 + 4*x^2 + 4*x + 4,
@@ -643,14 +648,17 @@ lvals = [[437,
   59,
   x^6 - 14*x^4 + 30*x^3 + 13*x^2 - 30*x + 9,
   57 + 35*59 + 35*59^2 + O(59^3)]]
+"""
 
 
-def check_pbsd(f, N, p, L, m=20, prec=5, bsd_data=None):
+def check_pbsd(f, N, p, L, m=20, prec=5, Cp=None, bsd_data=None):
     fL = f.change_ring(L)
     assert(f.degree() == 6) # do we still need this?
     assert(len(fL.roots()) == fL.degree())
+    if Cp is None: 
+        Cp = L
 
-    X = MumfordCurve_from_polynomial(fL, base=L, Cp = L, ncpus =1)
+    X = MumfordCurve_from_polynomial(fL, base=L, Cp=Cp, ncpus =1)
     X.initialize_groups(m)
 
     A, B = X.periods(m)[0]
@@ -686,16 +694,24 @@ def check_pbsd(f, N, p, L, m=20, prec=5, bsd_data=None):
     return quo, gamma
 
 
-N,p,f,lval = lvals[0]
-L.<t> = Qp(p,60).extension(x^2+p)
-check_pbsd(f, N, p, L, m=20, prec=5)
+#N,p,f,lval = lvals[0]
+#L.<t> = Qp(p,60).extension(x^2+p)
+#check_pbsd(f, N, p, L, m=20, prec=5)
 # doesn't work, need another tot. ramified extension, but I didn't succeed
 # in creating one
 
-N = 279
-p = 31
-f = -3*x^6 - 6*x^5 - 3*x^4 + 6*x^3 + 18*x^2 + 12*x + 9
-L.<t> = Qp(p,60).extension(x^2+p)
-check_pbsd(f, N, p, L, m=20, prec=5)
+#N = 279
+#p = 31
+#f = -3*x^6 - 6*x^5 - 3*x^4 + 6*x^3 + 18*x^2 + 12*x + 9
+#L.<t> = Qp(p,60).extension(x^2+p)
+#check_pbsd(f, N, p, L, m=20, prec=5)
 # doesn't work, need another tot. ramified extension, but I didn't succeed
 # in creating one
+
+N,p,f = [1023, 11, x^6 + 6*x^5 + 17*x^4 + 54*x^3 + 26*x^2 + 12*x + 1]
+L.<t> = Qq(p**2,60)
+Cp.<u> = L.extension(x^2-p)
+quo, gamma = check_pbsd(f, N, p, L, m=50, prec=5, Cp=Cp)
+
+# lots of precision loss in height matrix
+
