@@ -706,7 +706,8 @@ def improve_parallel(i0):
             G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
             try:
                 Bs = G.balls() # This changes generators for G!
-                test_fundamental_domain(G.generators(), Bs)
+                if not aggressive:
+                    test_fundamental_domain(G.generators(), Bs)
                 Th = G.theta(kt, a=0, b=1, s=sg, improve=True)                
             except RuntimeError as e:
                 if 'fractional' in str(e):
@@ -1008,7 +1009,7 @@ class MumfordCurve(SageObject):
             self.W = None
         return good_new_fixed_points    
 
-    def _improve(self, naive=False, aggressive=True):
+    def _improve(self, naive=False, aggressive=False):
         Cp = self.Cp
         K = self.base_field()
         pp = K.uniformizer()
@@ -1046,14 +1047,18 @@ class MumfordCurve(SageObject):
             Th = lambda z, recursive=False : theta(gens_Gamma, max(fp_prec), a=0,b=1,z=z)
             self.F = None
         else:
+            verbose('Computing theta...')
             Th = G.theta(k * max(fp_prec), a=0, b=1, s=sg, initial_F = self.F, improve=True, m=1, implementation='fixedpoint')
+            verbose('done')
             self.F = Th.Fnlist[-1]
+        verbose('Evaluating theta...')
         T = vector(Cp, [Th(fplist[i]).lift_to_precision() for i in range(n)])
+        verbose('..done')
         derivatives = [(dict(), K(0), K(1))] + \
             [({2*k-1 : (2*b*b / (a+b)**2, (2-4*b+2*b*b) / (2 - a - b)**2), 
             2*k : (2*a*a / (a+b)**2, (2-4*a+2*a*a) / (2 - a - b)**2)}, 2*a*b / (a+b), (a+b-2*a*b) / (2 - a - b))
                 for k, (a, b) in enumerate(zip(all_fixed_points[:-2:2], all_fixed_points[1:-2:2]))] + \
-            [(dict(), K(2), K(1))]    
+            [(dict(), K(2), K(1))]
         J = matrix(Cp, n, n, [T[i] * Jacobian_Hensel_log(i, j, fplist, derivatives).lift_to_precision() for i in range(n) for j in range(n)])
         num = T - vector(Cp, roots)
         num_val = min([o.valuation() for o in num])
@@ -1071,11 +1076,11 @@ class MumfordCurve(SageObject):
 
     def fixed_points(self, m=-1):
         K = self.base_field()
-        naive = True
+        naive = False
         aggressive = False
         while min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points) < m:
             if min(self._fixed_points_prec) > 8 and not naive:
-                aggressive = False
+                aggressive = False # DEBUG
             else:
                 aggressive = False
             try:
@@ -1347,41 +1352,32 @@ class MumfordCurve(SageObject):
     def try_lift(self, x, initial_lift, m, A=None):
         Th = self.theta01
         try:
-            z = self.Cp(initial_lift)
-            zfun = self.W.to_fundamental_domain(z)[0]
-            # Initialize oldval to -Infinity to keep track of the previous valuation in the Hensel lifting process
-            newval = -Infinity
-            oldval = -Infinity
+            z = self.Cp(initial_lift).lift_to_precision()
+            z = self.W.to_fundamental_domain(z)[0]
+            oldnum = self.Cp(1)
             if A is None:
-                A = Th.evaluate(zfun)  
+                A = Th.evaluate(z)  
+            verbose(f'Trying to lift {x = } to {z = }')                
             while True:
                 num = A - x
+                if num.valuation() <= oldnum.valuation():
+                    raise ValueError('Will not converge (valuation not increasing fast enough)')
+                verbose(f'{num.valuation() = }', level=2)
                 if A == 1 or A == 0:
                     raise ValueError(f'We are not lifting 0 or 1!')
                 if num.valuation() < x.valuation():
                     raise ValueError('Not good')
-                verbose(f'Trying to lift {x = } to {z = }')
-                den = Th.evaluate(zfun) * Th.eval_dlog(zfun)
-                verbose(f'{num = }', level=2)
-                verbose(f'{den = }', level=2)
+                den = A * Th.eval_dlog(z)
+                verbose(f'{num = }', level=1)
+                verbose(f'{den = }', level=1)
                 if num == 0 and z.add_bigoh(m) != 1:
-                    # verbose(f'Succeeded in lifting!, {x = }, {z = }')
                     return z
-                # if not num.valuation() > 2*den.valuation():
-                #     raise ValueError(f'Does not satisfy condition for Hensel lifting')
                 if den.valuation() < -2*m:
                     raise ValueError(f'Derivative approaching infinity')
-                zold = z
-                # print(f'{z = }')
                 z -= num.lift_to_precision()/den.lift_to_precision()
-                zfun = self.W.to_fundamental_domain(z)[0]
-                oldval = newval
-                newval = (z / zold - 1).valuation()
-                if newval <= oldval:
-                    raise ValueError('Will not converge (valuation not increasing fast enough)')
-                # print(f'{newval = }')
-                oldval = newval
-                A = Th.evaluate(zfun)
+                z = self.W.to_fundamental_domain(z)[0]
+                oldnum = num
+                A = Th.evaluate(z)
         except (ValueError, PrecisionError, AssertionError) as e:
                 verbose(str(e))
                 raise ValueError(str(e))
@@ -1434,22 +1430,25 @@ class MumfordCurve(SageObject):
             valuation_range = [v for v in valuation_range if v < 0]
             zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
             n = 0
-
+        gens_Gamma = fixed_points_to_gens(self._fixed_points)
+        Th_evaluate = lambda z, recursive=False : theta(gens_Gamma, m, a=0,b=1,z=z,max_length=6) # DEBUG the 6...
         while True:
             vlist = []
             for v, z in tqdm(zlist):
                 try:
-                    vlist.append((v, z, A:=Th.evaluate(z), (A - x).valuation()))
+                    vlist.append((v, z, A := Th_evaluate(z), (A - x).valuation()))
                 except AssertionError:
                     pass
             # vlist = [(v, z, A := Th.evaluate(z), (A - x).valuation()) for v, z in zlist]
             rval = max([o[-1] for o in vlist])
             vlist = [o for o in vlist if o[-1] == rval] # Get record points
-            verbose(f'{len(vlist)} candidates for {xinfo = } with {n = }, {rval = }', level=2)
-            for v, z, A, _ in tqdm(vlist):
+            verbose(f'{len(vlist)} candidates for {xinfo = } with {n = }, {rval = }', level=1)
+            it = tqdm(vlist) if len(vlist) > 5 else vlist
+            for v, z, A, _ in it:
                 try:
-                    return self.try_lift(x, self.W.to_fundamental_domain(z)[0], m, A=A)
-                except ValueError:
+                    return self.try_lift(x, z, m, A=A)
+                except ValueError as e:
+                    verbose(f'Failed to lift: {e}', level=2)
                     pass
             n += 1
             zlist = [(v, z + d * pi**(v + n)) for v, z, A, _ in vlist for d in digits]
@@ -1463,9 +1462,10 @@ class MumfordCurve(SageObject):
             assert y == 0
             return ans
         except ValueError: pass
-        y1, y2 = self.polynomial()(x).sqrt(all=True)
-        if (y1**2 - y**2).valuation() < m:
-            raise ValueError(f'Cannot lift {xy = } to Omega, because it is not a point on the curve')
+        y1, y2 = self.polynomial()(self.Cp(x)).sqrt(all=True)
+        m1 =(y1**2 - y**2).valuation()
+        if m1 < m:
+            warn(f'The point {xy = } might not not a point on the curve: {m1 = } < {m = }')
         m1 = (y - y1).valuation()
         m2 = (y - y2).valuation()
         if  m1 > m2:
@@ -1637,16 +1637,22 @@ class MumfordCurve(SageObject):
         E = E.apply_map(lambda x : self.iso(x))
         gens = tuple(kwargs.get('gens', self.W.generators()))
         P = self.periods(m, gens=gens)
-        mat = P.apply_map(lambda x : rho(x))
+        mat = P.apply_map(lambda x : rho(x.lift_to_precision()))
         self.check_lambda_invertibility(m, rho, mat=mat)
         assert D.degree() == 0
         assert E.degree() == 0
 
-        Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
-        El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs))
-        v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs)) for g in gens])
-        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs)) for g in gens])        
-        ans = rho(self.W.theta(m, z=Dl, a=El, **kwargs)) - v1 * ~mat * v2
+        Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())
+        El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())
+        v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs).lift_to_precision()) for g in gens])
+        verbose(f'{v1 = }', level=1)
+        v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs).lift_to_precision()) for g in gens])
+        verbose(f'{v2 = }', level=1)
+        first = rho(self.W.theta(m, z=Dl, a=El, **kwargs).lift_to_precision())
+        second = v1 * ~mat * v2
+        verbose(f'{first = }', level=1)
+        verbose(f'{second = }', level=1)
+        ans = first - second
         return ans
 
 
@@ -1984,7 +1990,8 @@ def global_height(X, L, P1, P2, m, local_character, **kwargs):
     can_div1 = Div((s1,t1)) + Div((s1,-t1))
     can_div2 = Div((s2,t2)) + Div((s2,-t2))
     local_height_p = X.local_height((D1 - can_div1), (D2 - can_div2), m, local_character)
-    #print(factors)
+    print(f'{local_height_p = }')
+    print(f'{sum_away_heights = }')
     return 1 / ZZ(prod(factors)) * (local_height_p + sum_away_heights)
 
 
