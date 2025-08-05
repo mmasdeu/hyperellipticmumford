@@ -124,7 +124,7 @@ J = Jacobian(C)
 #reg = regulator_cyclotomic(J, X, L, m)[0]
 seq = check_pbsd(f, N, p, L, m=m, prec=12, Cp=Cp, bsd_data=None)
 print("this should be a rational number with small height:")
-print(seq[3])
+print(seq[2])
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 11^5 + 9*11^6 + 11^7 + 6*11^8 + O(11^9) # m = 20, up to 11^4 is correct
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 8*11^5 + 8*11^6 + 7*11^7 + 7*11^8 + 6*11^9 + 6*11^10 + 3*11^11 + 2*11^12 + 9*11^13 + 10*11^14 + O(11^15) # m = 40, up to 11^14 is correct
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 8*11^5 + 8*11^6 + 7*11^7 + 7*11^8 + 6*11^9 + 6*11^10 + 3*11^11 + 2*11^12 + 9*11^13 + 10*11^14 + 2*11^15 + 2*11^16 + 11^17 + 10*11^18 + O(11^19) # m = 60, should be correct up to 11^24!
