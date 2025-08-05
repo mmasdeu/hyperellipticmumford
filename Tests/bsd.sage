@@ -59,10 +59,10 @@ def Lvaluerank2(space, p, prec = 5):
     """
     #Ls, epss = Lseries(space, p, prec=prec)
     Ls = Lseries(space, p, prec=prec)
-    assert Ls[0][0].valuation >= prec-3
-    assert Ls[0][1].valuation >= prec-3
-    assert Ls[1][0].valuation >= prec-3
-    assert Ls[1][1].valuation >= prec-3
+    assert Ls[0][0].valuation() >= prec-3
+    assert Ls[0][1].valuation() >= prec-3
+    assert Ls[1][0].valuation() >= prec-3
+    assert Ls[1][1].valuation() >= prec-3
     return Ls[0][2]*Ls[1][2], Ls
 
 def check_pbsd(f, N, p, L, m=20, prec=5, Cp=None, bsd_data=None):
@@ -111,8 +111,8 @@ def check_pbsd(f, N, p, L, m=20, prec=5, Cp=None, bsd_data=None):
 
 
 N,p,f = [1023, 11, x^6 + 6*x^5 + 17*x^4 + 54*x^3 + 26*x^2 + 12*x + 1]
-m = 20
-L.<t> = Qq(p**2,80)
+m = 50
+L.<t> = Qq(p**2,2*m)
 Cp.<u> = L.extension(x^2-p)
 set_verbose(1)
 # quo, gamma = check_pbsd(f, N, p, L, m=m, prec=5, Cp=Cp)
@@ -121,7 +121,10 @@ X = MumfordCurve_from_polynomial(fL, base=L, Cp=Cp, ncpus =1)
 X.initialize_groups(m)
 C = HyperellipticCurve(f)
 J = Jacobian(C)
-reg = regulator_cyclotomic(J, X, L, m)[0]
+#reg = regulator_cyclotomic(J, X, L, m)[0]
+seq = check_pbsd(f, N, p, L, m=m, prec=12, Cp=Cp, bsd_data=None)
+print("this should be a rational number with small height:")
+print(seq[3])
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 11^5 + 9*11^6 + 11^7 + 6*11^8 + O(11^9) # m = 20, up to 11^4 is correct
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 8*11^5 + 8*11^6 + 7*11^7 + 7*11^8 + 6*11^9 + 6*11^10 + 3*11^11 + 2*11^12 + 9*11^13 + 10*11^14 + O(11^15) # m = 40, up to 11^14 is correct
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 8*11^5 + 8*11^6 + 7*11^7 + 7*11^8 + 6*11^9 + 6*11^10 + 3*11^11 + 2*11^12 + 9*11^13 + 10*11^14 + 2*11^15 + 2*11^16 + 11^17 + 10*11^18 + O(11^19) # m = 60, should be correct up to 11^24!
