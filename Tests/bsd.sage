@@ -107,42 +107,42 @@ def check_pbsd(f, N, p, L, m=20, prec=5, Cp=None, bsd_data=None):
     quo = pbsd_linv/linv
     # We'd expect quo/log(gamma)^3 to be algebraic, but it's possible that
     # we need a different power of log(gamma)
-    return [quo/log(gamma)^3, quo, gamma]
+    #return [quo/log(gamma)^3, quo, gamma]
+    return [L(quo*log(gamma)^i) for i in [-3..3]]
 
 
 N,p,f = [1023, 11, x^6 + 6*x^5 + 17*x^4 + 54*x^3 + 26*x^2 + 12*x + 1]
 m = 50
 L.<t> = Qq(p**2,2*m)
 Cp.<u> = L.extension(x^2-p)
-set_verbose(1)
-# quo, gamma = check_pbsd(f, N, p, L, m=m, prec=5, Cp=Cp)
+#set_verbose(1)
 fL = f.change_ring(L)
-X = MumfordCurve_from_polynomial(fL, base=L, Cp=Cp, ncpus =1)
-X.initialize_groups(m)
+#X = MumfordCurve_from_polynomial(fL, base=L, Cp=Cp, ncpus =1)
+#X.initialize_groups(m)
 C = HyperellipticCurve(f)
 J = Jacobian(C)
 #reg = regulator_cyclotomic(J, X, L, m)[0]
-seq = check_pbsd(f, N, p, L, m=m, prec=12, Cp=Cp, bsd_data=None)
-print("this should be a rational number with small height:")
-print(seq[2])
+#seq = check_pbsd(f, N, p, L, m=m, prec=12, Cp=Cp, bsd_data=None)
+
+#print("this should be a rational number with small height:")
+#print(seq[2])
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 11^5 + 9*11^6 + 11^7 + 6*11^8 + O(11^9) # m = 20, up to 11^4 is correct
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 8*11^5 + 8*11^6 + 7*11^7 + 7*11^8 + 6*11^9 + 6*11^10 + 3*11^11 + 2*11^12 + 9*11^13 + 10*11^14 + O(11^15) # m = 40, up to 11^14 is correct
 # 4 + 2*11 + 9*11^2 + 2*11^3 + 8*11^4 + 8*11^5 + 8*11^6 + 7*11^7 + 7*11^8 + 6*11^9 + 6*11^10 + 3*11^11 + 2*11^12 + 9*11^13 + 10*11^14 + 2*11^15 + 2*11^16 + 11^17 + 10*11^18 + O(11^19) # m = 60, should be correct up to 11^24!
 
 
-#N,p,f = [819, 7, 9*x^6 - 18*x^5 + 75*x^4 + 30*x^3 + 165*x^2 + 72*x + 108]
-#m = 40
-#L.<t> = Qp(p,2*m)
-#Cp.<u> = L.extension(x^2-p)
-#seq = check_pbsd(f, N, p, L, m=m, prec=5, Cp=Cp, bsd_data=None)
-# TypeError: The element 6*t^4 + t^5 + 6*t^6 + 3*t^7 + 2*t^8 + 4*t^9 + 4*t^10 + 5*t^11 + 4*t^12 + 5*t^13 + t^14 + 4*t^16 + 5*t^17 + 5*t^18 + 6*t^19 + 4*t^20 + 5*t^22 + 6*t^23 + 3*t^24 + 4*t^25 + 4*t^26 + t^28 + 5*t^29 + 5*t^30 + t^31 + 6*t^33 + t^34 + 3*t^35 + 3*t^36 + 3*t^37 + 3*t^38 + 6*t^40 + 2*t^41 + t^42 + 2*t^43 + 5*t^44 + 2*t^45 + 6*t^46 + 6*t^47 + 4*t^49 + 6*t^50 + t^51 + 5*t^53 + 5*t^54 + 6*t^55 + 2*t^56 + t^57 + 6*t^58 + 2*t^59 + 5*t^60 + 2*t^61 + 2*t^65 + 2*t^66 + 3*t^67 + 2*t^68 + 5*t^70 + 5*t^71 + 3*t^72 + 2*t^73 + 2*t^74 + 4*t^76 + 2*t^77 + 6*t^78 + 3*t^79 + 5*t^80 + t^81 + O(t^82) has no square root in 7-adic Field with capped relative precision 80
+N,p,f = [819, 7, 9*x^6 - 18*x^5 + 75*x^4 + 30*x^3 + 165*x^2 + 72*x + 108]
+m = 40
+L.<t> = Qq(p^2,2*m)
+Cp.<u> = L.extension(x^2+p)
+seq = check_pbsd(f, N, p, L, m=m, prec=15, Cp=Cp, bsd_data=None)
 
 
 #N, p, f = [819, 7, -15*x^6 - 72*x^5 - 60*x^4 + 90*x^3 + 120*x^2 - 72*x + 9]
 #m = 40
-#L.<t> = Qq(p^2,2*m)
+#L.<t> = Qq(p^2,3*m)
 #Cp.<u> = L.extension(x^2-p)
-#seq = check_pbsd(f, N, p, L, m=m, prec=5, Cp=Cp, bsd_data=None)
+#seq = check_pbsd(f, N, p, L, m=m, prec=12, Cp=Cp, bsd_data=None)
 # computing fixed points doesn't go past precision 17
 
 
@@ -240,6 +240,7 @@ def debugdivisors(X, L, P1, P2, m, local_character, **kwargs):
     fL = f.change_ring(L)
     D1, D2 = [mumford_rep_to_div(P, L, roots=[(r, e) for r, e in zip(rts, exps)]) for P, rts, exps in zip(Ps, Psr1, Psr2)]
     s1, s2 = ss
+    print(f'{ss = }')
     t1, t2 = fL(s1).square_root(), fL(s2).square_root()
     Div = Divisors(L.cartesian_product(L))
     can_div1 = Div((s1,t1)) + Div((s1,-t1))
