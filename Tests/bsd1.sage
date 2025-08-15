@@ -1,8 +1,8 @@
 from discontinuous_groups import *
-from bsd import *
 from sage_cluster_pictures.cluster_pictures import *
 from darmonpoints.util import our_lindep
 
+x = QQ['x'].gen()
 N,p,f = [819, 7, 9*x^6 - 18*x^5 + 75*x^4 + 30*x^3 + 165*x^2 + 72*x + 108]
 m = 80
 prec = 20
