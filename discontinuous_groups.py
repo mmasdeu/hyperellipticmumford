@@ -1628,7 +1628,7 @@ class MumfordCurve(SageObject):
         # Allow for old list format
         if type(D) is list and type(E) is list:
             assert len(D) == 2 and len(E) == 2
-            K = D[0][1].parent() # parent of y-coordinate
+            Kdep = D[0][1].parent() # parent of y-coordinate
             Div = Divisors(K.cartesian_product(K))
             D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
             E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])

@@ -711,7 +711,7 @@ def check_pbsd(f, N, p, L, m=20, prec=5, Cp=None, bsd_data=None):
 N,p,f = [1023, 11, x^6 + 6*x^5 + 17*x^4 + 54*x^3 + 26*x^2 + 12*x + 1]
 L.<t> = Qq(p**2,60)
 Cp.<u> = L.extension(x^2-p)
-quo, gamma = check_pbsd(f, N, p, L, m=50, prec=5, Cp=Cp)
+quo, gamma = check_pbsd(f, N, p, L, m=20, prec=5, Cp=Cp)
 
 # lots of precision loss in height matrix
 
