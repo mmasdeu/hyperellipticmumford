@@ -39,6 +39,10 @@ from concurrent import futures
 from warnings import warn
 import os, signal, psutil
 
+from sage.modular.pollack_stevens.space import ps_modsym_from_simple_modsym_space
+from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
+
+
 
 
 par_data = {}
@@ -2049,4 +2053,64 @@ def Jacobian_Hensel_log(i, j, depleted_fixed_points, derivatives):
     return ans
 
 
+
+def find_eigenspace_curve(C, N, target_dimension=2, primes_bound=50):
+    r'''
+    C = genus 2 curve with simple Jacobian of GL2-type and conductor N^2
+    Find a modular symbol space such that Jac(C) is the abelian variety 
+    associated to it.
+
+    '''
+    modspace  = ModularSymbols(N,2,1);
+    cuspspace = modspace.cuspidal_submodule()
+    newspace = cuspspace.new_subspace()
+    candidates = [S for S in newspace.decomposition() if S.dimension() == target_dimension]
+#    print("candidates", candidates)
+    disc = C.hyperelliptic_polynomials()[0].discriminant()
+    p = 2
+    while p < primes_bound:
+        p = next_prime(p)
+        if mod(disc, p) != 0: 
+            Cp = C.change_ring(GF(p))
+            Cppoly = Cp.frobenius_polynomial()
+            candidates = [c for c in candidates if c.abelian_variety().frobenius_polynomial(p) == Cppoly]
+#            print('remaining candidates', len(candidates))
+    assert len(candidates) == 1
+    return candidates[0]
+
+def Lseries(space, p, prec = 5):
+    """
+    Compute p-adic L-series of a modular symbol space corresponding to
+    a  modular abelian surface 
+    This assumes that p||N
+    """
+    phi = ps_modsym_from_simple_modsym_space(space)
+    c1,c2 = phi.completions(p,prec+2)
+    phi1,psi1 = c1
+    phi2,psi2 = c2
+    #print('phi',phi)
+    #print('c1',c1)
+    #phi1p = phi1.p_stabilize_and_lift(p,ap = psi1(ap), M = prec) 
+    phi1p = phi1.lift(p,eigensymbol=True, M = prec) 
+    L1 = pAdicLseries(phi1p)                                     
+    #eps1 = L1.interpolation_factor(psi1(ap))
+    #phi2p = phi2.p_stabilize_and_lift(p,ap = psi2(ap), M = prec) 
+    phi2p = phi2.lift(p,eigensymbol=True, M = prec) 
+    L2  = pAdicLseries(phi2p)  
+    #eps2 = L1.interpolation_factor(psi2(ap))
+    return [L1,L2]#, [eps1,eps2]
+
+def Lvaluerank2(space, p, prec = 5):
+    """
+    Compute special value of p-adic L-series of modular symbol space of
+    weight 2, corresponding to a modular abelian surface of
+    rank 2 and p-adic multiplier.
+    """
+    #Ls, epss = Lseries(space, p, prec=prec)
+    Ls = Lseries(space, p, prec=prec)
+    assert Ls[0][0].valuation() >= prec-1
+    assert Ls[0][1].valuation() >= prec-2
+    assert Ls[1][0].valuation() >= prec-1
+    assert Ls[1][1].valuation() >= prec-2
+    return Ls[0][2]*Ls[1][2], Ls
 
