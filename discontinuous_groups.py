@@ -1,3 +1,5 @@
+from sage.modular.modsym.modsym import ModularSymbols
+from sage.arith.misc import next_prime
 from sage.rings.padics.precision_error import PrecisionError
 from sage.rings.integer_ring import Z as ZZ
 from sage.rings.big_oh import O as big_O
@@ -2070,7 +2072,7 @@ def find_eigenspace_curve(C, N, target_dimension=2, primes_bound=50):
     p = 2
     while p < primes_bound:
         p = next_prime(p)
-        if mod(disc, p) != 0: 
+        if disc % p != 0: 
             Cp = C.change_ring(GF(p))
             Cppoly = Cp.frobenius_polynomial()
             candidates = [c for c in candidates if c.abelian_variety().frobenius_polynomial(p) == Cppoly]
