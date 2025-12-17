@@ -35,7 +35,7 @@ A1, B1, C1 = coeff(fac1)
 A2, B2, C2 = coeff(fac2)
 A3, B3, C3 = coeff(fac3)
 
-N = 50 # truncation level
+N = 30 # truncation level
 rang = 5
 TT.<t1> = PowerSeriesRing(K, 't1', default_prec = N)
 l1 = t1*(1+C1*t1^2)^(-1/2) # be careful with t1: t1 --> 1/(x + A1/2)
@@ -419,7 +419,7 @@ from darmonpoints.util import our_lindep
 
 m = 60
 J = X.jacobian()
-Y = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp=L, ncpus=1)
+Y = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp=L)
 Y.initialize_groups(m)
 
 Div = Divisors(L.cartesian_product(L))
@@ -435,30 +435,12 @@ our_lindep(Y.periods(m).row(0).apply_map(lambda x : x.log(0)).apply_map(lambda x
 our_lindep(Y.periods(m).row(1).apply_map(lambda x : x.log(0)).apply_map(lambda x : x.trace()/x.parent().degree()).list() + [ans[1].log(0)]) # [-1, -1, 3]
 
 
-
-### 
-# L : (Cp^x)^2/Lattice  --> (Cp^x)^2 / ZZ^2 --> Cp^2
-#  We want the two-dimensional analogue to log_q() for elliptic curves (sending Tate parameter to 0)
-# log_q(x) =  log(x) - ord(x) (log(q) / ord(q)) if x = p^n x', q=up^r, 0 = log_q(u) + r log_q(p); log_q(p) = - log(u) / r
-# Linv = log() *  ord()^-1
-# L(xx) = log(xx) - Linv  * ord(xx)
-# If xx = (p1, p2), then log(xx) = (log(p1), log(p2)), ord(xx) = (ord(p1), ord(p2))
-# and L(xx) = (log(p1), log(p2)) - Linv * (ord(p1), ord(p2))
-def L(Y, v):
-    Pmat = Y.periods(m)
-    Pmat = Pmat.apply_map(lambda x : x.trace() / x.parent().degree())
-    Plog = Pmat.apply_map(lambda x : x.log(0))
-    Pord = Pmat.apply_map(lambda x : x.valuation())
-    vlog = v.apply_map(lambda x : (x.trace() / x.parent().degree()).log(0))
-    vord = v.apply_map(lambda x : (x.trace() / x.parent().degree()).valuation())
-    return vlog - Plog * ~Pord * vord
-
 # abelian integrals
 xR_values = [-9, -4, 6] #, -1, 4, 9]
 Rlist = [(K(xR),K(f(xR)).sqrt()) for xR in xR_values]
 S1list = [(K(xR + 5^2),K(f(xR + 5^2)).sqrt()) for xR in xR_values] # Points which are close to those in Rlist
 for R, S in zip(Rlist, S1list):
-    if not (S[1] - R[1]).valuation() >= 1:
+    if (S[1] - R[1]).valuation() < 1:
         S[1] = -S[1]
 S2list = [(x[0], -x[1]) for x in Rlist] # Negative of points in Rlist
 
@@ -474,19 +456,16 @@ for R, S in zip(Rlist, S2list):
         path[i] = path[i] - 2/3*per1[i] + 1/3*per2[i]
     vec2_list.append(vector(path).apply_map(lambda x : (x.trace()/x.parent().degree())))
 
-newvec_list = []
-for R, S in zip(Rlist + Rlist, S1list + S2list):
-    Dl = Div([(1, R), (-1,S)]).apply_map(lambda x : Y.lift_to_Omega(Y.iso(x),m))
-    newvec = vector([Y.W.u_function(g, m, z=Dl).log(0) for g in gens])
-    newvec_list.append(newvec.apply_map(lambda x : (x.trace()/x.parent().degree())))
-
+newvec_list = [Y.abelian_integral(Div([(1, R), (-1, S)]), m) for R, S in zip(Rlist + Rlist, S1list + S2list)]
 newvec1_list = newvec_list[:len(Rlist)]
 newvec2_list = newvec_list[len(Rlist):]
 
 Omega = Matrix(vec1_list) #([o[0] for o in vec1_list])
-N = Matrix(newvec1_list)
+N = Matrix(newvec1_list) #([o[0] for o in newvec1_list])
 coeffs = N.solve_right(Omega)
 print((N * coeffs - Omega).apply_map(lambda x : x.valuation()).list()) # should be 0
+# This means that N * coeffs = Omega
 
-periods = (Matrix(newvec2_list) * coeffs - Matrix(vec2_list)).apply_map(lambda x : x.add_bigoh(8))
-our_lindep([periods[0,0]] + Y.periods(m).row.apply_map(lambda x : x.log(0).trace() / x.parent().degree()).list()) ## Doesn't work???
+Omega2 = Matrix(vec2_list)
+N2 = Matrix(newvec2_list)
+print((N2 * coeffs - Omega2).apply_map(lambda x : x.valuation()).list())
