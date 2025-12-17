@@ -345,11 +345,11 @@ def fixed_pts(f, min_prec):
                     gens = fixed_points_to_gens([b0, a1, b1])
                 else:
                     gens = fixed_points_to_gens([b0, a1, b1 + pi^(vb1 + l + 1)]) # to avoid division by 0 in theta
-                theta_b1 = theta(gens, b1, v1 + l)
+                theta_b1 = theta(gens, v1 + l, z=b1)
                 if (theta_b1 - r2).valuation() >= v1 + l + 1: # starting at v1 + 2
-                    theta_a1 = theta(gens, a1, v1 + l)
+                    theta_a1 = theta(gens, v1 + l, z=a1)
                     if (theta_a1 - r1).valuation() >= v1 + l + 1: # starting at v1 + 2
-                        theta_b0 = theta(gens, b0, v0 + l)
+                        theta_b0 = theta(gens, v0 + l, z=b0)
                         if (theta_b0 - r0).valuation() >= v0 + l + 1: # starting at v0 + 2
                             b0_init = b0
                             a1_init = a1
@@ -377,11 +377,11 @@ def fixed_pts(f, min_prec):
                     a1 = a1_init + a1_nc*pi^(va1 + l) # starting at va1 + 1
                     b1 = b1_init + b1_nc*pi^(vb1 + l) # starting at vb1 + 1
                     gens = fixed_points_to_gens([b0,a1,b1])
-                    theta_b1 = theta(gens, b1, v2 + l)
+                    theta_b1 = theta(gens, v2 + l, z=b1)
                     if (theta_b1 - r2).valuation() >= v2 + l + 1: # starting at v2 + 2
-                        theta_a1 = theta(gens, a1, v1 + l)
+                        theta_a1 = theta(gens, v1 + l, z=a1)
                         if (theta_a1 - r1).valuation() >= v1 + l + 1: # starting at v1 + 2
-                            theta_b0 = theta(gens, b0, v0 + l)
+                            theta_b0 = theta(gens, v0 + l, z=b0)
                             if (theta_b0 - r0).valuation() >= v0 + l + 1: # starting at v0 + 2
                                 b0_init = b0
                                 a1_init = a1
@@ -526,6 +526,7 @@ def local_cyclotomic_hom(x):
 
 # The code we wrote together
 def find_initial_points_highgenus(rlist, K=None, m=1):
+    rlist = list(rlist)
     verbose('Entering find_initial_points_highgenus')
     if K is None:
         K = rlist[0].parent()
@@ -541,17 +542,19 @@ def find_initial_points_highgenus(rlist, K=None, m=1):
                 break
             for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
                 num_tries += 1
-                # alist = [ai1 * pi**m + j * pi**(m+1) for j, ai1 in enumerate(a1list)]
-                alist = [ai1 * pi**m for j, ai1 in enumerate(a1list)]
-                # blist = [bi1 * pi**m + j * pi**(m+1) for j, bi1 in enumerate(b1list,start=genus)]
-                blist = [bi1 * pi**m for j, bi1 in enumerate(b1list,start=genus)]
+                alist = [ai1 * pi**m + j * pi**(m+1) for j, ai1 in enumerate(a1list)]
+                # alist = [ai1 * pi**m for j, ai1 in enumerate(a1list)]
+                blist = [bi1 * pi**m + j * pi**(m+1) for j, bi1 in enumerate(b1list,start=genus)]
+                # blist = [bi1 * pi**m for j, bi1 in enumerate(b1list,start=genus)]
                 ablist = [pi**(m+1)] + alist + blist
                 try:
                     gens = fixed_points_to_gens(ablist)
                     r2list = (theta(gens, m=z.valuation()+m+1, z=z, max_length=z.valuation()+m+1) for z in reversed(ablist))
+                    # print(f'{r2list = }')
                     if all(r1.is_equal_to(r2, r1.valuation()+m+1) for r1, r2 in zip(reversed(rlist), r2list)):
                         poss_init_pts.append(ablist)
-                except (ValueError, ZeroDivisionError, PrecisionError):
+                except (ValueError, ZeroDivisionError, PrecisionError) as e:
+                    # print(f'Error occurred: {e}')
                     continue
                 # r10 = [str(o.add_bigoh(2)) for o in rlist]
                 # r20 = [str(o.add_bigoh(2)) for o in r2list]
@@ -1556,6 +1559,29 @@ class MumfordCurve(SageObject):
             _ = ~mdet
         except PrecisionError:
             raise ValueError(f'Lambda-invertibility condition fails {mdet =}')
+
+    ### 
+    # L : (Cp^x)^2/Lattice  --> (Cp^x)^2 / ZZ^2 --> Cp^2
+    #  We want the two-dimensional analogue to log_q() for elliptic curves (sending Tate parameter to 0)
+    # log_q(x) =  log(x) - ord(x) (log(q) / ord(q)) if x = p^n x', q=up^r, 0 = log_q(u) + r log_q(p); log_q(p) = - log(u) / r
+    # Linv = log() *  ord()^-1
+    # L(xx) = log(xx) - Linv  * ord(xx)
+    # If xx = (p1, p2), then log(xx) = (log(p1), log(p2)), ord(xx) = (ord(p1), ord(p2))
+    # and L(xx) = (log(p1), log(p2)) - Linv * (ord(p1), ord(p2))
+    # The choice of branch of log does not affect the output
+    def abelian_integral(self, D, m):
+        rho = lambda x : x.log(0)
+        Dl = D.apply_map(lambda x : self.lift_to_Omega(self.iso(x),m))
+        Pmat = self.periods(m)
+        gens = self.W.generators()
+        v = vector([self.W.u_function(g, m, z=Dl) for g in gens])
+        Pmat = Pmat.apply_map(lambda x : x.trace() / x.parent().degree())
+        Plog = Pmat.apply_map(rho)
+        Pord = Pmat.apply_map(lambda x : x.valuation())
+        v = v.apply_map(lambda x : x.trace() / x.parent().degree())
+        vlog = v.apply_map(rho)
+        vord = v.apply_map(lambda x : x.valuation())
+        return vlog - Plog * ~Pord * vord
 
     def local_height(self, D, E, m, rho, **kwargs):
         r'''
