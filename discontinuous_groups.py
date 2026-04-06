@@ -525,41 +525,39 @@ def local_cyclotomic_hom(x):
         return None
 
 # The code we wrote together
-def find_initial_points_highgenus(rlist, K=None, m=1):
+def find_initial_points_highgenus(rlist, K=None, mvec=None, initial_try=0):
     rlist = list(rlist)
     verbose('Entering find_initial_points_highgenus')
     if K is None:
         K = rlist[0].parent()
     pi = K.uniformizer()
-    residues = [o.lift_to_precision() for o in K.residue_system()]
+    residues = [o.lift_to_precision() for o in K.residue_system() if o != 0]
     genus = ZZ((ZZ(len(rlist)) + 1) / 2)
+    if mvec is None:
+        mvec = [1 for _ in range(2*genus - 1)]
+    m = 0
     poss_init_pts = []
     num_tries = 0
     while len(poss_init_pts) == 0:
-        print('m =',m)
-        for a1list in tqdm(cartesian_product_iterator([residues for _ in range(genus - 1)])):
+        print('m = ',m, 'mvec = ', mvec)
+        for a1list in tqdm(cartesian_product_iterator([residues for _ in range(2*genus - 1)])):
             if len(poss_init_pts) > 0:
                 break
-            for b1list in cartesian_product_iterator([residues for _ in range(genus - 1)]):
-                num_tries += 1
-                alist = [ai1 * pi**m + j * pi**(m+1) for j, ai1 in enumerate(a1list)]
-                # alist = [ai1 * pi**m for j, ai1 in enumerate(a1list)]
-                blist = [bi1 * pi**m + j * pi**(m+1) for j, bi1 in enumerate(b1list,start=genus)]
-                # blist = [bi1 * pi**m for j, bi1 in enumerate(b1list,start=genus)]
-                ablist = [pi**(m+1)] + alist + blist
-                try:
-                    gens = fixed_points_to_gens(ablist)
-                    r2list = (theta(gens, m=z.valuation()+m+1, z=z, max_length=z.valuation()+m+1) for z in reversed(ablist))
-                    # print(f'{r2list = }')
-                    if all(r1.is_equal_to(r2, r1.valuation()+m+1) for r1, r2 in zip(reversed(rlist), r2list)):
-                        poss_init_pts.append(ablist)
-                except (ValueError, ZeroDivisionError, PrecisionError) as e:
-                    # print(f'Error occurred: {e}')
-                    continue
-                # r10 = [str(o.add_bigoh(2)) for o in rlist]
-                # r20 = [str(o.add_bigoh(2)) for o in r2list]
-                # if Counter(r10) == Counter(r20):
-                #    poss_init_pts.append(ablist)
+            num_tries += 1
+            if num_tries < initial_try:
+                continue
+            ablist = [ai1 * pi**(m+mi) + j * pi**(m+mi+1) for j, (ai1, mi) in enumerate(zip(a1list, mvec))]
+            # [c0 * pi^3, c1 * pi, c2 * pi, ...]
+            try:
+                gens = fixed_points_to_gens(ablist)
+                # DEBUG: max_length used to be one more, but this seems to work as well (and Enis supports it)
+                r2list = (theta(gens, m=z.valuation()+m+1, z=z, max_length=z.valuation()+m) for z in reversed(ablist))
+                # print(f'{r2list = }')
+                if all(r1.is_equal_to(r2, r1.valuation()+m+1) for r1, r2 in zip(reversed(rlist), r2list)):
+                    poss_init_pts.append(ablist)
+            except (ValueError, ZeroDivisionError, PrecisionError) as e:
+                # print(f'Error occurred: {e}')
+                continue
         verbose(f'{num_tries = }')
         m += 1
     verbose(f'Computed {len(poss_init_pts)} initial points')
@@ -777,7 +775,8 @@ class MumfordCurve(SageObject):
     OOps
     !!!!
     '''
-    def __init__(self, pol, base = None, initial_fixed_points = None, Cp = None, **kwargs):
+    def __init__(self, pol, base = None, Cp = None, **kwargs):
+        initial_fixed_points = kwargs.get('initial_fixed_points', None)
         fixed_points_file = kwargs.pop('fixed_points_file', None)
         if isinstance(pol, list):
             K = base if base is not None else pol[0].parent()
@@ -819,6 +818,16 @@ class MumfordCurve(SageObject):
         c3 = K(ans[-1]).abs() < 1
         if not (c1 and c2 and c3):
             raise ValueError(f'Polynomial has roots in wrong position {c1 = }, {c2 = }, {c3 = }. Valuations = {[o.valuation() for o in ans]}')
+        # DEBUG: this is to test Enis' idea
+        val_condition = kwargs.get('val_condition', None)
+        if val_condition is not None:
+            if K(ans[-1]).valuation() != val_condition:
+                verbose(f'val_condition not passed, {K(ans[-1]).valuation()}')
+                raise ValueError('Does not pass condition on last valuation')
+            else:
+                verbose(f'val_condition satisfied')
+        # END DEBUG
+        
         self._base_field = K
         self._roots = tuple([K(o) for o in ans])
         self._max_prec = min(K.precision_cap(), min((o.precision_absolute() for o in self._roots)))
@@ -850,7 +859,8 @@ class MumfordCurve(SageObject):
         if initial_fixed_points is None:
             fixed_points_index = kwargs.pop('fixed_points_index',0)
             if len(self._roots) > 3:
-                ifp = find_initial_points_highgenus(self._roots, K)[fixed_points_index]
+                mvec = tuple(K(o).valuation() for o in ans)
+                ifp = find_initial_points_highgenus(self._roots, K, mvec)[fixed_points_index]
                 fixed_points_prec = tuple([o.valuation() for o in ifp])
                 initial_fixed_points = tuple([K(o) for o in ifp])
             else:
@@ -859,30 +869,55 @@ class MumfordCurve(SageObject):
         else:
             initial_fixed_points = tuple([K(o) for o in initial_fixed_points])
             fixed_points_prec = tuple([o.valuation() for o in initial_fixed_points])
-            gens_Gamma = fixed_points_to_gens(initial_fixed_points)
-            sg = self.sg(gens_Gamma)
-            self.gens_W = [si * sg for si in gens_Gamma if si != sg]
-            self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
-            balls = self.W.balls()
-            if any(b.radius not in ZZ for b in balls.values()):
-                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
-                _ = self.W.balls()
-            self._fixed_points = initial_fixed_points
-
+        gens_Gamma = fixed_points_to_gens(initial_fixed_points)
+        sg = self.sg(gens_Gamma)
+        self.gens_W = [si * sg for si in gens_Gamma if si != sg]
+        balls = None
+        # self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+        initialize_W = kwargs.get('initialize_W', False)
+        if initialize_W:
+            self.initialize_W(initial_fixed_points)
         verbose(f'{fixed_points_prec = }')
         self._fixed_points_prec = fixed_points_prec
         self._fixed_points = initial_fixed_points
         if fixed_points_file is not None:
             self.save(fixed_points_file)
 
-    def iso(self, xieta):
-        K = self.base_field()
-        a, b, c, d, e2, deg = self.isodata
-        try:
-            ee = K(e2).sqrt()
-        except NotImplementedError:
-            raise TypeError(f'The element {K(e2)} has no square root in {K}')
-        return ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))
+    def initialize_W(self, initial_fixed_points=None):
+        if initial_fixed_points is None:
+            initial_fixed_points = self._fixed_points
+        gens_Gamma = fixed_points_to_gens(initial_fixed_points)
+        sg = self.sg(gens_Gamma)
+        self.gens_W = [si * sg for si in gens_Gamma if si != sg]
+        self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+        balls = self.W.balls()
+        if any(b.radius not in ZZ for b in balls.values()):
+            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            _ = self.W.balls()
+
+
+    def iso(self, xieta, isodata=None):
+        if isodata is None:
+            isodata = self.isodata
+        if len(xieta) == 2 or len(xieta) == 3 and xieta[2] != 0:
+            xieta[0] /= xieta[2]
+            xieta[1] /= xieta[2]
+            K = self.base_field()
+            a, b, c, d, e2, deg = isodata
+            try:
+                ee = K(e2).sqrt()
+            except NotImplementedError:
+                raise TypeError(f'The element {K(e2)} has no square root in {K}')
+            ans = ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))
+            return ans if len(xieta) == 2 else (ans[0], ans[1], 1)
+        else:
+            K = self.base_field()
+            a, b, c, d, e2, deg = isodata
+            try:
+                ee = K(e2).sqrt()
+            except NotImplementedError:
+                raise TypeError(f'The element {K(e2)} has no square root in {K}')
+            return ((a*xieta[0] + b*xieta[2]), (ee * xieta[1]), (c*xieta[0] + d*xieta[2]))
 
     def _repr_(self):
         K = self.base_field()
