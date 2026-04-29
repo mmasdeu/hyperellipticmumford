@@ -726,11 +726,11 @@ def improve_parallel(i0):
                     G = None
 
         try:
-            verbose('Evaluating theta...')
+            # verbose('Evaluating theta...')
             vals = (Cp(Th(Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
             minvals = ((Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
             test = all(v >= minv for v, minv in zip(vals, minvals))
-            verbose('..done')
+            # verbose('..done')
         except (PrecisionError, ZeroDivisionError):
             continue
         if test:
@@ -1700,8 +1700,10 @@ class MumfordCurve(SageObject):
             D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
             E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])
             return self.local_height(D, E, m, rho, **kwargs)
-        D = D.apply_map(lambda x : self.iso(x))
-        E = E.apply_map(lambda x : self.iso(x))
+        apply_iso = kwargs.get('apply_iso', True)
+        if apply_iso:
+            D = D.apply_map(lambda x : self.iso(x))
+            E = E.apply_map(lambda x : self.iso(x))
         gens = tuple(kwargs.get('gens', self.W.generators()))
         P = self.periods(m, gens=gens)
         mat = P.apply_map(lambda x : rho(x.lift_to_precision()))

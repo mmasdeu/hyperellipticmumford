@@ -26,7 +26,7 @@ X.initialize_groups(prec//2) # Works
 from discontinuous_groups import *
 set_verbose(1)
 p = 3
-m = 40
+m = 60
 prec = 80
 L.<a> = Qq(p^2,prec)
 x = polygen(L)
@@ -50,35 +50,7 @@ oo2 = X.iso([Cp(1),Cp(-1),Cp(0)])[:2]
 
 Div = Divisors(Cp.cartesian_product(Cp))
 
-def local_height(self, D, E, m, rho, **kwargs):
-    # Allow for old list format
-    if type(D) is list and type(E) is list:
-        assert len(D) == 2 and len(E) == 2
-        Kdep = D[0][1].parent() # parent of y-coordinate
-        Div = Divisors(K.cartesian_product(K))
-        D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
-        E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])
-        return self.local_height(D, E, m, rho, **kwargs)
-    # D = D.apply_map(lambda x : self.iso(x))
-    # E = E.apply_map(lambda x : self.iso(x))
-    gens = tuple(kwargs.get('gens', self.W.generators()))
-    P = self.periods(m, gens=gens)
-    mat = P.apply_map(lambda x : rho(x.lift_to_precision()))
-    self.check_lambda_invertibility(m, rho, mat=mat)
-    assert D.degree() == 0
-    assert E.degree() == 0
+D1 = Div(P) - Div(oo1)
+D2 = Div(Q) - Div(oo2)
 
-    Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())
-    El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())
-    v1 = vector([rho(self.W.u_function(g, m, z=Dl, **kwargs).lift_to_precision()) for g in gens])
-    verbose(f'{v1 = }', level=1)
-    v2 = vector([rho(self.W.u_function(g, m, z=El, **kwargs).lift_to_precision()) for g in gens])
-    verbose(f'{v2 = }', level=1)
-    first = rho(self.W.theta(m, z=Dl, a=El, **kwargs).lift_to_precision())
-    second = v1 * ~mat * v2
-    verbose(f'{first = }', level=1)
-    verbose(f'{second = }', level=1)
-    ans = first - second
-    return ans
-
-ht = local_height(X, Div(P)-Div(oo1), Div(Q)-Div(oo2), m, local_cyclotomic_hom)
+ht = X.local_height(D1, D2, m, local_cyclotomic_hom, apply_iso = False)
