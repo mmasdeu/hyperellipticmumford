@@ -12,7 +12,8 @@ m = 15
 x = polygen(K)
 pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 
-X = MumfordCurve(pol, L)
+#X = MumfordCurve(pol, L)
+X = MumfordCurve_from_polynomial(pol.change_ring(L), base=L, Cp = L, ncpus=1)
 X.initialize_groups(m)
 
 x0 = 7
@@ -36,12 +37,12 @@ y0 = K(pol(x0)).sqrt()
 e = [x0,y0]
 D = [d,e]
 
-ht1 = X.height(D, E1, m, local_cyclotomic_hom)
-ht2 = X.height(E1, D, m, local_cyclotomic_hom)
+ht1 = X.local_height(D, E1, m, local_cyclotomic_hom)
+ht2 = X.local_height(E1, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
 htDE1 = ht1
-ht1 = X.height(D, E2, m, local_cyclotomic_hom)
-ht2 = X.height(E2, D, m, local_cyclotomic_hom)
+ht1 = X.local_height(D, E2, m, local_cyclotomic_hom)
+ht2 = X.local_height(E2, D, m, local_cyclotomic_hom)
 assert ht1 == ht2
 htDE2 = ht1
 

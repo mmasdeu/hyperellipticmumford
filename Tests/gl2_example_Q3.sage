@@ -34,7 +34,7 @@ can_div2 = Div((s2,t2)) + Div((s2,-t2))
 
 Cp.<t> = L.extension(x^2-p)
 X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp)
-m = 10
+m = 15
 X.initialize_groups(m)
 
 # For the regulator, we need the following heights:
@@ -47,7 +47,7 @@ h1 = X.local_height((D1 - can_div1), (D1minus - can_div2), m, local_cyclotomic_h
 h2 = X.local_height((D1 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom)
 h3 = X.local_height((D2 - can_div1), (D2minus - can_div2), m, local_cyclotomic_hom)
 
-htest = X.height_list((D1 - D2), (can_div1 - can_div2), m, local_cyclotomic_hom)
+htest = X.local_height((D1 - D2), (can_div1 - can_div2), m, local_cyclotomic_hom)
 F = lambda x : (x - s1) / (x - s2)
 eps = local_cyclotomic_hom(prod(F(P[0])**n for P, n in (D1 - D2)))
 print(htest / eps) # Should be very close to 1
