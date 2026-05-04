@@ -899,9 +899,10 @@ class MumfordCurve(SageObject):
     def iso(self, xieta, isodata=None):
         if isodata is None:
             isodata = self.isodata
-        if len(xieta) == 2 or len(xieta) == 3 and xieta[2] != 0:
-            xieta[0] /= xieta[2]
-            xieta[1] /= xieta[2]
+        if len(xieta) == 2 or (len(xieta) == 3 and xieta[2] != 0):
+            if len(xieta) == 3:
+                xieta[0] /= xieta[2]
+                xieta[1] /= xieta[2]
             K = self.base_field()
             a, b, c, d, e2, deg = isodata
             try:
@@ -1120,11 +1121,11 @@ class MumfordCurve(SageObject):
 
     def fixed_points(self, m=-1):
         K = self.base_field()
-        naive = False
+        naive = True
         aggressive = False
         while min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points) < m:
-            if min(self._fixed_points_prec) > 8 and not naive:
-                aggressive = False # DEBUG
+            if min(self._fixed_points_prec) > 10 and not naive:
+                aggressive = True # DEBUG
             else:
                 aggressive = False
             try:
