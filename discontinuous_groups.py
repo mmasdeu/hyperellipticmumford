@@ -1125,7 +1125,7 @@ class MumfordCurve(SageObject):
         aggressive = False
         while min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points) < m:
             if min(self._fixed_points_prec) > 10 and not naive:
-                aggressive = True # DEBUG
+                aggressive = False # DEBUG
             else:
                 aggressive = False
             try:
