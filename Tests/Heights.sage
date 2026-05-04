@@ -11,7 +11,8 @@ pol = x*(x-1)*(x+5)*(x-125)*(x-195) # Modified sign from Kadziela
 Div = Divisors(K.cartesian_product(K))
 
 tt = walltime()
-X = MumfordCurve(pol, base=K, Cp=Cp, ncpus=32, fixed_points_file='testheights.sobj')
+#X = MumfordCurve(pol, base=K, Cp=Cp, ncpus=32, fixed_points_file='testheights.sobj')
+X = MumfordCurve_from_polynomial(pol.change_ring(K), base=K, Cp = Cp, ncpus=1)
 X.initialize_groups(m)
 print(f'Time = {walltime(tt)}')
 
