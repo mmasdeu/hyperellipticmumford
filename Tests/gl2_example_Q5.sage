@@ -2,7 +2,7 @@
 from discontinuous_groups import *
 
 p = 5
-m = 80
+m = 40
 prec = 120
 x = polygen(QQ)
 f = -351*x^6 + 918*x^5 - 837*x^4 + 394*x^3 - 119*x^2 + 20*x
@@ -11,10 +11,8 @@ J = Jacobian(C)
 P1 = (x^2 - 2/3*x + 1/9, 2*x - 5/3)
 P2 = (x^2 - 11/15*x + 1/30, -189/50*x + 26/25)
 L = Qp(p, prec)
-Cp.<t> = L.extension(x^2-p)
 
-
-X = MumfordCurve_from_polynomial(f, base=L, Cp = Cp, ncpus =1)
+X = MumfordCurve_from_polynomial(f, base=L, ncpus =1)
 X.initialize_groups(m)
 
 index = 4

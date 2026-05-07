@@ -253,9 +253,10 @@ def our_sqrt(xx,K = None,return_all = False):
         ans = [ans, -ans]
     return ans
 
-def find_good_model(F, to_inf, to_zero, to_one):
+def find_good_model(F, to_inf, to_zero, to_one, base = None):
+    if base is None:
+        base = F.parent().base_ring()
     deg = F.degree()
-    K = F.parent().base_ring()
     if to_inf == Infinity:
         m = matrix(2,2,[1, -to_zero, 0, to_one - to_zero])
     else:
@@ -270,7 +271,11 @@ def find_good_model(F, to_inf, to_zero, to_one):
     e2 = 1 / Fm.leading_coefficient()
     monic_ans = e2 * Fm
     assert monic_ans.leading_coefficient() == 1
-    isodata = (aa, bb, cc, dd, e2, deg)
+    try:
+        ee = base(base(e2).sqrt())
+    except NotImplementedError:
+        raise NotImplementedError(f'The element {base(e2)} has no square root in {base}')    
+    isodata = (aa, bb, cc, dd, ee, deg)
     return monic_ans, isodata
 
 def enumerate_group_elements_involutions(V, length):
@@ -727,8 +732,8 @@ def improve_parallel(i0):
 
         try:
             # verbose('Evaluating theta...')
-            vals = (Cp(Th(Cp(x), recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
-            minvals = ((Cp(o).valuation() // k + (ell + 1) ) for o in rroots)
+            vals = ((Cp(1) * Th(Cp(1) * x, recursive=False)-r).valuation() // k for x, r in zip(reversed(new_fixed_points), rroots))
+            minvals = (((Cp(1) * o).valuation() // k + (ell + 1) ) for o in rroots)
             test = all(v >= minv for v, minv in zip(vals, minvals))
             # verbose('..done')
         except (PrecisionError, ZeroDivisionError):
@@ -903,21 +908,11 @@ class MumfordCurve(SageObject):
             if len(xieta) == 3:
                 xieta[0] /= xieta[2]
                 xieta[1] /= xieta[2]
-            K = self.base_field()
-            a, b, c, d, e2, deg = isodata
-            try:
-                ee = K(e2).sqrt()
-            except NotImplementedError:
-                raise TypeError(f'The element {K(e2)} has no square root in {K}')
+            a, b, c, d, ee, deg = isodata
             ans = ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))
             return ans if len(xieta) == 2 else (ans[0], ans[1], 1)
         else:
-            K = self.base_field()
-            a, b, c, d, e2, deg = isodata
-            try:
-                ee = K(e2).sqrt()
-            except NotImplementedError:
-                raise TypeError(f'The element {K(e2)} has no square root in {K}')
+            a, b, c, d, ee, deg = isodata
             return ((a*xieta[0] + b*xieta[2]), (ee * xieta[1]), (c*xieta[0] + d*xieta[2]))
 
     def _repr_(self):
@@ -995,7 +990,7 @@ class MumfordCurve(SageObject):
         fp = self._fixed_points
         fp_prec = self._fixed_points_prec
         ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
-        print(f'{ell = }.', end=' ', flush=True)
+        print(f'{ell}.', end=' ', flush=True)
         ans = None
         global par_data
         par_data = {\
@@ -1061,8 +1056,8 @@ class MumfordCurve(SageObject):
         k = Cp(pp).valuation()
         fplist = self._fixed_points
         fp_prec = self._fixed_points_prec
-        ell = 1 + fp_prec[-1] - Cp(self._fixed_points[-1]).valuation() // k
-        print(f'{ell}.', end=' ', flush=True)
+        ell = 1 + fp_prec[-1] - (Cp(1) * self._fixed_points[-1]).valuation() // k
+        print(f'{ell = }.', end=' ', flush=True)
         m = k * max(fp_prec)
         roots = self.roots()
         n = len(fplist)
@@ -1135,7 +1130,7 @@ class MumfordCurve(SageObject):
                 if 'fractional' in str(e):
                     raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
                 else:
-                    print(str(e))
+                    verbose(f'Error during improvement step: {str(e)}')
                 aggressive = False
                 continue
             except (PrecisionError, ZeroDivisionError) as e:
@@ -1298,17 +1293,27 @@ class MumfordCurve(SageObject):
         Returns c such that H^2 = c f(F)
         '''
         pol = self.polynomial()
+        if m is None:
+            m = min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points)
         z = kwargs.pop('z', None)
         if z is None:
             z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
             pvalue = pol(self.F_fc(z,m,a,b))
-            while pvalue.valuation() != 0:
+            val = pvalue.valuation()
+            ans = self.H_fc(z,m, **kwargs)**2 / pvalue
+            while ans.precision_relative() < m:
+                verbose(f'Adjusting z for scaling factor, {val = }',level=2)
                 z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
                 pvalue = pol(self.F_fc(z,m,a,b))
+                val = pvalue.valuation()
+                ans = self.H_fc(z,m, **kwargs)**2 / pvalue
         else:
             z = self.W.to_fundamental_domain(z)[0]
             pvalue = pol(self.F_fc(z,m,a,b))
-        return self.H_fc(z,m, **kwargs)**2 / pvalue
+            val = pvalue.valuation()
+            verbose(f'Using given z for scaling factor, valuation = {val}', level=2)
+            self.H_fc(z,m, **kwargs)**2 / pvalue
+        return ans
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
@@ -1777,7 +1782,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             to_inf = Infinity
             to_zero, to_one = S
             try:
-                newpol, isodata = find_good_model(f.change_ring(base), to_inf, to_zero, to_one)
+                newpol, isodata = find_good_model(f.change_ring(base), to_inf, to_zero, to_one, base=base)
             except NotImplementedError as e:
                 print(f'Skipping {sigma} : {e}')
                 continue
@@ -1793,7 +1798,7 @@ def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
             S = sigma(S0)
             to_inf, to_zero, to_one = S
             try:
-                newpol, isodata = find_good_model(f, to_inf, to_zero, to_one)
+                newpol, isodata = find_good_model(f.change_ring(base), to_inf, to_zero, to_one, base=base)
             except NotImplementedError as e:
                 print(f'Skipping {sigma} : {e}')
                 continue
