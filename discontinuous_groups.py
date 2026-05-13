@@ -1057,7 +1057,7 @@ class MumfordCurve(SageObject):
         fplist = self._fixed_points
         fp_prec = self._fixed_points_prec
         ell = 1 + fp_prec[-1] - (Cp(1) * self._fixed_points[-1]).valuation() // k
-        print(f'{ell = }.', end=' ', flush=True)
+        print(f'{ell}.', end=' ', flush=True)
         m = k * max(fp_prec)
         roots = self.roots()
         n = len(fplist)
@@ -1306,13 +1306,16 @@ class MumfordCurve(SageObject):
                 z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
                 pvalue = pol(self.F_fc(z,m,a,b))
                 val = pvalue.valuation()
-                ans = self.H_fc(z,m, **kwargs)**2 / pvalue
+                try:
+                    ans = self.H_fc(z,m, **kwargs)**2 / pvalue
+                except PrecisionError:
+                    continue
         else:
             z = self.W.to_fundamental_domain(z)[0]
             pvalue = pol(self.F_fc(z,m,a,b))
             val = pvalue.valuation()
             verbose(f'Using given z for scaling factor, valuation = {val}', level=2)
-            self.H_fc(z,m, **kwargs)**2 / pvalue
+            ans = self.H_fc(z,m, **kwargs)**2 / pvalue
         return ans
 
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
