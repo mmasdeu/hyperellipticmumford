@@ -438,16 +438,32 @@ our_lindep(Y.periods(m).row(1).apply_map(lambda x : x.log(0)).apply_map(lambda x
 # abelian integrals
 xR_values = [-9, -4, 6] #, -1, 4, 9]
 Rlist = [(K(xR),K(f(xR)).sqrt()) for xR in xR_values]
-S1list = [(K(xR + 5^2),K(f(xR + 5^2)).sqrt()) for xR in xR_values] # Points which are close to those in Rlist
+S1list = [(K(xR + 5^2),K(f(xR + 5^2)).sqrt()) for xR in xR_values] 
 for R, S in zip(Rlist, S1list):
     if (S[1] - R[1]).valuation() < 1:
         S[1] = -S[1]
-S2list = [(x[0], -x[1]) for x in Rlist] # Negative of points in Rlist
 
 vec1_list = []
 for R, S in zip(Rlist, S1list):
-    newvec = vector([Int_vplus(i,S,R) for i in range(2)])
+    newvec = vector([Int_vplus(i,S,R) for i in range(2)]) # Very tiny integrals
     vec1_list.append(vector(newvec).apply_map(lambda x : x.trace()/x.parent().degree()))
+
+newvec1_list = [Y.abelian_integral(Div([(1, R), (-1, S)]), m) for R, S in zip(Rlist, S1list)] # Very tiny
+
+Omega = Matrix(vec1_list) #([o[0] for o in vec1_list]) # 3 x 2 matrix
+N = Matrix(newvec1_list) #([o[0] for o in newvec1_list]) # 3 x 2 matrix
+coeffs = N.solve_right(Omega) # coeffs is a 2 x 2 matrix, the change of basis matrix
+print((N * coeffs - Omega).apply_map(lambda x : x.valuation()).list()) # should be 0
+# This means that N * coeffs = Omega
+
+# This is the check
+
+# Now points in Rlist are close to points in S1list
+
+## Maybe we should try with points that are not -P, it would look cooler. Only if it's easy, otherwise no need.
+S2list = [(x[0], -x[1]) for x in Rlist] # Negative of points in Rlist
+
+newvec2_list = [Y.abelian_integral(Div([(1, R), (-1, S)]), m) for R, S in zip(Rlist, S2list)] # Opposite points
 
 vec2_list = []
 for R, S in zip(Rlist, S2list):
@@ -455,16 +471,6 @@ for R, S in zip(Rlist, S2list):
     for i in range(2):
         path[i] = path[i] - 2/3*per1[i] + 1/3*per2[i]
     vec2_list.append(vector(path).apply_map(lambda x : (x.trace()/x.parent().degree())))
-
-newvec_list = [Y.abelian_integral(Div([(1, R), (-1, S)]), m) for R, S in zip(Rlist + Rlist, S1list + S2list)]
-newvec1_list = newvec_list[:len(Rlist)]
-newvec2_list = newvec_list[len(Rlist):]
-
-Omega = Matrix(vec1_list) #([o[0] for o in vec1_list])
-N = Matrix(newvec1_list) #([o[0] for o in newvec1_list])
-coeffs = N.solve_right(Omega)
-print((N * coeffs - Omega).apply_map(lambda x : x.valuation()).list()) # should be 0
-# This means that N * coeffs = Omega
 
 Omega2 = Matrix(vec2_list)
 N2 = Matrix(newvec2_list)
