@@ -901,6 +901,13 @@ class MumfordCurve(SageObject):
             _ = self.W.balls()
 
 
+    def divisor_from_projective_point(self, P):
+        P = self.iso(P)
+        assert P[2] != 0
+        P = (P[0] / P[2], P[1] / P[2])
+        return Divisors(self.Cp.cartesian_product(self.Cp))(P)
+        
+
     def iso(self, xieta, isodata=None):
         if isodata is None:
             isodata = self.isodata

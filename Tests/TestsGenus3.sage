@@ -39,18 +39,25 @@ X = MumfordCurve_from_polynomial(f, base=Cp, val_condition=1, initialize_W=False
 X.initialize_groups(m)
 
 # Compute some height pairings
-# P = (0,1)-(1:1:0) 
-# Q = (0,-1)-(1:-1:0)
+# D1 = P=(0,1)-(1:1:0) 
+# D2 = Q=(0,-1)-(1:-1:0)
+
+
 
 ## TODO: implement X.Div() to initialize a divisor from a point in the original model
-P = X.iso([Cp(0),Cp(1), Cp(1)])[:2]
-Q = X.iso([Cp(0),Cp(-1), Cp(1)])[:2]
-oo1 = X.iso([Cp(1),Cp(1),Cp(0)])[:2]
-oo2 = X.iso([Cp(1),Cp(-1),Cp(0)])[:2]
+# X.Div((0:1:1), (1:1:0)) ?
 
-Div = Divisors(Cp.cartesian_product(Cp))
+D1 = X.divisor_from_projective_point((0,1,1)) - X.divisor_from_projective_point((1,1,0))
+D2 = X.divisor_from_projective_point((0,-1,1)) - X.divisor_from_projective_point((1,-1,0))
 
-D1 = Div(P) - Div(oo1)
-D2 = Div(Q) - Div(oo2)
+# P = X.iso([Cp(0),Cp(1), Cp(1)])[:2]
+# Q = X.iso([Cp(0),Cp(-1), Cp(1)])[:2]
+# oo1 = X.iso([Cp(1),Cp(1),Cp(0)])[:2]
+# oo2 = X.iso([Cp(1),Cp(-1),Cp(0)])[:2]
+
+# Div = Divisors(Cp.cartesian_product(Cp))
+
+#D1 = Div(P) - Div(oo1)
+# D2 = Div(Q) - Div(oo2)
 
 ht = X.local_height(D1, D2, m, local_cyclotomic_hom, apply_iso = False)
