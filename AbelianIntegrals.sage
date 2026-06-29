@@ -419,6 +419,8 @@ from darmonpoints.util import our_lindep
 
 m = 60
 J = X.jacobian()
+L0 = K.extension(x^2-p, names='ω')
+L = L0
 Y = MumfordCurve_from_polynomial(f.change_ring(L), base=L, Cp=L)
 Y.initialize_groups(m)
 
