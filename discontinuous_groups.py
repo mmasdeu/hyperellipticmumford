@@ -1620,9 +1620,14 @@ class MumfordCurve(SageObject):
     # If xx = (p1, p2), then log(xx) = (log(p1), log(p2)), ord(xx) = (ord(p1), ord(p2))
     # and L(xx) = (log(p1), log(p2)) - Linv * (ord(p1), ord(p2))
     # The choice of branch of log does not affect the output
-    def abelian_integral(self, D, m):
+    def abelian_integral(self, D, m, apply_iso=True):
         rho = lambda x : x.log(0)
-        Dl = D.apply_map(lambda x : self.lift_to_Omega(self.iso(x),m))
+        if apply_iso:
+            Dl = D.apply_map(lambda x : self.lift_to_Omega(self.iso(x),m))
+        else:
+            Dl = D.apply_map(lambda x : self.lift_to_Omega(x,m))
+        if Dl.degree() != 0:
+            Dl = Dl - Dl.degree() * Dl.parent()([(1, 1)])
         Pmat = self.periods(m)
         gens = self.W.generators()
         v = vector([self.W.u_function(g, m, z=Dl) for g in gens])
