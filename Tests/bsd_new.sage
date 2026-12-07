@@ -85,6 +85,7 @@ Cp = L.extension(u^2 + p, names="u")
 # Local Taawa numbers at 3, 7, and 13 are 16, 8, and 4.
 bsd_data = {"tam": 16 * 8 * 4, "sha": 1, "tors": 4}
 prec = 15
+neron_scale = 1  # recorded Sage normalization of 819.2.a.h
 
 """Compare the coefficient of s^4 with the arithmetic leading term.
 

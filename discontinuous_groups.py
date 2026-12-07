@@ -1626,12 +1626,10 @@ class MumfordCurve(SageObject):
             m = min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points)
         z = kwargs.pop('z', None)
         if z is None:
-            z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
-            pvalue = pol(self.F_fc(z,m,a,b))
-            val = pvalue.valuation()
-            ans = self.H_fc(z,m, **kwargs)**2 / pvalue
-            while ans.precision_relative() < m:
-                verbose(f'Adjusting z for scaling factor, {val = }',level=2)
+            # A random z can land where pvalue is indistinguishable from zero,
+            # so every draw, including the first, goes through the retry loop.
+            ans = None
+            while ans is None or ans.precision_relative() < m:
                 z = self.W.to_fundamental_domain(self.Cp.random_element())[0]
                 pvalue = pol(self.F_fc(z,m,a,b))
                 val = pvalue.valuation()
@@ -1856,10 +1854,9 @@ class MumfordCurve(SageObject):
             verbose('valuation < 0')
             zlist = [(0, 1 + pi * d + pi**2) for d in digits]
             n = 1
-        elif x.valuation() > 0:
-            verbose('valuation > 0')
-            zlist = [(1, pi * d + pi**2) for d in digits]
-            n = 0
+        # No special case for x.valuation() > 0: starting from pi*d + pi**2 caps
+        # the valuation of z at 2, so points deeper in the disc around 0 could
+        # never be reached. The generic start from _possible_slopes handles them.
         elif (x-1).valuation() > 0:
             verbose('x-1 valuation > 0')
             valuation_range = [v for v in valuation_range if v < 0]
@@ -1877,8 +1874,11 @@ class MumfordCurve(SageObject):
         # initial valuation guess from _possible_slopes was off for this point), and
         # blindly adding more digits only multiplies the candidate set by the size of
         # the residue field each round. Bail out with a clear error instead of
-        # growing that set forever.
-        max_stall_rounds = kwargs.pop('max_stall_rounds', 2)
+        # growing that set forever. Near a ramification point of the x-coordinate
+        # map the match only improves every other digit of z, so a converging
+        # branch can stay flat for a few rounds; the limit scales with the
+        # ramification index of Cp (6 for the ramified quadratic Cp of bsd_new).
+        max_stall_rounds = kwargs.pop('max_stall_rounds', 2 * self.Cp.absolute_e() + 2)
         max_candidates = kwargs.pop('max_candidates', 200000)
         best_rval = None
         stall_count = 0
@@ -2193,15 +2193,20 @@ class MumfordCurve(SageObject):
         # Allow for old list format
         if type(D) is list and type(E) is list:
             assert len(D) == 2 and len(E) == 2
-            Kdep = D[0][1].parent() # parent of y-coordinate
+            K = D[0][1].parent() # parent of y-coordinate
             Div = Divisors(K.cartesian_product(K))
             D = Div([(1,tuple(D[0])), (-1, tuple(D[1]))])
             E = Div([(1,tuple(E[0])), (-1, tuple(E[1]))])
             return self.local_height(D, E, m, rho, **kwargs)
         apply_iso = kwargs.get('apply_iso', True)
         if apply_iso:
-            D = D.apply_map(lambda x : self.iso(x))
-            E = E.apply_map(lambda x : self.iso(x))
+            Div = D.parent()
+            new_data = [(n, self.iso(D._ptdict[hP])) for hP, n in D._data.items()]
+            D = Div(new_data)
+            new_data = [(n, self.iso(E._ptdict[hP])) for hP, n in E._data.items()]
+            E = Div(new_data)            
+            # D = D.apply_map(lambda x : self.iso(x))
+            # E = E.apply_map(lambda x : self.iso(x))
         gens = tuple(kwargs.get('gens', self.W.generators()))
         P = self.periods(m, gens=gens)
         mat = P.apply_map(lambda x : rho(x.lift_to_precision()))
