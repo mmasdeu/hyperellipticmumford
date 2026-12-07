@@ -32,9 +32,85 @@ except ModuleNotFoundError:
     tqdm = lambda x,**kwargs : x
 
 from darmonpoints.divisors import Divisors
-from darmonpoints.schottky import SchottkyGroup, test_fundamental_domain
+from darmonpoints.schottky import SchottkyGroup, PreSchottkyGroup, test_fundamental_domain
 from darmonpoints.padicperiods import igusa_clebsch_absolute_from_half_periods
-from darmonpoints.theta import act, word_to_abelian
+from darmonpoints.theta import act, word_to_abelian, ThetaOC
+try:
+    from darmonpoints.util import speed_up_padic_inversion
+except ImportError:
+    speed_up_padic_inversion = lambda K : None
+
+# Maximum depth of the tree used to look for a fundamental domain
+SCHOTTKY_MAX_LEVEL = 8
+
+def schottky_balls(G, max_level=None):
+    r'''
+    Return the balls of a fundamental domain for the SchottkyGroup G, exactly
+    as G.balls() does, but raise a RuntimeError instead of looping forever when
+    the generators of G do not generate a Schottky group (for instance, when
+    they come from a bad approximation to the fixed points).
+
+    PreSchottkyGroup.fundamental_domain keeps enlarging the tree without bound
+    until it finds a fundamental domain, so here we stop after max_level.
+    '''
+    try:
+        return G._balls
+    except AttributeError:
+        pass
+    if max_level is None:
+        max_level = SCHOTTKY_MAX_LEVEL
+    gens = G.generators()
+    # A Schottky group only contains hyperbolic elements, i.e. the roots of
+    # x^2 - tr*x + det have different valuations: 2*v(tr) < v(det)
+    for g in gens:
+        if 2 * g.trace().valuation() >= g.determinant().valuation():
+            raise RuntimeError('Not a Schottky group: some generator is not hyperbolic')
+    try:
+        P = PreSchottkyGroup(G.base_ring(), gens)
+    except (ValueError, PrecisionError) as e:
+        raise RuntimeError(f'Not a Schottky group: {e}')
+    for level in range(2, max_level + 1):
+        verbose(f'Trying {level = }')
+        try:
+            P.construct_tree(level)
+        except (ValueError, PrecisionError) as e:
+            raise RuntimeError(f'Not a Schottky group: {e}')
+        try:
+            good_gens, good_balls, _ = P._fundamental_domain()
+            break
+        except ValueError as e:
+            verbose(str(e))
+    else:
+        raise RuntimeError(f'Could not find a fundamental domain up to level {max_level}: '
+                           'probably not a Schottky group')
+    # From here on, this is the same as SchottkyGroup.balls
+    if all(len(o.Tietze()) == 1 for o in good_gens):
+        balls = {}
+        for j0, gg in enumerate(good_gens):
+            i = gg.Tietze()[0]
+            idx = ZZ(i).sign() * (j0 + 1)
+            balls[i] = good_balls[idx]
+            balls[-i] = good_balls[-idx]
+        G._transformation = list(P.group().gens())
+    else:
+        if G._keep_generators:
+            raise ValueError('Generators are not in good position')
+        G._generators = [P.element_to_matrix(g) for g in good_gens]
+        G._inverse_generators = tuple([o.adjugate() for o in G._generators])
+        balls = good_balls
+        G._transformation = good_gens
+    G._balls = balls
+    return balls
+
+def make_schottky_group(Cp, gens, max_level=None):
+    r'''
+    Same as SchottkyGroup(Cp, gens, keep_generators=False), but raising a
+    RuntimeError (instead of hanging) when gens do not generate a Schottky group.
+    '''
+    G = SchottkyGroup(Cp, gens, keep_generators=False, check=False)
+    balls = schottky_balls(G, max_level)
+    test_fundamental_domain(G.generators(), balls)
+    return G
 from multiprocessing import cpu_count
 from socket import gaierror
 from concurrent import futures
@@ -133,6 +209,7 @@ def theta(gens, m, a=ZZ(0), b=ZZ(1), z=None, max_length=-1):
         raise ValueError('Need to pass a value to z')
     if z is Infinity:
         return 1
+    verbose(f'Computing theta to precision {m}')
     num = 1
     den = 1
     can_stop = False
@@ -290,8 +367,26 @@ def enumerate_group_elements_involutions(V, length):
                 if i != wd[-1]:
                     yield wd + [i], g * v
 
-def all_elements_up_to_length(self, N):
-    return chain(*[self.enumerate_group_elements(i) for i in range(N+1)])
+def enumerate_group_elements(V, Vinv, length):
+    if length == 0:
+        yield [], V[0].parent()(1)
+    elif length == 1:
+        for i, v in enumerate(V, start=1):
+            yield [i], v
+        for i, v in enumerate(Vinv, start=1):
+            yield [-i], v
+    else:
+        for wd, g in enumerate_group_elements(V, Vinv, length - 1):
+            for i, v in enumerate(V, start=1):
+                if i != -wd[-1]:
+                    yield wd + [i], g * v
+            for i, v in enumerate(Vinv, start=1):
+                if i != wd[-1]:
+                    yield wd + [-i], g * v
+
+def all_elements_up_to_length(V, N):
+    Vinv = [V**-1 for V in V]
+    return chain(*[enumerate_group_elements(V, Vinv, i) for i in range(N+1)])
 
 def matrices_equal_to_prec(a,b,n):
     return all((u-v).valuation() >= n for u, v in zip(a.list(), b.list()))
@@ -428,7 +523,19 @@ def find_initial_points(rlist, K=None):
         va1 = v1
         vb1 = v1
 
-        for a1coeff, b1coeff in cartesian_product_iterator([residues, residues]):
+        # With a1 = α π^m, b1 = β π^m we have 2 a1 (1+R) = 4 a1^2 / (a1+b1), and
+        # similarly for b1, so both conditions below only depend on the residues of
+        # α and β (and fail whenever α + β vanishes in the residue field). Filter
+        # in the residue field first: doing the p-adic arithmetic for every pair
+        # is very slow over large extensions.
+        rho1 = (r1 / pi**m).residue()
+        rho2 = (r2 / pi**m).residue()
+        residues_bar = [o.residue() for o in residues]
+        for (a1coeff, b1coeff), (abar, bbar) in zip(cartesian_product_iterator([residues, residues]),
+                                                    cartesian_product_iterator([residues_bar, residues_bar])):
+            sbar = abar + bbar
+            if sbar == 0 or 4 * abar**2 + rho1 * sbar != 0 or 4 * bbar**2 + rho2 * sbar != 0:
+                continue
             a1 = a1coeff * pi**m
             b1 = b1coeff * pi**m
             R = (a1-b1) / (a1+b1)
@@ -717,7 +824,7 @@ def improve_parallel(i0):
         if not naive:
             G = SchottkyGroup(Cp, gens, balls=balls, keep_generators=keep_generators, transformation=transf, parameters=None, check=False)
             try:
-                Bs = G.balls() # This changes generators for G!
+                Bs = schottky_balls(G) # This changes generators for G!
                 if not aggressive:
                     test_fundamental_domain(G.generators(), Bs)
                 Th = G.theta(kt, a=0, b=1, s=sg, improve=True)                
@@ -810,6 +917,8 @@ class MumfordCurve(SageObject):
             self.Cp = K
         else:
             self.Cp = Cp
+        speed_up_padic_inversion(K)
+        speed_up_padic_inversion(self.Cp)
 
         # Make sure that 0 and 1 are roots. We don't evaluate p(1) to avoid a silly bug
         assert pol(0) == sum(pol.coefficients()) == 0
@@ -854,10 +963,10 @@ class MumfordCurve(SageObject):
                 gens_Gamma = fixed_points_to_gens(self._fixed_points)
                 sg = self.sg(gens_Gamma)
                 self.gens_W = [si * sg for si in gens_Gamma if si != sg]
-                self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+                self.W = make_schottky_group(self.Cp, self.gens_W)
                 balls = self.W.balls()
                 if any(b.radius not in ZZ for b in balls.values()):
-                    self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                    self.W = make_schottky_group(self.Cp, self.W.generators()) # DEBUG!
                     _ = self.W.balls()
                 return
             except FileNotFoundError: pass
@@ -894,10 +1003,10 @@ class MumfordCurve(SageObject):
         gens_Gamma = fixed_points_to_gens(initial_fixed_points)
         sg = self.sg(gens_Gamma)
         self.gens_W = [si * sg for si in gens_Gamma if si != sg]
-        self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+        self.W = make_schottky_group(self.Cp, self.gens_W)
         balls = self.W.balls()
         if any(b.radius not in ZZ for b in balls.values()):
-            self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+            self.W = make_schottky_group(self.Cp, self.W.generators()) # DEBUG!
             _ = self.W.balls()
 
 
@@ -921,6 +1030,17 @@ class MumfordCurve(SageObject):
         else:
             a, b, c, d, ee, deg = isodata
             return ((a*xieta[0] + b*xieta[2]), (ee * xieta[1]), (c*xieta[0] + d*xieta[2]))
+
+    def iso_inv(self, xy, isodata=None):
+        if isodata is None:
+            isodata = self.isodata
+        a, b, c, d, ee, deg = isodata
+        x, y = xy
+        xi = (d * x - b)/(-c*x + a)
+        den = (c * xi + d)**(deg // 2)
+        eta = y * den / ee
+        assert self.iso((xi, eta), isodata=isodata) == xy
+        return (xi, eta) if len(xy) == 2 else (xi, eta, 1)
 
     def _repr_(self):
         K = self.base_field()
@@ -1047,7 +1167,7 @@ class MumfordCurve(SageObject):
         self._fixed_points_prec = [o+1 for o in self._fixed_points_prec]
         self.gens_W = deepcopy(gens_W)
         if not naive: # DEBUG, should we do it always?
-            Bs = G.balls() # This changes generators for G!
+            Bs = schottky_balls(G) # This changes generators for G!
             test_fundamental_domain(G.generators(), Bs)
             self.balls = Bs
             self._transformation = G._transformation
@@ -1071,20 +1191,22 @@ class MumfordCurve(SageObject):
         gens_Gamma = fixed_points_to_gens(fplist)
         sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
         gens_W = [si * sg for si in gens_Gamma if si != sg]
-        all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
         old_fixed_points = vector(K, fplist)
         if aggressive:
             balls = self.balls
         else:
             balls = None
         if not naive:
-            G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=False, transformation=None, parameters=None, check=True)
+            if balls is None:
+                G = make_schottky_group(Cp, gens_W)
+            else:
+                G = SchottkyGroup(Cp, gens_W, balls=balls, keep_generators=False, transformation=None, parameters=None, check=True)
             if aggressive and balls is not None:
                 assert balls == G.balls(), (balls, G.balls())
             else:
                 balls = G.balls()
                 if any(b.radius not in ZZ for b in balls.values()):
-                    G = SchottkyGroup(Cp, G.generators(), keep_generators=False) # DEBUG!
+                    G = make_schottky_group(Cp, G.generators()) # DEBUG!
                     balls = G.balls()
                 self.balls = balls
         else:
@@ -1101,12 +1223,7 @@ class MumfordCurve(SageObject):
         verbose('Evaluating theta...')
         T = vector(Cp, [Th(fplist[i]).lift_to_precision() for i in range(n)])
         verbose('..done')
-        derivatives = [(dict(), K(0), K(1))] + \
-            [({2*k-1 : (2*b*b / (a+b)**2, (2-4*b+2*b*b) / (2 - a - b)**2), 
-            2*k : (2*a*a / (a+b)**2, (2-4*a+2*a*a) / (2 - a - b)**2)}, 2*a*b / (a+b), (a+b-2*a*b) / (2 - a - b))
-                for k, (a, b) in enumerate(zip(all_fixed_points[:-2:2], all_fixed_points[1:-2:2]))] + \
-            [(dict(), K(2), K(1))]
-        J = matrix(Cp, n, n, [T[i] * Jacobian_Hensel_log(i, j, fplist, derivatives).lift_to_precision() for i in range(n) for j in range(n)])
+        J = approximate_jacobian(fplist, T, Cp)
         num = T - vector(Cp, roots)
         num_val = min([o.valuation() for o in num])
 
@@ -1121,23 +1238,229 @@ class MumfordCurve(SageObject):
             ans = [o.trace() / 2 for o in ans]
         return ans
 
-    def fixed_points(self, m=-1):
+    def _schottky_group_cached(self, gens_W):
+        r'''
+        Return the Schottky group generated by gens_W, in good position.
+
+        Computing a fundamental domain is expensive, and once the fixed points
+        are known to a precision larger than the radii of the balls it no longer
+        changes. So reuse the one from the previous call (applying the same
+        change of generators) as long as it passes test_fundamental_domain,
+        and only recompute it when it does not.
+        '''
+        Cp = self.Cp
+        cache = getattr(self, '_balls_cache', None)
+        if cache is not None:
+            words, balls = cache
+            gens = gens_W
+            for wlist in words:
+                gens = [w(gens) for w in wlist]
+            try:
+                return SchottkyGroup(Cp, gens, balls=balls, keep_generators=True, check=True)
+            except (RuntimeError, PrecisionError):
+                pass
+        G = make_schottky_group(Cp, gens_W)
+        balls = G.balls()
+        words = [list(G._transformation)]
+        if any(b.radius not in ZZ for b in balls.values()):
+            G = make_schottky_group(Cp, G.generators()) # DEBUG!
+            balls = G.balls()
+            words.append(list(G._transformation))
+        self._balls_cache = (words, balls)
+        return G
+
+    def _theta_at_fixed_points(self, fplist, series_prec, tol, initial_F=None, max_steps=200):
+        r'''
+        Return the values of theta (for the group determined by fplist) at the
+        points of fplist, together with the data needed to warm-start the next
+        call. The theta function is improved until it has converged to
+        valuation tol (or to the working precision).
+        '''
+        if not hasattr(ThetaOC, '_get_action_data'):
+            raise RuntimeError('This needs a version of darmonpoints whose ThetaOC.improve supports tol')
+        gens_Gamma = fixed_points_to_gens(fplist)
+        sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
+        gens_W = [si * sg for si in gens_Gamma if si != sg]
+        G = self._schottky_group_cached(gens_W)
+        if initial_F is not None:
+            # Pass plain lists, so that F can be reused with a different series
+            # length. They are only a starting point for the iteration, so lift
+            # them: otherwise the precision of the series computed with a shorter
+            # length would limit the precision of the result.
+            initial_F = {i : [o.lift_to_precision() for o in F._value[:series_prec]]
+                         for i, F in initial_F.items()}
+        Th = G.theta(series_prec, a=0, b=1, s=sg, initial_F=initial_F, improve=True,
+                     m=max_steps, implementation='fixedpoint', tol=tol)
+        T = vector(self.Cp, [Th(c) for c in fplist])
+        return T, Th.Fnlist[-1]
+
+    def _newton_fixed_points(self, m, **kwargs):
+        r'''
+        Compute the fixed points to relative precision m (or to the best
+        precision that the working precision allows) by solving
+        theta(fixed points) = roots with a quasi-Newton method.
+
+        Compared to _improve, this:
+        - computes theta with a series length tied to the precision that is
+          needed, and not to the current precision of the fixed points (which
+          capped the gain of each step to one digit),
+        - reuses the fundamental domain from one step to the next,
+        - uses a finite-difference Jacobian once the fixed points are accurate
+          enough, so that each step gains many digits instead of the ~2 digits
+          that the approximate Jacobian gives, and Broyden updates otherwise,
+        - keeps track of the actual precision reached, and stops when it
+          cannot be improved anymore.
+
+        Optional keyword arguments:
+        - series_prec: maximum length of the power series used for theta,
+        - fd_step: valuation of the step used for the finite differences,
+        - max_iterations: maximum number of Newton steps.
+        '''
+        Cp = self.Cp
         K = self.base_field()
-        naive = True
-        aggressive = False
-        while min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points) < m:
-            if min(self._fixed_points_prec) > 10 and not naive:
-                aggressive = False # DEBUG
+        k = Cp(K.uniformizer()).valuation()
+        n = len(self._fixed_points)
+        roots = vector(Cp, self.roots())
+        lift = lambda o : o.lift_to_precision()
+        maxval = max(K(o).valuation() for o in self._fixed_points)
+        # Absolute precision (in Cp) that we aim at
+        target = k * (m + maxval)
+        Pmax = kwargs.get('series_prec', min(target + 4, (3 * Cp.precision_cap()) // 4))
+        fd_step = kwargs.get('fd_step', max(4, Pmax // 3))
+        max_iterations = kwargs.get('max_iterations', 100)
+
+        def evaluate(c, need, F):
+            P = Pmax if need is Infinity else min(Pmax, need + 4)
+            T, F = self._theta_at_fixed_points(c, P, need, initial_F=F)
+            verbose(f'theta evaluated with {need = }, {P = }: precision {[o.precision_absolute() for o in T]}')
+            return T, F
+
+        def fd_jacobian(c, T, F, need):
+            h = K.uniformizer()**ZZ(-((-fd_step) // k))
+            cols = []
+            for j in range(n):
+                cj = list(c)
+                cj[j] = cj[j] + h
+                Tj, _ = evaluate(cj, need, F)
+                cols.append((Tj - T) / Cp(h))
+            return matrix(Cp, cols).transpose().apply_map(lift)
+
+        c = [K(o) for o in self._fixed_points]
+        need = k * max(self._fixed_points_prec) + 8
+        T, F = evaluate(c, need, getattr(self, '_newton_F', None))
+        J = approximate_jacobian(c, T, Cp)
+        did_fd = False
+        history = []
+        for _ in range(max_iterations):
+            delta = (~J).apply_map(lift) * (T - roots) # Keeps track of the precision of T
+            dvals = [o.valuation() for o in delta]
+            dv = min(dvals)
+            print(f'{dv}.', end=' ', flush=True)
+            verbose(f'correction valuations: {dvals}, precisions: {[o.precision_absolute() for o in delta]}')
+            cnew = [ci - lift(di) for ci, di in zip(c, delta)]
+            if K != Cp:
+                cnew = [o.trace() / 2 for o in cnew]
+            cnew = [lift(K(o)) for o in cnew]
+            stalled = len(history) > 0 and dv <= history[-1]
+            if dv >= target or (stalled and did_fd):
+                gain = max(dv - history[-1], 0) if history else 0
+                precs = [min(o.precision_absolute(), v + gain, ci.precision_absolute())
+                         for o, v, ci in zip(delta, dvals, cnew)]
+                c = cnew
+                break
+            history.append(dv)
+            if not did_fd and (dv >= fd_step or stalled):
+                need = 2 * fd_step + 6
+                T, F = evaluate(cnew, need, F)
+                J = fd_jacobian(cnew, T, F, need)
+                did_fd = True
             else:
-                aggressive = False
+                need = Infinity if did_fd else dv + 8
+                Tnew, F = evaluate(cnew, need, F)
+                # Broyden update (the ultrametric version of the least change secant update)
+                s = vector(Cp, cnew) - vector(Cp, c)
+                y = Tnew - T
+                i0 = min(range(n), key=lambda i : s[i].valuation())
+                if s[i0] != 0:
+                    u = vector(Cp, n)
+                    u[i0] = ~s[i0]
+                    J = (J + (y - J * s).column() * u.row()).apply_map(lift)
+                T = Tnew
+            c = cnew
+        else:
+            raise RuntimeError(f'Newton iteration did not converge after {max_iterations} steps')
+        self._fixed_points = c
+        self._fixed_points_prec = tuple(ZZ(o) // k for o in precs)
+        gens_Gamma = fixed_points_to_gens(c)
+        sg = gens_Gamma[-1] # Warning: if sg convention changes, this will break!
+        self.gens_W = [si * sg for si in gens_Gamma if si != sg]
+        self.W = None
+        self._newton_F = F
+        return c
+
+    def fixed_points(self, m=-1, **kwargs):
+        r'''
+        Return the fixed points, computed to relative precision m.
+
+        By default (method='newton') they are computed with
+        _newton_fixed_points. If the requested precision is not attainable with
+        the working precision, a warning is issued and the best possible
+        approximation is returned. Use method='legacy' for the old iteration.
+        '''
+        K = self.base_field()
+        naive = kwargs.get('naive', False)
+        aggressive = kwargs.get('aggressive', False)
+        method = kwargs.get('method', 'newton')
+        if method not in ('newton', 'legacy'):
+            raise ValueError("method must be 'newton' or 'legacy'")
+        def current_precision():
+            return min(self._fixed_points_prec) - max(o.valuation() for o in self._fixed_points)
+        # When the fixed points are not accurate enough, they need not define
+        # a Schottky group (so the Newton method cannot be used yet). In that
+        # case do naive improvement steps, and retry Newton after each of them.
+        max_newton_attempts = kwargs.get('max_newton_attempts', 10)
+        newton_attempts = 0
+        while method == 'newton' and not naive and current_precision() < m \
+           and not getattr(self, '_fixed_points_saturated', False):
+            t0 = walltime()
+            newton_attempts += 1
+            try:
+                self._newton_fixed_points(m, **kwargs)
+            except (PrecisionError, ZeroDivisionError, RuntimeError) as e:
+                if 'fractional' in str(e):
+                    raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
+                if newton_attempts >= max_newton_attempts:
+                    print(f'Newton iteration failed ({e}), using the legacy method')
+                    method = 'legacy'
+                    naive = True
+                    break
+                print(f'Newton iteration failed ({e}), doing a naive step first')
+                try:
+                    self._fixed_points = self._improve(naive=True)
+                except (PrecisionError, ZeroDivisionError) as e:
+                    print('Using old method', str(e))
+                    self._fixed_points = self._improve_old(naive=True, aggressive=False)
+            else:
+                print(f'Finished in {walltime(t0):.2f}s (precision {current_precision()})')
+                if current_precision() < m:
+                    self._fixed_points_saturated = True
+                    warn(f'Could only compute the fixed points to precision {current_precision()} '
+                         f'(requested {m}): this is the most that the working precision of '
+                         f'{self.Cp} allows. Increase it to get more digits.')
+        while (method == 'legacy' or naive) and current_precision() < m:
+            aggresive = False
             try:
                 ans = self._improve(naive=naive, aggressive=aggressive)
                 self._fixed_points = ans
             except RuntimeError as e:
                 if 'fractional' in str(e):
                     raise RuntimeError('Try replacing Cp with a bigger (quadratic ramified) extension')
-                else:
-                    verbose(f'Error during improvement step: {str(e)}')
+                verbose(f'Error during improvement step: {str(e)}')
+                if naive:
+                    raise
+                # Retrying the same step would fail again: switch to naive
+                print(f'Improvement step failed ({e}), switching to naive')
+                naive = True
                 aggressive = False
                 continue
             except (PrecisionError, ZeroDivisionError) as e:
@@ -1151,10 +1474,10 @@ class MumfordCurve(SageObject):
                 continue
 
         if self.W is None:
-            self.W = SchottkyGroup(self.Cp, self.gens_W, keep_generators=False)
+            self.W = make_schottky_group(self.Cp, self.gens_W)
             balls = self.W.balls()
             if any(b.radius not in ZZ for b in balls.values()):
-                self.W = SchottkyGroup(self.Cp, self.W.generators(), keep_generators=False) # DEBUG!
+                self.W = make_schottky_group(self.Cp, self.W.generators()) # DEBUG!
                 _ = self.W.balls()
         self.gens_W = self.W.generators()
         self.balls = self.W.balls()
@@ -1200,12 +1523,12 @@ class MumfordCurve(SageObject):
         '''
         return dij(self.fixed_points(m), i, j)
 
-    def generators(self, m=-1):
-        return fixed_points_to_gens(self.fixed_points(m))
+    def generators(self, m=-1, **kwargs):
+        return fixed_points_to_gens(self.fixed_points(m, **kwargs))
 
-    def initialize_groups(self, m=-1):
+    def initialize_groups(self, m=-1, **kwargs):
         try:
-            _ = self.generators(m)
+            _ = self.generators(m, **kwargs)
         except AttributeError:
             if m == -1:
                 raise ValueError('Set parameter m to a positive value')
@@ -1250,7 +1573,6 @@ class MumfordCurve(SageObject):
             th = self.theta01
         else:
             th = self.W.theta(m, a, b, s=self.sg(generators), **kwargs)
-            th = th.improve(m)
         return th(z)
 
 
@@ -1325,6 +1647,26 @@ class MumfordCurve(SageObject):
             ans = self.H_fc(z,m, **kwargs)**2 / pvalue
         return ans
 
+    def _residual_polynomial(self, Hxnum, v):
+        r'''
+        Residual polynomial of Hxnum along the Newton slope v: its nonzero roots
+        in the residue field are the leading digits of the roots of Hxnum of
+        valuation exactly v.
+        '''
+        L = Hxnum.base_ring()
+        pi = L.uniformizer()
+        kk = L.residue_field()
+        coeffs = [c * pi**(v * i) for i, c in enumerate(Hxnum.list())]
+        nonzero = [c for c in coeffs if c != 0]
+        if not nonzero:
+            return None
+        w = min(c.valuation() for c in nonzero)
+        reduced = []
+        for c in coeffs:
+            c = c / pi**w
+            reduced.append(c.residue() if c.valuation() >= 0 else kk(0))
+        return kk['s'](reduced)
+
     def _possible_slopes(self, x, a=0, b=1, irange=2, **kwargs):
         sg = self.sg()
         L = x.parent()
@@ -1344,7 +1686,36 @@ class MumfordCurve(SageObject):
         # verbose(f'{[o.valuation() for o in Hxnum]}')
         ans = sorted([ZZ(o) for o in Hxnum.newton_slopes(repetition=False)],key=lambda x:-x.abs())
         verbose(ans)
-        return ans, Hxnum
+        # The Newton slopes only give the valuations of the roots of Hxnum. Their
+        # leading digits are the roots of the residual polynomial, and those are
+        # what the initial lift actually needs: the x-coordinate map reduces to a
+        # degree 2 map, so for roughly half of the residues of x the leading digit
+        # of z lives in the quadratic unramified extension and no amount of
+        # guessing digits of the base residue field can ever reach it.
+        digits = {}
+        ext_only = {}
+        lift = {o.residue(): o for o in self.Cp.residue_system()}
+        kk = self.Cp.residue_field()
+        try:
+            kk2 = kk.extension(ZZ(2))
+        except (NotImplementedError, ValueError):
+            kk2 = None
+        for v in ans:
+            try:
+                Pbar = self._residual_polynomial(Hxnum, v)
+            except (PrecisionError, ValueError, ZeroDivisionError) as e:
+                verbose(f'Could not compute residual polynomial for {v = }: {e}', level=2)
+                continue
+            if Pbar is None or Pbar.is_zero():
+                continue
+            roots = [r for r, _ in Pbar.roots() if not r.is_zero()]
+            digits[v] = [lift[r].lift_to_precision() for r in roots]
+            if kk2 is not None:
+                nroots2 = len([r for r, _ in Pbar.change_ring(kk2).roots() if not r.is_zero()])
+                if nroots2 > len(roots):
+                    ext_only[v] = nroots2 - len(roots)
+        verbose(f'leading digits per slope: { {v: len(d) for v, d in digits.items()} }')
+        return ans, Hxnum, digits, ext_only
 
     def initial_lift_generator(self, x, a, b, valuation_range, Hx):
         valuation_range = sorted(list(set(valuation_range)),key =lambda x : x.abs())
@@ -1395,16 +1766,15 @@ class MumfordCurve(SageObject):
                     zlist.append((i, self.W.to_fundamental_domain(z0 + pi**(i + ndigits))[0]))
         return zlist
 
-    def lift_weierstrass(self, x, m):
+    def lift_weierstrass(self, x, m, tol=.9):
         x = self.Cp(x)
         pol = self.polynomial(m)
-        px = pol(x)
         if x.valuation() >= m:
             return 0
         elif (x-1).valuation() >= m:
             return Infinity
         try:
-            i = next(i for i, o in enumerate(self._roots) if (x - self.Cp(o)).valuation() >= m)
+            i = next(i for i, o in enumerate(self._roots) if (x - self.Cp(o)).valuation() >= tol*m)
             return self.fixed_points()[i]
         except StopIteration:
             raise ValueError('Not a Weierstrass point')
@@ -1469,12 +1839,17 @@ class MumfordCurve(SageObject):
             self.initialize_theta01(m)
             Th = self.theta01
 
-        val_range, Hx = self._possible_slopes(x, a=a, b=b, **kwargs)
+        val_range, Hx, leading_digits, ext_only = self._possible_slopes(x, a=a, b=b, **kwargs)
         valuation_range = tuple(kwargs.pop('valuation_range', val_range))
 
         digits = [o.lift_to_precision(m) for o in self.Cp.residue_system()]
         pi = self.Cp.uniformizer()
-        zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
+        # Start from the leading digits predicted by the residual polynomial rather
+        # than from every digit of the residue field. Falling back to all of them
+        # only where the residual polynomial is uninformative.
+        zlist = [(v, pi**v * d + pi**(v+1))
+                 for v in valuation_range
+                 for d in (leading_digits.get(v) or digits[1:])]
         n = 0
         # If x is close to a Weierstrass point, we can start with a simple lift
         if x.valuation() < 0:
@@ -1490,16 +1865,32 @@ class MumfordCurve(SageObject):
             valuation_range = [v for v in valuation_range if v < 0]
             zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
             n = 0
-        gens_Gamma = fixed_points_to_gens(self._fixed_points)
-        Th_evaluate = lambda z, recursive=False : theta(gens_Gamma, m, a=0,b=1,z=z,max_length=6) # DEBUG the 6...
+        # Evaluate candidates with the already-converged theta01 object (correct to
+        # precision m), rather than the naive product truncated to a fixed word
+        # length: a fixed truncation caps the achievable precision independently of
+        # how many digits of z are guessed, so the search below can never tell two
+        # candidates apart once that precision ceiling is hit, and previously kept
+        # refining digits forever without ever breaking the tie.
+        Th_evaluate = lambda z : Th.evaluate(self.W.to_fundamental_domain(z)[0])
+        # If digit refinement stops improving the best match for several rounds in a
+        # row, the current valuation branch(es) are not converging (e.g. because the
+        # initial valuation guess from _possible_slopes was off for this point), and
+        # blindly adding more digits only multiplies the candidate set by the size of
+        # the residue field each round. Bail out with a clear error instead of
+        # growing that set forever.
+        max_stall_rounds = kwargs.pop('max_stall_rounds', 2)
+        max_candidates = kwargs.pop('max_candidates', 200000)
+        best_rval = None
+        stall_count = 0
         while True:
             vlist = []
             for v, z in tqdm(zlist):
                 try:
                     vlist.append((v, z, A := Th_evaluate(z), (A - x).valuation()))
-                except AssertionError:
+                except (AssertionError, PrecisionError):
                     pass
-            # vlist = [(v, z, A := Th.evaluate(z), (A - x).valuation()) for v, z in zlist]
+            if not vlist:
+                raise ValueError(f'No valid candidates while lifting {xinfo = }')
             rval = max([o[-1] for o in vlist])
             vlist = [o for o in vlist if o[-1] == rval] # Get record points
             verbose(f'{len(vlist)} candidates for {xinfo = } with {n = }, {rval = }', level=1)
@@ -1510,8 +1901,35 @@ class MumfordCurve(SageObject):
                 except ValueError as e:
                     verbose(f'Failed to lift: {e}', level=2)
                     pass
+            if best_rval is None or rval > best_rval:
+                best_rval = rval
+                stall_count = 0
+            else:
+                stall_count += 1
+            if stall_count >= max_stall_rounds:
+                if any(ext_only.get(v) for v in valuation_range):
+                    raise ValueError(
+                        f'The preimage of {xinfo = } is not defined over {self.Cp}: '
+                        'the leading digit of z is a root of the residual polynomial '
+                        'lying in the quadratic unramified extension. The x-coordinate '
+                        'map reduces to a degree 2 map, so only about half of the '
+                        'residues of x are attained over the base residue field. '
+                        'Rebuild the curve over the quadratic unramified extension '
+                        '(pass it as Cp).'
+                    )
+                raise ValueError(
+                    f'lift_x_to_Omega stalled while lifting {xinfo = }: the best '
+                    f'matching valuation ({best_rval}) stopped improving after '
+                    f'{stall_count} extra rounds of digits (target precision {m}). '
+                    'The initial valuation guess is likely wrong for this point.'
+                )
             n += 1
             zlist = [(v, z + d * pi**(v + n)) for v, z, A, _ in vlist for d in digits]
+            if len(zlist) > max_candidates:
+                raise ValueError(
+                    f'lift_x_to_Omega gave up while lifting {xinfo = }: candidate '
+                    f'set grew past {max_candidates} without converging.'
+                )
 
     @cached_method
     def lift_to_Omega(self, xy, m, a=0, b=1, **kwargs):
@@ -1522,7 +1940,10 @@ class MumfordCurve(SageObject):
             assert y == 0
             return ans
         except ValueError: pass
-        y1, y2 = self.polynomial()(self.Cp(x)).sqrt(all=True)
+        try:
+            y1, y2 = self.polynomial()(self.Cp(x)).sqrt(all=True)
+        except PrecisionError:
+            raise RuntimeError('Looks like it is a Weierstrass point, something failed.')
         m1 =(y1**2 - y**2).valuation()
         if m1 < m:
             warn(f'The point {xy = } might not not a point on the curve: {m1 = } < {m = }')
@@ -1532,8 +1953,6 @@ class MumfordCurve(SageObject):
             y = y1
         else:
             y = y2
-
-
         z = None
         while True:
             try:
@@ -1620,24 +2039,82 @@ class MumfordCurve(SageObject):
     # If xx = (p1, p2), then log(xx) = (log(p1), log(p2)), ord(xx) = (ord(p1), ord(p2))
     # and L(xx) = (log(p1), log(p2)) - Linv * (ord(p1), ord(p2))
     # The choice of branch of log does not affect the output
-    def abelian_integral(self, D, m, apply_iso=True):
-        rho = lambda x : x.log(0)
+    # Suppose that P = A ** P' ** B, which means that
+    # log(P) = A log(P') B and similar for ord().
+    # Then  L_{P'}(v) = (A^-1 * L_P * A) * v
+    def abelian_integral(self, D, m, apply_iso=True, base=None, log=True):
         if apply_iso:
             Dl = D.apply_map(lambda x : self.lift_to_Omega(self.iso(x),m))
         else:
             Dl = D.apply_map(lambda x : self.lift_to_Omega(x,m))
+        return self.abel_jacobi(Dl, m, log=log, base=base)
+
+    def abel_jacobi(self, Dl, m, log=True, Lp=None, base=None):
+        r"""
+        base: the Omega-coordinate point subtracted (with multiplicity
+        Dl.degree()) to reduce Dl to a degree-0 divisor before evaluating;
+        defaults to the point 1. This choice is arbitrary but NOT
+        harmless: the trace()/deg step below (projecting the u-function
+        values from their native field K down to K's immediate base field,
+        e.g. to match a target computed on the arithmetic-group side) can
+        catastrophically lose precision via conjugate cancellation
+        whenever Dl (hence the u-function values) lands on an "unfriendly"
+        residue relative to that base point -- see omega_abelian_integral's
+        docstring in darmonsurf.sage for the same phenomenon, confirmed
+        there empirically. abel_jacobi used to silently return the
+        collapsed low-precision result with no warning; it now raises
+        PrecisionError instead (so callers can retry with a different
+        base), exactly as omega_abelian_integral already does.
+        """
+        if base is None:
+            base = 1
         if Dl.degree() != 0:
-            Dl = Dl - Dl.degree() * Dl.parent()([(1, 1)])
-        Pmat = self.periods(m)
+            Dl = Dl - Dl.degree() * Dl.parent()([(1, base)])
         gens = self.W.generators()
         v = vector([self.W.u_function(g, m, z=Dl) for g in gens])
-        Pmat = Pmat.apply_map(lambda x : x.trace() / x.parent().degree())
-        Plog = Pmat.apply_map(rho)
-        Pord = Pmat.apply_map(lambda x : x.valuation())
-        v = v.apply_map(lambda x : x.trace() / x.parent().degree())
-        vlog = v.apply_map(rho)
-        vord = v.apply_map(lambda x : x.valuation())
-        return vlog - Plog * ~Pord * vord
+        K = v.parent().base_ring()
+        try:
+            deg = K.degree()
+        except NotImplementedError:
+            deg = K.relative_degree()
+        vnew = v.apply_map(lambda x : x.trace() / deg)
+        if vnew == v:
+            v = vnew
+        else:
+            min_prec = min(x.precision_relative() for x in vnew)
+            threshold = max(2, (m // deg) // 2)
+            if min_prec < threshold:
+                raise PrecisionError(
+                    f"abel_jacobi: trace()/{deg} only kept {min_prec} digits "
+                    f"of relative precision (need >= {threshold}) -- the "
+                    "divisor (relative to the chosen base point) landed on "
+                    "an unfriendly valuation residue mod the base-field "
+                    "degree. Retry with a different `base` point."
+                )
+        if log:
+            vlog = v.apply_map(lambda x : x.log(0))
+            vord = v.apply_map(lambda x : x.ordp())
+            if Lp is None:
+                Lp = self.Lp(m)
+            return vlog - Lp * vord
+        else:
+            return v
+
+
+    @cached_method
+    def Lp(self, m):
+        Pmat = self.periods(m)
+        K = Pmat.parent().base_ring()
+        try:
+            deg = K.degree()
+        except NotImplementedError:
+            deg = K.relative_degree()
+        Pmatnew = Pmat.apply_map(lambda x : x.trace() / deg)
+        if Pmatnew == Pmat:
+            Pmat = Pmatnew
+        Plog = Pmat.apply_map(lambda x : x.log(0))
+        Pord = Pmat.apply_map(lambda x : x.ordp())
+        return Plog * ~Pord
 
     def local_height(self, D, E, m, rho, **kwargs):
         r'''
@@ -1759,7 +2236,7 @@ def mumford_rep_to_div(P, L = None, roots=None):
     D = Div([])
     for x_coord, e in roots:
         x_coord = base_field(x_coord)
-        D += e * Div((x_coord, -P[1](x_coord))) # DEBUG: should the - sign be there??? (it wasn't)
+        D += e * Div((x_coord, P[1](x_coord)))
     return D
 
 def find_eigenspace(M, data, target_dimension=2):
@@ -1785,6 +2262,7 @@ def MySubsets(v, k):
 def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
     if base is None:
         base = f.parent().base_ring()
+    speed_up_padic_inversion(base)
     x = f.parent().gen()
     # good_igusa = HyperellipticCurve(f).absolute_igusa_invariants_kohel()
     rlist = [o for o, e in f.change_ring(base).roots()]
@@ -2138,6 +2616,21 @@ def Jacobian_Hensel_log(i, j, depleted_fixed_points, derivatives):
         ans += ans0 - ans1
     return ans
 
+def approximate_jacobian(fplist, T, Cp):
+    r'''
+    Approximation to the Jacobian of the map sending the fixed points fplist
+    to the values T of theta at them. Only the contribution of the words of
+    length at most 1 is taken into account (see Jacobian_Hensel_log).
+    '''
+    K = fplist[0].parent()
+    n = len(fplist)
+    all_fixed_points = [K(0)] + list(fplist) + [K(1), Infinity]
+    derivatives = [(dict(), K(0), K(1))] + \
+        [({2*k-1 : (2*b*b / (a+b)**2, (2-4*b+2*b*b) / (2 - a - b)**2),
+        2*k : (2*a*a / (a+b)**2, (2-4*a+2*a*a) / (2 - a - b)**2)}, 2*a*b / (a+b), (a+b-2*a*b) / (2 - a - b))
+            for k, (a, b) in enumerate(zip(all_fixed_points[:-2:2], all_fixed_points[1:-2:2]))] + \
+        [(dict(), K(2), K(1))]
+    return matrix(Cp, n, n, [T[i] * Jacobian_Hensel_log(i, j, fplist, derivatives).lift_to_precision() for i in range(n) for j in range(n)])
 
 
 def find_eigenspace_curve(C, N, target_dimension=2, primes_bound=50):
