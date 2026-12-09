@@ -9,15 +9,9 @@ from sage.arith.misc import next_prime
 
 x = QQ['x'].gen()
 N,p,f = [819, 7, 9*x^6 - 18*x^5 + 75*x^4 + 30*x^3 + 165*x^2 + 72*x + 108]
-<<<<<<< HEAD
-m = 100
-prec = 60
-K = Qp(p,200)
-=======
 m = 200
 prec = 60
 K = Qp(p,300)
->>>>>>> adf10509fd7824fe5459b5b85b60534342576ea5
 L.<t> = Qq(p^2,2*m)
 Cp.<u> = L.extension(x^2+p)
 

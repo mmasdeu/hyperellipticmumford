@@ -65,14 +65,6 @@ def Lvaluerank2(space, p, prec=15):
     return prod(factors), series
 
 
-def schottky_l_invariant(Q, p):
-    """Compute det(log_p Q)/det(ord_p Q) with ord_p(p) = 1."""
-    ord_Q = Q.apply_map(lambda q: QQ(q.valuation()) / q.parent()(p).valuation())
-    log_Q = Q.apply_map(local_cyclotomic_hom)
-    return log_Q.det() / ord_Q.det()
-
-
-
 
 x = QQ["x"].gen()
 N = 819
@@ -112,10 +104,10 @@ if f.degree() != 6 or len(fL.roots(multiplicities=False)) != 6:
     raise ValueError("Use a sextic whose six branch points split over L")
 X = MumfordCurve_from_polynomial(fL, base=L, Cp=Cp if Cp is not None else L, ncpus=1)
 X.initialize_groups(m)
-Lambda = schottky_l_invariant(X.periods(m), p)
+Lambda = X.Lp(m).determinant()
 
 C = HyperellipticCurve(f)
-regulator = regulator_cyclotomic(Jacobian(C), X, L, m, magma=magma)[0]
+regulator = regulator_cyclotomic(C.jacobian(), X, L, m, magma=magma)[0]
 space = find_eigenspace_curve(C, N)
 leading_T, _ = Lvaluerank2(space, p, prec)
 
