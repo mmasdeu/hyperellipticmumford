@@ -1,0 +1,1607 @@
+{
+ "snapshot_downloaded": "2026-12-11T09:47:42+00:00",
+ "selection": "cond = N^2, p odd, p || N, bad L-factor at p equal to (1 - T)^2",
+ "count": 39,
+ "candidates": [
+  {
+   "id": "529.a.529.1_p23",
+   "label": "529.a.529.1",
+   "isogeny_class": "529.a",
+   "p": 23,
+   "N": 23,
+   "conductor": 529,
+   "eqn": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 11,
+   "torsion_subgroup": "[11]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/529/a/529/1"
+  },
+  {
+   "id": "841.a.841.1_p29",
+   "label": "841.a.841.1",
+   "isogeny_class": "841.a",
+   "p": 29,
+   "N": 29,
+   "conductor": 841,
+   "eqn": [
+    [
+     2,
+     1,
+     3,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 7,
+   "torsion_subgroup": "[7]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/841/a/841/1"
+  },
+  {
+   "id": "961.a.923521.1_p31",
+   "label": "961.a.923521.1",
+   "isogeny_class": "961.a",
+   "p": 31,
+   "N": 31,
+   "conductor": 961,
+   "eqn": [
+    [
+     -3,
+     -2,
+     3,
+     4,
+     -5
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 5,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/961/a/923521/1"
+  },
+  {
+   "id": "961.a.961.1_p31",
+   "label": "961.a.961.1",
+   "isogeny_class": "961.a",
+   "p": 31,
+   "N": 31,
+   "conductor": 961,
+   "eqn": [
+    [
+     -33,
+     99,
+     -145,
+     74,
+     -7,
+     -1,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 2,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/961/a/961/1"
+  },
+  {
+   "id": "961.a.961.2_p31",
+   "label": "961.a.961.2",
+   "isogeny_class": "961.a",
+   "p": 31,
+   "N": 31,
+   "conductor": 961,
+   "eqn": [
+    [
+     -7,
+     12,
+     -18,
+     12,
+     -8,
+     2,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 1,
+   "analytic_sha": 2,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/961/a/961/2"
+  },
+  {
+   "id": "961.a.961.3_p31",
+   "label": "961.a.961.3",
+   "isogeny_class": "961.a",
+   "p": 31,
+   "N": 31,
+   "conductor": 961,
+   "eqn": [
+    [
+     -1,
+     -1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/961/a/961/3"
+  },
+  {
+   "id": "1225.a.6125.1_p5",
+   "label": "1225.a.6125.1",
+   "isogeny_class": "1225.a",
+   "p": 5,
+   "N": 35,
+   "conductor": 1225,
+   "eqn": [
+    [
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     0,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 8,
+   "torsion_subgroup": "[8]",
+   "tamagawa_product": 2,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/1225/a/6125/1"
+  },
+  {
+   "id": "1521.a.41067.1_p3",
+   "label": "1521.a.41067.1",
+   "isogeny_class": "1521.a",
+   "p": 3,
+   "N": 39,
+   "conductor": 1521,
+   "eqn": [
+    [
+     2,
+     3,
+     4,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 14,
+   "torsion_subgroup": "[14]",
+   "tamagawa_product": 7,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/1521/a/41067/1"
+  },
+  {
+   "id": "2601.a.70227.1_p17",
+   "label": "2601.a.70227.1",
+   "isogeny_class": "2601.a",
+   "p": 17,
+   "N": 51,
+   "conductor": 2601,
+   "eqn": [
+    [
+     0,
+     9,
+     7,
+     -2,
+     -3
+    ],
+    [
+     0,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 8,
+   "torsion_subgroup": "[8]",
+   "tamagawa_product": 2,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/2601/a/70227/1"
+  },
+  {
+   "id": "3969.d.250047.1_p7",
+   "label": "3969.d.250047.1",
+   "isogeny_class": "3969.d",
+   "p": 7,
+   "N": 63,
+   "conductor": 3969,
+   "eqn": [
+    [
+     0,
+     1,
+     0,
+     -4,
+     5,
+     -3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "M_2(Q)",
+   "st_group": "J(E_1)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 12,
+   "torsion_subgroup": "[2,6]",
+   "tamagawa_product": 8,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/3969/d/250047/1"
+  },
+  {
+   "id": "4225.a.274625.1_p13",
+   "label": "4225.a.274625.1",
+   "isogeny_class": "4225.a",
+   "p": 13,
+   "N": 65,
+   "conductor": 4225,
+   "eqn": [
+    [
+     1,
+     3,
+     10,
+     6,
+     4,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 6,
+   "torsion_subgroup": "[6]",
+   "tamagawa_product": 4,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/4225/a/274625/1"
+  },
+  {
+   "id": "4489.c.4489.1_p67",
+   "label": "4489.c.4489.1",
+   "isogeny_class": "4489.c",
+   "p": 67,
+   "N": 67,
+   "conductor": 4489,
+   "eqn": [
+    [
+     18,
+     1,
+     -21,
+     -2,
+     7,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 11,
+   "torsion_subgroup": "[11]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/4489/c/4489/1"
+  },
+  {
+   "id": "5329.a.5329.1_p73",
+   "label": "5329.a.5329.1",
+   "isogeny_class": "5329.a",
+   "p": 73,
+   "N": 73,
+   "conductor": 5329,
+   "eqn": [
+    [
+     -8,
+     31,
+     -40,
+     25,
+     -16,
+     -8,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/5329/a/5329/1"
+  },
+  {
+   "id": "5929.b.717409.1_p7",
+   "label": "5929.b.717409.1",
+   "isogeny_class": "5929.b",
+   "p": 7,
+   "N": 77,
+   "conductor": 5929,
+   "eqn": [
+    [
+     -1,
+     -2,
+     -1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 4,
+   "torsion_subgroup": "[2,2]",
+   "tamagawa_product": 4,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/5929/b/717409/1"
+  },
+  {
+   "id": "7225.b.614125.1_p5",
+   "label": "7225.b.614125.1",
+   "isogeny_class": "7225.b",
+   "p": 5,
+   "N": 85,
+   "conductor": 7225,
+   "eqn": [
+    [
+     32,
+     155,
+     176,
+     67,
+     0,
+     -5,
+     -1
+    ],
+    [
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 2,
+   "torsion_subgroup": "[2]",
+   "tamagawa_product": 2,
+   "analytic_sha": 2,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/7225/b/614125/1"
+  },
+  {
+   "id": "7569.a.613089.1_p3",
+   "label": "7569.a.613089.1",
+   "isogeny_class": "7569.a",
+   "p": 3,
+   "N": 87,
+   "conductor": 7569,
+   "eqn": [
+    [
+     -5,
+     7,
+     -15,
+     11,
+     -10,
+     3,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 5,
+   "analytic_sha": 2,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/7569/a/613089/1"
+  },
+  {
+   "id": "7569.a.68121.1_p3",
+   "label": "7569.a.68121.1",
+   "isogeny_class": "7569.a",
+   "p": 3,
+   "N": 87,
+   "conductor": 7569,
+   "eqn": [
+    [
+     -1,
+     1,
+     -3,
+     1,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 5,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/7569/a/68121/1"
+  },
+  {
+   "id": "15129.b.408483.1_p3",
+   "label": "15129.b.408483.1",
+   "isogeny_class": "15129.b",
+   "p": 3,
+   "N": 123,
+   "conductor": 15129,
+   "eqn": [
+    [
+     -1,
+     -3,
+     -8,
+     -12,
+     -14,
+     -9,
+     -5
+    ],
+    [
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 7,
+   "torsion_subgroup": "[7]",
+   "tamagawa_product": 7,
+   "analytic_sha": 2,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/15129/b/408483/1"
+  },
+  {
+   "id": "16641.a.449307.1_p43",
+   "label": "16641.a.449307.1",
+   "isogeny_class": "16641.a",
+   "p": 43,
+   "N": 129,
+   "conductor": 16641,
+   "eqn": [
+    [
+     -1,
+     -2,
+     -1,
+     1,
+     1,
+     -3,
+     -4
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/16641/a/449307/1"
+  },
+  {
+   "id": "17689.d.866761.1_p7",
+   "label": "17689.d.866761.1",
+   "isogeny_class": "17689.d",
+   "p": 7,
+   "N": 133,
+   "conductor": 17689,
+   "eqn": [
+    [
+     5,
+     -7,
+     -2,
+     0,
+     2
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 9,
+   "torsion_subgroup": "[9]",
+   "tamagawa_product": 3,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/17689/d/866761/1"
+  },
+  {
+   "id": "17689.d.866761.1_p19",
+   "label": "17689.d.866761.1",
+   "isogeny_class": "17689.d",
+   "p": 19,
+   "N": 133,
+   "conductor": 17689,
+   "eqn": [
+    [
+     5,
+     -7,
+     -2,
+     0,
+     2
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 9,
+   "torsion_subgroup": "[9]",
+   "tamagawa_product": 3,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/17689/d/866761/1"
+  },
+  {
+   "id": "17689.e.866761.1_p7",
+   "label": "17689.e.866761.1",
+   "isogeny_class": "17689.e",
+   "p": 7,
+   "N": 133,
+   "conductor": 17689,
+   "eqn": [
+    [
+     34,
+     -13,
+     -28,
+     7,
+     7,
+     -1,
+     -1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 5,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/17689/e/866761/1"
+  },
+  {
+   "id": "25600.f.512000.1_p5",
+   "label": "25600.f.512000.1",
+   "isogeny_class": "25600.f",
+   "p": 5,
+   "N": 160,
+   "conductor": 25600,
+   "eqn": [
+    [
+     0,
+     2,
+     5,
+     -1,
+     -5,
+     2
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "M_2(Q)",
+   "st_group": "J(E_1)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 8,
+   "torsion_subgroup": "[2,2,2]",
+   "tamagawa_product": 8,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/25600/f/512000/1"
+  },
+  {
+   "id": "30976.a.495616.1_p11",
+   "label": "30976.a.495616.1",
+   "isogeny_class": "30976.a",
+   "p": 11,
+   "N": 176,
+   "conductor": 30976,
+   "eqn": [
+    [
+     3,
+     8,
+     -5,
+     7,
+     -2,
+     1
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 2,
+   "torsion_subgroup": "[2]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/30976/a/495616/1"
+  },
+  {
+   "id": "35344.a.565504.1_p47",
+   "label": "35344.a.565504.1",
+   "isogeny_class": "35344.a",
+   "p": 47,
+   "N": 188,
+   "conductor": 35344,
+   "eqn": [
+    [
+     1,
+     -2,
+     1,
+     1,
+     -1,
+     1
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 9,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/35344/a/565504/1"
+  },
+  {
+   "id": "44521.a.44521.1_p211",
+   "label": "44521.a.44521.1",
+   "isogeny_class": "44521.a",
+   "p": 211,
+   "N": 211,
+   "conductor": 44521,
+   "eqn": [
+    [
+     4,
+     4,
+     -8,
+     -5,
+     5,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/44521/a/44521/1"
+  },
+  {
+   "id": "51529.a.51529.1_p227",
+   "label": "51529.a.51529.1",
+   "isogeny_class": "51529.a",
+   "p": 227,
+   "N": 227,
+   "conductor": 51529,
+   "eqn": [
+    [
+     -4,
+     -1,
+     5,
+     1,
+     -4,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/51529/a/51529/1"
+  },
+  {
+   "id": "75625.a.75625.1_p11",
+   "label": "75625.a.75625.1",
+   "isogeny_class": "75625.a",
+   "p": 11,
+   "N": 275,
+   "conductor": 75625,
+   "eqn": [
+    [
+     4,
+     -4,
+     -10,
+     0,
+     7,
+     5,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 5,
+   "torsion_subgroup": "[5]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/75625/a/75625/1"
+  },
+  {
+   "id": "97969.a.97969.1_p313",
+   "label": "97969.a.97969.1",
+   "isogeny_class": "97969.a",
+   "p": 313,
+   "N": 313,
+   "conductor": 97969,
+   "eqn": [
+    [
+     -2,
+     -23,
+     -26,
+     1,
+     8,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/97969/a/97969/1"
+  },
+  {
+   "id": "141376.e.565504.1_p47",
+   "label": "141376.e.565504.1",
+   "isogeny_class": "141376.e",
+   "p": 47,
+   "N": 376,
+   "conductor": 141376,
+   "eqn": [
+    [
+     1,
+     -2,
+     2,
+     -1,
+     0,
+     1
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 4,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/141376/e/565504/1"
+  },
+  {
+   "id": "284089.a.284089.1_p41",
+   "label": "284089.a.284089.1",
+   "isogeny_class": "284089.a",
+   "p": 41,
+   "N": 533,
+   "conductor": 284089,
+   "eqn": [
+    [
+     7,
+     8,
+     15,
+     8,
+     8,
+     2,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/284089/a/284089/1"
+  },
+  {
+   "id": "405769.a.405769.1_p13",
+   "label": "405769.a.405769.1",
+   "isogeny_class": "405769.a",
+   "p": 13,
+   "N": 637,
+   "conductor": 405769,
+   "eqn": [
+    [
+     0,
+     0,
+     1,
+     3,
+     2,
+     2
+    ],
+    [
+     1,
+     1,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/405769/a/405769/1"
+  },
+  {
+   "id": "409600.a.409600.1_p5",
+   "label": "409600.a.409600.1",
+   "isogeny_class": "409600.a",
+   "p": 5,
+   "N": 640,
+   "conductor": 409600,
+   "eqn": [
+    [
+     -3,
+     1,
+     24,
+     -7,
+     -29,
+     -14,
+     -2
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 4,
+   "torsion_subgroup": "[2,2]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/409600/a/409600/1"
+  },
+  {
+   "id": "409600.b.409600.1_p5",
+   "label": "409600.b.409600.1",
+   "isogeny_class": "409600.b",
+   "p": 5,
+   "N": 640,
+   "conductor": 409600,
+   "eqn": [
+    [
+     3,
+     1,
+     -24,
+     -7,
+     29,
+     -14,
+     2
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 4,
+   "torsion_subgroup": "[2,2]",
+   "tamagawa_product": 1,
+   "analytic_sha": 4,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/409600/b/409600/1"
+  },
+  {
+   "id": "466489.a.466489.1_p683",
+   "label": "466489.a.466489.1",
+   "isogeny_class": "466489.a",
+   "p": 683,
+   "N": 683,
+   "conductor": 466489,
+   "eqn": [
+    [
+     -1,
+     2,
+     -2,
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/466489/a/466489/1"
+  },
+  {
+   "id": "565504.f.565504.1_p47",
+   "label": "565504.f.565504.1",
+   "isogeny_class": "565504.f",
+   "p": 47,
+   "N": 752,
+   "conductor": 565504,
+   "eqn": [
+    [
+     -1,
+     4,
+     -3,
+     -3,
+     1,
+     1
+    ],
+    []
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/565504/f/565504/1"
+  },
+  {
+   "id": "638401.a.638401.1_p17",
+   "label": "638401.a.638401.1",
+   "isogeny_class": "638401.a",
+   "p": 17,
+   "N": 799,
+   "conductor": 638401,
+   "eqn": [
+    [
+     -8,
+     1,
+     7,
+     0,
+     -4
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/638401/a/638401/1"
+  },
+  {
+   "id": "638401.a.638401.1_p47",
+   "label": "638401.a.638401.1",
+   "isogeny_class": "638401.a",
+   "p": 47,
+   "N": 799,
+   "conductor": 638401,
+   "eqn": [
+    [
+     -8,
+     1,
+     7,
+     0,
+     -4
+    ],
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 2,
+   "mw_rank_proved": true,
+   "analytic_rank": 2,
+   "analytic_rank_proved": false,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/638401/a/638401/1"
+  },
+  {
+   "id": "700569.b.700569.1_p31",
+   "label": "700569.b.700569.1",
+   "isogeny_class": "700569.b",
+   "p": 31,
+   "N": 837,
+   "conductor": 700569,
+   "eqn": [
+    [
+     -1,
+     12,
+     -51,
+     36,
+     0,
+     -6,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "end_alg": "RM",
+   "geom_end_alg": "RM",
+   "st_group": "SU(2)xSU(2)",
+   "mw_rank": 0,
+   "mw_rank_proved": true,
+   "analytic_rank": 0,
+   "analytic_rank_proved": true,
+   "torsion_order": 1,
+   "torsion_subgroup": "[]",
+   "tamagawa_product": 1,
+   "analytic_sha": 1,
+   "root_number": 1,
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/700569/b/700569/1"
+  }
+ ]
+}

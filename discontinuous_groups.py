@@ -618,7 +618,55 @@ def gens_to_fixed_points(gens):
 def gensW_to_fixed_points(gensW, sg):
     return gens_to_fixed_points([w * sg for w in gensW] + [sg])[1:-2]
 
+def _newton_power_sums(P, n):
+    r'''
+    Power sums s_0, ..., s_{n-1} of the roots of the monic polynomial P.
+    '''
+    K = P.base_ring()
+    d = P.degree()
+    c = P.list()
+    e = [c[d - i] for i in range(d + 1)]  # e[i] = coefficient of x^(d-i)
+    s = [K(d)]
+    for k in range(1, n):
+        val = -k * e[k] if k <= d else 0
+        for i in range(1, min(k, d + 1)):
+            val -= e[i] * s[k - i]
+        s.append(K(val))
+    return s
+
+def absolute_trace(z):
+    r'''
+    Trace of z down to Q_p.
+
+    For a relative extension E = K(pi) the trace is computed from the
+    coefficients of z in the basis pi^i and the power sums of the roots of the
+    defining polynomial. Sage's own trace (and norm) of elements of Eisenstein
+    extensions of unramified extensions loses most of the precision.
+    '''
+    while True:
+        E = z.parent()
+        try:
+            d = E.relative_degree()
+        except (AttributeError, NotImplementedError):
+            d = E.degree()
+        if d == 1:
+            return z
+        if hasattr(z, 'polynomial') and E.base_ring() is not E and E.base_ring() != E:
+            try:
+                a = z.polynomial().list()
+                if a and a[0].parent() == E.base_ring():
+                    s = _newton_power_sums(E.defining_polynomial(), len(a))
+                    z = sum(ai * si for ai, si in zip(a, s))
+                    continue
+            except (AttributeError, NotImplementedError, TypeError):
+                pass
+        z = z.trace()
+
 def local_cyclotomic_hom(x):
+    r'''
+    log_p(N(x)) / [K : Q_p] for x in a finite extension K of Q_p, with the
+    branch log_p(p) = 0.
+    '''
     if x == 0:
         raise ValueError('x (=%s) should not be zero'%x)
     try:
@@ -626,12 +674,11 @@ def local_cyclotomic_hom(x):
         deg = K.absolute_degree()
         if hasattr(x, 'absolute_norm'):
             nm = x.absolute_norm()
-        else:
-            nm = x
-            while nm.parent().absolute_degree() > 1:
-                u = nm.unit_part()
-                nm = u.norm() * (nm / u).norm()
-        return (nm.unit_part()).log() / deg
+            return (nm.unit_part()).log() / deg
+        # Relative extensions: log_p(N(x)) = Tr(log_p(x)) for the Galois
+        # equivariant branch log_p(p) = 0, and the trace (unlike Sage's norm)
+        # can be computed without loss of precision.
+        return absolute_trace(x.log(0)) / deg
     except AttributeError:
         print(f'{x = }')
         return None
@@ -2228,6 +2275,20 @@ class MumfordCurve(SageObject):
         return ans
 
 
+def _convert_to_field(K, x):
+    r'''
+    Convert x into K, going through the base fields of K if the direct
+    conversion is not implemented (e.g. Q_p into an Eisenstein extension of
+    Q_{p^2}).
+    '''
+    try:
+        return K(x)
+    except (NotImplementedError, TypeError):
+        B = K.base_ring()
+        if B is K:
+            raise
+        return K(_convert_to_field(B, x))
+
 def mumford_rep_to_div(P, L = None, roots=None):
     if L != None:
         P = (P[0].change_ring(L), P[1].change_ring(L))
@@ -2240,7 +2301,7 @@ def mumford_rep_to_div(P, L = None, roots=None):
     Div = Divisors(base_field.cartesian_product(base_field))
     D = Div([])
     for x_coord, e in roots:
-        x_coord = base_field(x_coord)
+        x_coord = _convert_to_field(base_field, x_coord)
         D += e * Div((x_coord, P[1](x_coord)))
     return D
 

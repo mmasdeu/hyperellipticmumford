@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method — p-adic BSD</title>
+<link rel="stylesheet" href="style.css">
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script src="site.js"></script>
+</head><body>
+<header class="site"><div class="wrap"><a class="home" href="index.html">p-adic BSD for genus-two Jacobians</a>
+<nav><a href="index.html">Cases</a><a href="about.html">Method</a>
+<a href="https://github.com/mmasdeu/hyperellipticmumford">Code</a></nav></div></header>
+<main class="wrap">
+
+<h1>Method</h1>
+<p class="lead">How each test case is selected and computed. The code is in
+<code>bsd_survey/</code> of the <a href="https://github.com/mmasdeu/hyperellipticmumford">hyperellipticmumford</a> repository; its README has the details.</p>
+<h2>Selection</h2>
+<p>Genus-two curves in the LMFDB whose Jacobian \(A\) is simple over \(\mathbb{Q}\) and of GL<sub>2</sub>-type, so
+that \(A\sim A_f\) for a weight-two newform \(f\) of level \(N\) with quadratic coefficient field \(F\), together with
+an odd prime \(p\parallel N\) at which the Euler factor of \(A\) is \((1-T)^2\): split purely toric reduction,
+\(a_p(f)=1\), and an exceptional zero for each \(L_p(f^\sigma,s)\).</p>
+<h2>The formula</h2>
+<div class="card formula">\[
+\lim_{s\to 0}\frac{L_p(A,s)}{s^{2k}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
+\frac{\#\text{Ш}(A/\mathbb{Q})\cdot\prod_{\ell\mid N}c_\ell}{\#A(\mathbb{Q})_{\mathrm{tors}}^{2}},
+\qquad k = \tfrac{r}{2}+1.
+\]</div>
+<ul>
+<li>\(L_p(A,s)=\prod_\sigma L_p(f^\sigma,(1+p)^s-1)\), from overconvergent modular symbols (Pollack–Stevens). The
+eigensymbol is split as \(\phi=\psi_a+\alpha\psi_b\) with rational \(\psi_a,\psi_b\), lifted separately, and the
+product over both embeddings is the norm form \(L_a^2+\operatorname{Tr}(\alpha)L_aL_b+N(\alpha)L_b^2\), valid
+whether \(p\) splits or is inert in \(F\).</li>
+<li>\(\mathcal{L}_p(A)=\det(\log_p Q\cdot(\operatorname{ord}_p Q)^{-1})\) from the Schottky period matrix
+\(Q\) of the Mumford uniformization, with \(\log_p p=0\).</li>
+<li>\(\operatorname{Reg}_p\) is Schneider's cyclotomic p-adic regulator: the local term at \(p\) from theta
+functions on the Mumford curve, the others from Magma's local intersection data.</li>
+<li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB.</li>
+</ul>
+<h2>Reading the results</h2>
+<ul>
+<li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to the working precision.</li>
+<li><span class="badge ok">agrees up to a rational</span>: the ratio is a rational number of small height. The
+modular-symbol normalization of \(L_p\) is not the Néron one, so this is the expected outcome; in rank 0 the ratio
+equals the period ratio, and the exceptional-zero formula
+\([s^2]L_p(A,s)=\mathcal{L}_p(A)\cdot\prod_\sigma\phi_\sigma(\{\infty\}-\{0\})\) is checked to be exact.</li>
+<li><span class="badge warn">partial agreement</span>: the ratio agrees with a small rational to fewer digits than
+the stated precision.</li>
+</ul>
+<h2>Reproducing a case</h2>
+<p>Each result has a <em>Download reproduce script</em> button. The script installs
+<a href="https://github.com/mmasdeu/darmonpoints">darmonpoints</a> at the commit used, downloads the exact code files of the published run (this site
+keeps them under <code>code/&lt;sha256&gt;/</code>), checks their SHA-256, writes the case input, and runs
+<code>run_case.sage</code> with the same precision and random seed. It needs SageMath (10.6 was used), Magma, git
+and curl. The full record of every run, including all intermediate p-adic quantities, is linked next to it.</p>
+
+<footer>Generated 2026-12-11 13:56 UTC from the survey databases.
+Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
+</main></body></html>

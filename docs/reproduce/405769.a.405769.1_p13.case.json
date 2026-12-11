@@ -1,0 +1,42 @@
+{
+ "id": "405769.a.405769.1_p13",
+ "label": "405769.a.405769.1",
+ "isogeny_class": "405769.a",
+ "p": 13,
+ "N": 637,
+ "conductor": 405769,
+ "eqn": [
+  [
+   0,
+   0,
+   1,
+   3,
+   2,
+   2
+  ],
+  [
+   1,
+   1,
+   0,
+   1
+  ]
+ ],
+ "end_alg": "RM",
+ "geom_end_alg": "RM",
+ "st_group": "SU(2)xSU(2)",
+ "mw_rank": 2,
+ "mw_rank_proved": true,
+ "analytic_rank": 2,
+ "analytic_rank_proved": false,
+ "torsion_order": 1,
+ "torsion_subgroup": "[]",
+ "tamagawa_product": 1,
+ "analytic_sha": 1,
+ "root_number": 1,
+ "bad_lfactor_p": [
+  1,
+  -2,
+  1
+ ],
+ "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/405769/a/405769/1"
+}

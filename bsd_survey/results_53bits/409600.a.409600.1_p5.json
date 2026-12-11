@@ -1,0 +1,279 @@
+{
+ "id": "409600.a.409600.1_p5",
+ "case": {
+  "id": "409600.a.409600.1_p5",
+  "label": "409600.a.409600.1",
+  "isogeny_class": "409600.a",
+  "p": 5,
+  "N": 640,
+  "conductor": 409600,
+  "eqn": [
+   [
+    -3,
+    1,
+    24,
+    -7,
+    -29,
+    -14,
+    -2
+   ],
+   []
+  ],
+  "end_alg": "RM",
+  "geom_end_alg": "RM",
+  "st_group": "SU(2)xSU(2)",
+  "mw_rank": 0,
+  "mw_rank_proved": true,
+  "analytic_rank": 0,
+  "analytic_rank_proved": true,
+  "torsion_order": 4,
+  "torsion_subgroup": "[2,2]",
+  "tamagawa_product": 1,
+  "analytic_sha": 4,
+  "root_number": 1,
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/409600/a/409600/1"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "p_adic_digits": 23,
+  "ramification_index": 4,
+  "m": 92,
+  "L_series_moments": 23,
+  "vanishing_order_per_factor": 1,
+  "total_vanishing_order": 2
+ },
+ "started": "2026-12-11T12:17:21+00:00",
+ "timings": {
+  "model": 0.73,
+  "modular_symbols": 106.1,
+  "L_series": 722.49,
+  "schottky": 414.04,
+  "regulator": 0,
+  "comparison": 0.01
+ },
+ "status": "match_up_to_rational",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
+   "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
+   "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   -3,
+   1,
+   24,
+   -7,
+   -29,
+   -14,
+   -2
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   -3,
+   1,
+   24,
+   -7,
+   -29,
+   -14,
+   -2
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 100 for Gamma_0(640) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2"
+ },
+ "L_series": {
+  "aux_prime_q": 3,
+  "working_moments": 28,
+  "coefficient_field": "x^2 - 2*x - 4",
+  "alpha_trace": "2",
+  "alpha_norm": "-4",
+  "phi_first_value": "1",
+  "La_coefficients": [
+   {
+    "str": "O(5^23)",
+    "valuation": null,
+    "precision_absolute": 23,
+    "precision_relative": 0
+   },
+   {
+    "str": "1 + 3*5 + 3*5^3 + 4*5^4 + 3*5^5 + 2*5^6 + 4*5^7 + 5^8 + 2*5^9 + 5^11 + 4*5^12 + 3*5^13 + 5^14 + 4*5^16 + 2*5^17 + 2*5^18 + 5^20 + O(5^21)",
+    "valuation": 0,
+    "precision_absolute": 21,
+    "precision_relative": 21
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(5^23)",
+    "valuation": null,
+    "precision_absolute": 23,
+    "precision_relative": 0
+   },
+   {
+    "str": "2 + 2*5^2 + 4*5^3 + 2*5^6 + 2*5^7 + 5^8 + 4*5^10 + 2*5^11 + 3*5^12 + 4*5^13 + 3*5^14 + 3*5^15 + 2*5^16 + 4*5^17 + 3*5^20 + O(5^21)",
+    "valuation": 0,
+    "precision_absolute": 21,
+    "precision_relative": 21
+   }
+  ],
+  "leading_T": {
+   "str": "4 + 4*5^2 + 4*5^4 + 3*5^5 + 5^6 + 4*5^8 + 3*5^9 + 3*5^10 + 3*5^11 + 3*5^13 + 4*5^14 + 5^16 + 3*5^17 + 3*5^19 + 5^20 + O(5^21)",
+   "valuation": 0,
+   "precision_absolute": 21,
+   "precision_relative": 21
+  },
+  "lower_coefficients_vanish": true
+ },
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "3*v^4 + 2*v^8 + v^12 + 2*v^16 + 2*v^20 + 2*v^28 + 4*v^32 + 4*v^44 + 4*v^48 + v^52 + 4*v^56 + 2*v^60 + 2*v^64 + v^68 + 3*v^72 + 4*v^76 + v^80 + 3*v^84 + 4*v^88 + v^92 + O(v^96)",
+     "valuation": 4,
+     "precision_absolute": 96,
+     "precision_relative": 92
+    },
+    {
+     "str": "3 + 4*v^4 + 4*v^8 + 4*v^12 + 4*v^16 + 3*v^20 + 3*v^24 + 4*v^28 + 4*v^32 + 3*v^36 + 2*v^40 + 3*v^44 + 3*v^56 + v^60 + 2*v^64 + 3*v^68 + 4*v^72 + 2*v^80 + v^84 + v^88 + O(v^92)",
+     "valuation": 0,
+     "precision_absolute": 92,
+     "precision_relative": 92
+    }
+   ],
+   [
+    {
+     "str": "3 + 4*v^4 + 4*v^8 + 4*v^12 + 4*v^16 + 3*v^20 + 3*v^24 + 4*v^28 + 4*v^32 + 3*v^36 + 2*v^40 + 3*v^44 + 3*v^56 + v^60 + 2*v^64 + 3*v^68 + 4*v^72 + 2*v^80 + v^84 + v^88 + O(v^92)",
+     "valuation": 0,
+     "precision_absolute": 92,
+     "precision_relative": 92
+    },
+    {
+     "str": "v^4 + v^8 + 3*v^12 + 3*v^24 + 4*v^28 + 4*v^32 + v^36 + 3*v^40 + v^44 + 4*v^52 + v^56 + 2*v^60 + 3*v^64 + 2*v^68 + v^84 + 4*v^88 + O(v^96)",
+     "valuation": 4,
+     "precision_absolute": 96,
+     "precision_relative": 92
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     92,
+     92,
+     92,
+     92
+    ]
+   ],
+   "best_relative_precisions": [
+    92,
+    92,
+    92,
+    92
+   ],
+   "min_pairwise_agreement_valuation": null
+  },
+  "matrix": [
+   [
+    {
+     "str": "v^8 + 3*v^12 + 3*v^16 + 3*v^20 + v^24 + 4*v^28 + 2*v^32 + 4*v^36 + v^40 + 4*v^48 + v^56 + 4*v^64 + v^68 + v^72 + 4*v^80 + 3*v^84 + O(v^92)",
+     "valuation": 8,
+     "precision_absolute": 92,
+     "precision_relative": 84
+    },
+    {
+     "str": "4*v^4 + 2*v^8 + 2*v^12 + 2*v^16 + 3*v^20 + 4*v^24 + 2*v^28 + 2*v^32 + 4*v^36 + 2*v^44 + v^48 + 3*v^52 + 2*v^56 + 2*v^60 + v^68 + 4*v^76 + 4*v^80 + 3*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    }
+   ],
+   [
+    {
+     "str": "4*v^4 + 2*v^8 + 2*v^12 + 2*v^16 + 3*v^20 + 4*v^24 + 2*v^28 + 2*v^32 + 4*v^36 + 2*v^44 + v^48 + 3*v^52 + 2*v^56 + 2*v^60 + v^68 + 4*v^76 + 4*v^80 + 3*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    },
+    {
+     "str": "v^4 + v^12 + v^16 + 2*v^24 + 3*v^28 + v^40 + 3*v^44 + 4*v^48 + 2*v^52 + 3*v^60 + 4*v^68 + 2*v^72 + v^76 + v^80 + 3*v^84 + 2*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "4*v^8 + 4*v^12 + v^16 + 3*v^20 + 2*v^32 + 4*v^36 + 3*v^40 + 3*v^56 + 4*v^60 + 4*v^68 + 3*v^76 + 3*v^80 + v^84 + 2*v^88 + 3*v^92 + O(v^96)",
+   "valuation": 8,
+   "precision_absolute": 96,
+   "precision_relative": 88
+  }
+ },
+ "regulator": {
+  "value": "1",
+  "note": "rank 0"
+ },
+ "comparison": {
+  "leading_s": {
+   "str": "4*5^2 + 5^3 + 2*5^5 + 4*5^6 + 4*5^7 + 5^8 + 5^9 + 2*5^10 + 3*5^14 + 5^15 + 4*5^16 + 4*5^18 + 5^19 + 2*5^20 + 4*5^21 + 5^22 + O(5^23)",
+   "valuation": 2,
+   "precision_absolute": 23,
+   "precision_relative": 21
+  },
+  "arithmetic": {
+   "str": "5^2 + 4*5^3 + 3*5^4 + 5^5 + 2*5^6 + 2*5^7 + 4*5^9 + 5^10 + 5^11 + 5^12 + 5^13 + 3*5^14 + 5^15 + 2*5^16 + 5^17 + 2*5^18 + 3*5^20 + 3*5^21 + 5^22 + 4*5^23 + O(5^24)",
+   "valuation": 2,
+   "precision_absolute": 24,
+   "precision_relative": 22
+  },
+  "ratio": {
+   "str": "4 + O(5^21)",
+   "valuation": 0,
+   "precision_absolute": 21,
+   "precision_relative": 21
+  },
+  "L_invariant_descent_defect": 96,
+  "regulator_descent_defect": null,
+  "ratio_rational": "4",
+  "phi_value_norm": "1",
+  "exceptional_zero_ratio": {
+   "str": "1 + O(5^21)",
+   "valuation": 0,
+   "precision_absolute": 21,
+   "precision_relative": 21
+  },
+  "exceptional_zero_rational": "1",
+  "period_ratio": "4"
+ },
+ "agreement_digits": 21,
+ "finished": "2026-12-11T12:38:04+00:00"
+}

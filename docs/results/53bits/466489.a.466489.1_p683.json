@@ -1,0 +1,154 @@
+{
+ "id": "466489.a.466489.1_p683",
+ "case": {
+  "id": "466489.a.466489.1_p683",
+  "label": "466489.a.466489.1",
+  "isogeny_class": "466489.a",
+  "p": 683,
+  "N": 683,
+  "conductor": 466489,
+  "eqn": [
+   [
+    -1,
+    2,
+    -2,
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  "end_alg": "RM",
+  "geom_end_alg": "RM",
+  "st_group": "SU(2)xSU(2)",
+  "mw_rank": 0,
+  "mw_rank_proved": true,
+  "analytic_rank": 0,
+  "analytic_rank_proved": true,
+  "torsion_order": 1,
+  "torsion_subgroup": "[]",
+  "tamagawa_product": 1,
+  "analytic_sha": 1,
+  "root_number": 1,
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/466489/a/466489/1"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "p_adic_digits": 6,
+  "ramification_index": 4,
+  "m": 24,
+  "L_series_moments": 6,
+  "vanishing_order_per_factor": 1,
+  "total_vanishing_order": 2
+ },
+ "started": "2026-12-11T12:20:35+00:00",
+ "timings": {
+  "model": 0.62,
+  "modular_symbols": 4.83,
+  "L_series": 4645.21
+ },
+ "status": "running",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
+   "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
+   "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   -4,
+   8,
+   -7,
+   2,
+   1,
+   -4
+  ],
+  "substitution": "x -> 0 + 1/x, y -> y/x^3",
+  "content_square_removed": 1,
+  "F": [
+   0,
+   -4,
+   1,
+   2,
+   -7,
+   8,
+   -4
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 58 for Gamma_0(683) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   5,
+   7,
+   11,
+   13
+  ],
+  "hecke_polynomial_T2": "x^2 - 5"
+ },
+ "L_series": {
+  "aux_prime_q": 2,
+  "working_moments": 7,
+  "coefficient_field": "x^2 - 5",
+  "alpha_trace": "0",
+  "alpha_norm": "-5",
+  "phi_first_value": "1",
+  "La_coefficients": [
+   {
+    "str": "O(683^6)",
+    "valuation": null,
+    "precision_absolute": 6,
+    "precision_relative": 0
+   },
+   {
+    "str": "434 + 555*683 + 100*683^2 + 236*683^3 + 319*683^4 + O(683^5)",
+    "valuation": 0,
+    "precision_absolute": 5,
+    "precision_relative": 5
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(683^6)",
+    "valuation": null,
+    "precision_absolute": 6,
+    "precision_relative": 0
+   },
+   {
+    "str": "425 + 358*683 + 217*683^2 + 69*683^3 + 425*683^4 + O(683^5)",
+    "valuation": 0,
+    "precision_absolute": 5,
+    "precision_relative": 5
+   }
+  ],
+  "leading_T": {
+   "str": "332 + 85*683 + 210*683^2 + 106*683^3 + 680*683^4 + O(683^5)",
+   "valuation": 0,
+   "precision_absolute": 5,
+   "precision_relative": 5
+  },
+  "lower_coefficients_vanish": true
+ }
+}

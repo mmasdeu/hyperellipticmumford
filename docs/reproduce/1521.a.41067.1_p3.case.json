@@ -1,0 +1,41 @@
+{
+ "id": "1521.a.41067.1_p3",
+ "label": "1521.a.41067.1",
+ "isogeny_class": "1521.a",
+ "p": 3,
+ "N": 39,
+ "conductor": 1521,
+ "eqn": [
+  [
+   2,
+   3,
+   4,
+   1,
+   1
+  ],
+  [
+   1,
+   0,
+   0,
+   1
+  ]
+ ],
+ "end_alg": "RM",
+ "geom_end_alg": "RM",
+ "st_group": "SU(2)xSU(2)",
+ "mw_rank": 0,
+ "mw_rank_proved": true,
+ "analytic_rank": 0,
+ "analytic_rank_proved": true,
+ "torsion_order": 14,
+ "torsion_subgroup": "[14]",
+ "tamagawa_product": 7,
+ "analytic_sha": 1,
+ "root_number": 1,
+ "bad_lfactor_p": [
+  1,
+  -2,
+  1
+ ],
+ "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/1521/a/41067/1"
+}

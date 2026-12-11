@@ -1,0 +1,41 @@
+{
+ "id": "5929.b.717409.1_p7",
+ "label": "5929.b.717409.1",
+ "isogeny_class": "5929.b",
+ "p": 7,
+ "N": 77,
+ "conductor": 5929,
+ "eqn": [
+  [
+   -1,
+   -2,
+   -1,
+   1,
+   1,
+   1
+  ],
+  [
+   0,
+   1,
+   1
+  ]
+ ],
+ "end_alg": "RM",
+ "geom_end_alg": "RM",
+ "st_group": "SU(2)xSU(2)",
+ "mw_rank": 0,
+ "mw_rank_proved": true,
+ "analytic_rank": 0,
+ "analytic_rank_proved": true,
+ "torsion_order": 4,
+ "torsion_subgroup": "[2,2]",
+ "tamagawa_product": 4,
+ "analytic_sha": 1,
+ "root_number": 1,
+ "bad_lfactor_p": [
+  1,
+  -2,
+  1
+ ],
+ "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/5929/b/717409/1"
+}
