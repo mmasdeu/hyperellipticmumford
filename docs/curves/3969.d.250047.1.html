@@ -16,8 +16,69 @@
 <div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 + (x^{2} + x + 1)\,y = -3x^{5} + 5x^{4} - 4x^{3} + x\)</td></tr><tr><th>LMFDB</th><td><a href="https://www.lmfdb.org/Genus2Curve/Q/3969/d/250047/1">3969.d.250047.1</a></td></tr><tr><th>conductor</th><td>3969 = 63²</td></tr><tr><th>newform level N</th><td>63</td></tr><tr><th>End⁰ over Q</th><td>RM</td></tr><tr><th>Mordell–Weil rank</th><td>0 (proved)</td></tr><tr><th>analytic rank</th><td>0</td></tr><tr><th>torsion</th><td>12  [2,6]</td></tr><tr><th>Tamagawa product</th><td>8</td></tr><tr><th>analytic Ш</th><td>1</td></tr><tr><th>root number</th><td>1</td></tr><tr><th>Sato–Tate group</th><td>J(E_1)</td></tr></table></div>
 <h2 id="p7">p = 7</h2><div class="card" id="3969.d.250047.1_p7_53bits"><h3>53 bits <span class="badge ok">agrees up to a rational</span></h3>
 <p>ratio = 18 to 17/17 digits (closest small rational; 14.0 digits beyond chance)</p>
-<div class="buttons"><a class="btn primary" href="../reproduce/3969.d.250047.1_p7_53bits.sh" download>Download reproduce script</a><button class="btn" onclick="copyText('cmd-3969.d.250047.1_p7_53bits')">Copy command</button><a class="btn" href="../reproduce/3969.d.250047.1_p7.case.json" download>Case input (JSON)</a><a class="btn" href="../results/53bits/3969.d.250047.1_p7.json" download>Full result (JSON)</a></div>
-<pre id="cmd-3969.d.250047.1_p7_53bits" class="cmd">curl -sL https://mmasdeu.github.io/hyperellipticmumford/reproduce/3969.d.250047.1_p7_53bits.sh -o reproduce_3969.d.250047.1_p7_53bits.sh &amp;&amp; bash reproduce_3969.d.250047.1_p7_53bits.sh</pre>
+<details class="script" open><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-3969.d.250047.1_p7_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/3969.d.250047.1_p7.json">Full result (JSON)</a></div><pre id="script-3969.d.250047.1_p7_53bits" class="script"># Exceptional-zero p-adic BSD check for 3969.d.250047.1 at p = 7 (rank 0),
+# 53 bits, random seed 0. Run with:  sage this_file.sage
+#
+# Needs SageMath (10.6 was used), with these on the Python path:
+#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit 5e069b864a)
+#   darmonpoints          https://github.com/mmasdeu/darmonpoints  (commit d8477ea940)
+# e.g.
+#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout 5e069b864a
+#   git clone https://github.com/mmasdeu/darmonpoints.git &amp;&amp; git -C darmonpoints checkout d8477ea940
+#   (cd darmonpoints &amp;&amp; sage -pip install -e .)
+#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage
+
+from discontinuous_groups import MumfordCurve_from_polynomial
+from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,
+                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)
+
+set_random_seed(0)
+
+# The curve y^2 + h(x) y = f(x) (LMFDB 3969.d.250047.1); coefficients from the constant term up
+f = [0, 1, 0, -4, 5, -3]
+h = [1, 1, 1]
+p, N = 7, 63             # p || N, split purely toric reduction
+rank, tamagawa, sha, torsion = 0, 8, 1, 12
+bits = 53
+
+k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
+
+# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
+F, _ = sextic_model(f, h)
+C = HyperellipticCurve(F)
+fields = schottky_fields(F, p, digits)
+base, Cp = fields[&#x27;base&#x27;], fields[&#x27;Cp&#x27;]
+m = fields[&#x27;e&#x27;] * digits                   # precision in units of the base uniformizer
+
+# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
+space, _ = newform_space(C, N, p)
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+
+# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
+X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
+X.initialize_groups(m)
+Q, _ = robust_period_matrix(X, m)
+Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())
+
+reg = 1                                    # rank 0
+
+# Both sides of the formula, in Q_p
+K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
+left = K(lead_T) * K(1 + p).log()^(2*k)
+right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
+print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
+print(&quot;ratio =&quot;, left / right)
+
+# Exceptional-zero formula in the modular-symbol normalization
+lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})
+print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
+
+# Published result:
+#   ratio = 4 + 2*7 + O(7^17)
+#   exceptional-zero ratio = 1 + O(7^17)
+</pre></details>
 <h3>Comparison</h3><table class="kv"><tr><th>left side</th><td><code class="padic">2*7^2 + 3*7^3 + 4*7^4 + 3*7^6 + 2*7^7 + 7^8 + 6*7^9 + 7^10 + 7^11 + 3*7^12 + 7^13 + 4*7^14 + 5*7^15 + 6*7^16 + 6*7^17 + 6*7^18 + O(7^19)</code> <span class="meta">(val 2, abs. prec. 19)</span></td></tr><tr><th>right side</th><td><code class="padic">4*7^2 + 6*7^4 + 5*7^5 + 4*7^6 + 7^7 + 7^8 + 6*7^9 + 5*7^11 + 7^12 + 7^13 + 2*7^14 + 5*7^16 + 2*7^17 + 5*7^19 + O(7^20)</code> <span class="meta">(val 2, abs. prec. 20)</span></td></tr><tr><th>ratio</th><td><code class="padic">4 + 2*7 + O(7^17)</code> <span class="meta">(val 0, abs. prec. 17)</span></td></tr><tr><th>closest rational</th><td>18</td></tr><tr><th>exceptional-zero ratio</th><td><code class="padic">1 + O(7^17)</code> <span class="meta">(val 0, abs. prec. 17)</span></td></tr><tr><th>N(φ({∞}−{0}))</th><td>1</td></tr><tr><th>period ratio</th><td>18</td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 80, regulator None</td></tr></table>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(x^{6} + 6x^{5} + 3x^{4} - 14x^{3} + 21x^{2} - 12x\)</td></tr><tr><th>change of variables</th><td>x -&gt; 0 + 1/x, y -&gt; y/x^3</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>53</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>p_adic_digits</th><td>19</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>76</td></tr><tr><th>L_series_moments</th><td>19</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
@@ -29,8 +90,69 @@
 </div>
 <div class="card" id="3969.d.250047.1_p7_200bits"><h3>200 bits <span class="badge ok">agrees up to a rational</span></h3>
 <p>ratio = 18 to 69/69 digits (closest small rational; 66.0 digits beyond chance)</p>
-<div class="buttons"><a class="btn primary" href="../reproduce/3969.d.250047.1_p7_200bits.sh" download>Download reproduce script</a><button class="btn" onclick="copyText('cmd-3969.d.250047.1_p7_200bits')">Copy command</button><a class="btn" href="../reproduce/3969.d.250047.1_p7.case.json" download>Case input (JSON)</a><a class="btn" href="../results/200bits/3969.d.250047.1_p7.json" download>Full result (JSON)</a></div>
-<pre id="cmd-3969.d.250047.1_p7_200bits" class="cmd">curl -sL https://mmasdeu.github.io/hyperellipticmumford/reproduce/3969.d.250047.1_p7_200bits.sh -o reproduce_3969.d.250047.1_p7_200bits.sh &amp;&amp; bash reproduce_3969.d.250047.1_p7_200bits.sh</pre>
+<details class="script" open><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-3969.d.250047.1_p7_200bits')">Copy to clipboard</button><a class="btn" href="../results/200bits/3969.d.250047.1_p7.json">Full result (JSON)</a></div><pre id="script-3969.d.250047.1_p7_200bits" class="script"># Exceptional-zero p-adic BSD check for 3969.d.250047.1 at p = 7 (rank 0),
+# 200 bits, random seed 0. Run with:  sage this_file.sage
+#
+# Needs SageMath (10.6 was used), with these on the Python path:
+#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit 5e069b864a)
+#   darmonpoints          https://github.com/mmasdeu/darmonpoints  (commit d8477ea940)
+# e.g.
+#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout 5e069b864a
+#   git clone https://github.com/mmasdeu/darmonpoints.git &amp;&amp; git -C darmonpoints checkout d8477ea940
+#   (cd darmonpoints &amp;&amp; sage -pip install -e .)
+#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage
+
+from discontinuous_groups import MumfordCurve_from_polynomial
+from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,
+                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)
+
+set_random_seed(0)
+
+# The curve y^2 + h(x) y = f(x) (LMFDB 3969.d.250047.1); coefficients from the constant term up
+f = [0, 1, 0, -4, 5, -3]
+h = [1, 1, 1]
+p, N = 7, 63             # p || N, split purely toric reduction
+rank, tamagawa, sha, torsion = 0, 8, 1, 12
+bits = 200
+
+k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
+
+# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
+F, _ = sextic_model(f, h)
+C = HyperellipticCurve(F)
+fields = schottky_fields(F, p, digits)
+base, Cp = fields[&#x27;base&#x27;], fields[&#x27;Cp&#x27;]
+m = fields[&#x27;e&#x27;] * digits                   # precision in units of the base uniformizer
+
+# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
+space, _ = newform_space(C, N, p)
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+
+# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
+X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
+X.initialize_groups(m)
+Q, _ = robust_period_matrix(X, m)
+Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())
+
+reg = 1                                    # rank 0
+
+# Both sides of the formula, in Q_p
+K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
+left = K(lead_T) * K(1 + p).log()^(2*k)
+right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
+print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
+print(&quot;ratio =&quot;, left / right)
+
+# Exceptional-zero formula in the modular-symbol normalization
+lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})
+print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
+
+# Published result:
+#   ratio = 4 + 2*7 + O(7^69)
+#   exceptional-zero ratio = 1 + O(7^69)
+</pre></details>
 <h3>Comparison</h3><table class="kv"><tr><th>left side</th><td><code class="padic">2*7^2 + 3*7^3 + 4*7^4 + 3*7^6 + 2*7^7 + 7^8 + 6*7^9 + 7^10 + 7^11 + 3*7^12 + 7^13 + 4*7^14 + 5*7^15 + 6*7^16 + 6*7^17 + 6*7^18 + 6*7^19 + 4*7^20 + 3*7^22 + 2*7^23 + 3*7^24 + 2*7^25 + 4*7^26 + 7^27 + 2*7^28 + 4*7^29 + 6*7^30 + 2*7^32 + 7^33 + 7^34 + 5*7^36 + 4*7^37 + 5*7^38 + 3*7^40 + 7^41 + 7^42 + 4*7^43 + 2*7^44 + 4*7^45 + 5*7^46 + 7^47 + 5*7^48 + 7^50 + 5*7^53 + 3*7^55 + 4*7^56 + 6*7^57 + 4*7^58 + 7^60 + 2*7^61 + 4*7^62 + 6*7^63 + 3*7^64 + 7^65 + 3*7^66 + 2*7^67 + 6*7^68 + 6*7^69 + 3*7^70 + O(7^71)</code> <span class="meta">(val 2, abs. prec. 71)</span></td></tr><tr><th>right side</th><td><code class="padic">4*7^2 + 6*7^4 + 5*7^5 + 4*7^6 + 7^7 + 7^8 + 6*7^9 + 5*7^11 + 7^12 + 7^13 + 2*7^14 + 5*7^16 + 2*7^17 + 5*7^19 + 5*7^20 + 2*7^22 + 7^23 + 4*7^25 + 2*7^26 + 4*7^27 + 3*7^28 + 4*7^29 + 4*7^30 + 6*7^31 + 5*7^32 + 5*7^34 + 2*7^35 + 3*7^36 + 6*7^37 + 6*7^38 + 7^39 + 3*7^40 + 7^43 + 7^45 + 6*7^46 + 6*7^48 + 5*7^49 + 3*7^51 + 5*7^52 + 3*7^53 + 3*7^54 + 2*7^55 + 3*7^56 + 3*7^57 + 6*7^58 + 3*7^59 + 3*7^60 + 6*7^62 + 3*7^63 + 2*7^64 + 4*7^65 + 5*7^66 + 4*7^67 + 2*7^68 + 6*7^70 + 4*7^71 + 5*7^72 + O(7^73)</code> <span class="meta">(val 2, abs. prec. 73)</span></td></tr><tr><th>ratio</th><td><code class="padic">4 + 2*7 + O(7^69)</code> <span class="meta">(val 0, abs. prec. 69)</span></td></tr><tr><th>closest rational</th><td>18</td></tr><tr><th>exceptional-zero ratio</th><td><code class="padic">1 + O(7^69)</code> <span class="meta">(val 0, abs. prec. 69)</span></td></tr><tr><th>N(φ({∞}−{0}))</th><td>1</td></tr><tr><th>period ratio</th><td>18</td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 292, regulator None</td></tr></table>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(x^{6} + 6x^{5} + 3x^{4} - 14x^{3} + 21x^{2} - 12x\)</td></tr><tr><th>change of variables</th><td>x -&gt; 0 + 1/x, y -&gt; y/x^3</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>200</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>p_adic_digits</th><td>72</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>288</td></tr><tr><th>L_series_moments</th><td>72</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
@@ -41,6 +163,6 @@
 <details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>d8477ea940f67c1f817cefe04508f5c93d24c589</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>git_commit</th><td><code>a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><th>sha256 padic_lseries_rational.py</th><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr><tr><th>started</th><td>2026-12-11T13:00:16+00:00</td></tr><tr><th>finished</th><td>2026-12-11T14:10:24+00:00</td></tr></table></details>
 </div>
 
-<footer>Generated 2026-12-11 17:05 UTC from the survey databases.
+<footer>Generated 2026-12-11 17:38 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

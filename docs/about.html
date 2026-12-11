@@ -47,12 +47,14 @@ equals the period ratio, and the exceptional-zero formula
 the stated precision.</li>
 </ul>
 <h2>Reproducing a case</h2>
-<p>Each result has a <em>Download reproduce script</em> button. The script installs
-<a href="https://github.com/mmasdeu/darmonpoints">darmonpoints</a> at the commit used, downloads the exact code files of the published run (this site
-keeps them under <code>code/&lt;sha256&gt;/</code>), checks their SHA-256, writes the case input, and runs
-<code>run_case.sage</code> with the same precision and random seed. It needs SageMath (10.6 was used), Magma, git
-and curl. The full record of every run, including all intermediate p-adic quantities, is linked next to it.</p>
+<p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
+only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
+<code>padic_bsd.py</code>) and <a href="https://github.com/mmasdeu/darmonpoints">darmonpoints</a>; it names the commits to check out. It makes the
+same calls in the same order, with the same random seed, as the survey run, so it prints the published numbers.
+It needs SageMath (10.6 was used) and, in rank 2, Magma. The full record of every run, including all
+intermediate p-adic quantities, is linked next to it, and the exact code files of every run are kept on this site
+under <code>code/&lt;sha256&gt;/</code>.</p>
 
-<footer>Generated 2026-12-11 17:05 UTC from the survey databases.
+<footer>Generated 2026-12-11 17:38 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>
