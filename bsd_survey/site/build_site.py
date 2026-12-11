@@ -95,6 +95,18 @@ def matrix_html(rows):
     return "".join(out)
 
 
+def duration(seconds):
+    """12.3 s, 4 min 05 s, or 2 h 05 min 07 s, depending on the length."""
+    if round(seconds, 1) < 60:
+        return f"{seconds:.1f} s"
+    total = int(round(seconds))
+    h, rest = divmod(total, 3600)
+    m, s = divmod(rest, 60)
+    if h == 0:
+        return f"{m} min {s:02d} s"
+    return f"{h} h {m:02d} min {s:02d} s"
+
+
 def kv_table(items):
     rows = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in items if v is not None)
     return f'<table class="kv">{rows}</table>'
@@ -520,7 +532,7 @@ def result_block(cid, run, rec, row):
     tm = rec.get("timings", {})
     if tm:
         out.append("<details><summary>Timings</summary>" + kv_table(
-            [(e(k), f"{v:.1f} s") for k, v in tm.items()] + [("total", f"{sum(tm.values()):.1f} s")]) + "</details>")
+            [(e(k), duration(v)) for k, v in tm.items()] + [("total", duration(sum(tm.values())))]) + "</details>")
     env = rec.get("environment", {})
     if env:
         items = [(e(k), f"<code>{e(str(v))}</code>") for k, v in env.items() if k != "files_sha256"]
