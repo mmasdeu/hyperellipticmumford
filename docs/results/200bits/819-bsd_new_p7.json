@@ -34,11 +34,18 @@
  },
  "parameters": {
   "bits": 200,
-  "seed": 0
+  "seed": 0,
+  "p_adic_digits": 72,
+  "ramification_index": 1,
+  "m": 72,
+  "L_series_moments": 72,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
  },
  "started": "2026-12-11T17:04:45+00:00",
  "timings": {
-  "model": 0.75
+  "model": 0.75,
+  "modular_symbols": 264.28
  },
  "status": "running",
  "environment": {
@@ -79,5 +86,16 @@
   ],
   "roots_over_Qp2": 6,
   "field": "base Q_{p^2}, Cp = Q_{p^2}(sqrt(-p))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 116 for Gamma_0(819) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   5,
+   11,
+   17,
+   19,
+   23
+  ],
+  "hecke_polynomial_T2": "x^2 + 2*x - 1"
  }
 }

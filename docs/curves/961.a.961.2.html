@@ -88,7 +88,73 @@ print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
 <details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.1 s</td></tr><tr><th>modular_symbols</th><td>0.4 s</td></tr><tr><th>L_series</th><td>44.3 s</td></tr><tr><th>schottky</th><td>1 min 03 s</td></tr><tr><th>regulator</th><td>0.0 s</td></tr><tr><th>comparison</th><td>0.0 s</td></tr><tr><th>total</th><td>1 min 48 s</td></tr></table></details>
 <details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>d8477ea940f67c1f817cefe04508f5c93d24c589</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>git_commit</th><td><code>a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><th>sha256 padic_lseries_rational.py</th><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr><tr><th>started</th><td>2026-12-11T12:30:04+00:00</td></tr><tr><th>finished</th><td>2026-12-11T12:31:52+00:00</td></tr></table></details>
 </div>
+<div class="card" id="961.a.961.2_p31_200bits"><h3>200 bits <span class="badge pending">in progress</span></h3>
+<details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-961.a.961.2_p31_200bits')">Copy to clipboard</button><a class="btn" href="../results/200bits/961.a.961.2_p31.json">Full result (JSON)</a></div><pre id="script-961.a.961.2_p31_200bits" class="script"># Exceptional-zero p-adic BSD check for 961.a.961.2 at p = 31 (rank 0),
+# 200 bits, random seed 0. Run with:  sage this_file.sage
+#
+# Needs SageMath (10.6 was used), with these on the Python path:
+#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit 5e069b864a)
+#   darmonpoints          https://github.com/mmasdeu/darmonpoints  (commit d8477ea940)
+# e.g.
+#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout 5e069b864a
+#   git clone https://github.com/mmasdeu/darmonpoints.git &amp;&amp; git -C darmonpoints checkout d8477ea940
+#   (cd darmonpoints &amp;&amp; sage -pip install -e .)
+#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage
 
-<footer>Generated 2026-12-11 17:54 UTC from the survey databases.
+from discontinuous_groups import MumfordCurve_from_polynomial
+from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,
+                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)
+
+set_random_seed(0)
+
+# The curve y^2 + h(x) y = f(x) (LMFDB 961.a.961.2); coefficients from the constant term up
+f = [-7, 12, -18, 12, -8, 2, -1]
+h = [1, 1, 0, 1]
+p, N = 31, 31             # p || N, split purely toric reduction
+rank, tamagawa, sha, torsion = 0, 1, 2, 5
+bits = 200
+
+k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
+
+# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
+F, _ = sextic_model(f, h)
+C = HyperellipticCurve(F)
+fields = schottky_fields(F, p, digits)
+base, Cp = fields[&#x27;base&#x27;], fields[&#x27;Cp&#x27;]
+m = fields[&#x27;e&#x27;] * digits                   # precision in units of the base uniformizer
+
+# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
+space, _ = newform_space(C, N, p)
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+
+# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
+X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
+X.initialize_groups(m)
+Q, _ = robust_period_matrix(X, m)
+Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())
+
+reg = 1                                    # rank 0
+
+# Both sides of the formula, in Q_p
+K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
+left = K(lead_T) * K(1 + p).log()^(2*k)
+right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
+print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
+print(&quot;ratio =&quot;, left / right)
+
+# Exceptional-zero formula in the modular-symbol normalization
+lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})
+print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
+</pre></details>
+<details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(-3x^{6} + 8x^{5} - 30x^{4} + 50x^{3} - 71x^{2} + 50x - 27\)</td></tr><tr><th>change of variables</th><td>none</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>2</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
+<details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>200</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>p_adic_digits</th><td>41</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>164</td></tr><tr><th>L_series_moments</th><td>41</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
+<details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 3 for Gamma_0(31) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2 - x - 1</code></td></tr><tr><th>Frobenius primes used</th><td>[3, 5, 7, 11, 13]</td></tr><tr><th>coefficient field</th><td><code>x^2 - x - 1</code></td></tr><tr><th>Tr α, N α</th><td>1, -1</td></tr><tr><th>auxiliary prime q</th><td>2</td></tr><tr><th>working moments</th><td>43</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(31^41)</code> <span class="meta">(abs. prec. 41)</span><br>T^1: <code class="padic">20 + 5*31 + 29*31^2 + 9*31^3 + 24*31^4 + 24*31^5 + 13*31^6 + 24*31^7 + 28*31^8 + 12*31^9 + 9*31^10 + 19*31^11 + 27*31^12 + 28*31^13 + 14*31^14 + 25*31^15 + 26*31^16 + 15*31^17 + 16*31^18 + 17*31^19 + 25*31^20 + 19*31^21 + 27*31^22 + 10*31^23 + 13*31^24 + 29*31^25 + 28*31^26 + 7*31^27 + 27*31^28 + 20*31^29 + 29*31^30 + 5*31^31 + 5*31^32 + 23*31^33 + 11*31^34 + 31^35 + 18*31^36 + 27*31^37 + 17*31^38 + O(31^39)</code> <span class="meta">(val 0, abs. prec. 39)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(31^41)</code> <span class="meta">(abs. prec. 41)</span><br>T^1: <code class="padic">25 + 23*31 + 18*31^2 + 25*31^3 + 24*31^4 + 14*31^5 + 22*31^6 + 7*31^7 + 29*31^8 + 19*31^9 + 22*31^10 + 3*31^11 + 6*31^12 + 16*31^13 + 4*31^14 + 13*31^15 + 5*31^16 + 13*31^17 + 23*31^18 + 12*31^19 + 11*31^20 + 10*31^21 + 16*31^22 + 31^23 + 11*31^24 + 10*31^25 + 27*31^26 + 7*31^27 + 17*31^28 + 19*31^30 + 10*31^31 + 12*31^32 + 14*31^33 + 9*31^34 + 3*31^35 + 4*31^36 + 27*31^37 + 31^38 + O(31^39)</code> <span class="meta">(val 0, abs. prec. 39)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">27 + 15*31 + 14*31^2 + 22*31^3 + 6*31^4 + 6*31^5 + 21*31^6 + 11*31^7 + 27*31^9 + 18*31^10 + 2*31^11 + 9*31^12 + 10*31^13 + 25*31^14 + 21*31^15 + 4*31^16 + 19*31^17 + 3*31^18 + 4*31^19 + 13*31^20 + 5*31^21 + 27*31^22 + 2*31^23 + 18*31^24 + 6*31^25 + 8*31^26 + 2*31^27 + 2*31^28 + 22*31^29 + 19*31^30 + 6*31^31 + 29*31^32 + 12*31^33 + 10*31^35 + 24*31^36 + 10*31^37 + O(31^39)</code> <span class="meta">(val 0, abs. prec. 39)</span></td></tr></table></details>
+<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>0.8 s</td></tr><tr><th>modular_symbols</th><td>0.2 s</td></tr><tr><th>L_series</th><td>8 min 03 s</td></tr><tr><th>total</th><td>8 min 04 s</td></tr></table></details>
+<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>d8477ea940f67c1f817cefe04508f5c93d24c589</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>git_commit</th><td><code>a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><th>sha256 padic_lseries_rational.py</th><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr><tr><th>started</th><td>2026-12-11T18:21:18+00:00</td></tr><tr><th>finished</th><td>None</td></tr></table></details>
+</div>
+
+<footer>Generated 2026-12-11 18:34 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>
