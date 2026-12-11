@@ -457,7 +457,7 @@ def result_block(cid, run, rec, row):
     if st in ("error", "skipped", "timeout", "inconclusive"):
         out.append(f'<p class="muted">{e(rec.get("reason") or rec.get("error") or "")}</p>')
     script = sage_script(rec, run, CODE_COMMIT)
-    out.append('<details class="script" open><summary>Sage script to reproduce this result</summary>'
+    out.append('<details class="script"><summary>Sage script to reproduce this result</summary>'
                '<div class="buttons">'
                f'<button class="btn primary" onclick="copyText(\'script-{e(slug)}\')">Copy to clipboard</button>'
                f'<a class="btn" href="../results/{e(run.replace(" ", ""))}/{e(cid)}.json">Full result (JSON)</a>'
