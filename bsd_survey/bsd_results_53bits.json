@@ -1,7 +1,7 @@
 {
  "title": "Exceptional-zero p-adic BSD checks for genus-two Jacobians",
  "formula": "[s^(2k)] L_p(A,s) = L_p-invariant * Reg_p(A/Q) * #Sha * prod c_l / #A(Q)_tors^2, with k = rank/2 + 1",
- "generated": "2026-12-11T13:55:44+00:00",
+ "generated": "2026-12-11T17:05:29+00:00",
  "lmfdb_snapshot_downloaded": "2026-12-11T09:47:42+00:00",
  "selection": "cond = N^2, p odd, p || N, bad L-factor at p equal to (1 - T)^2",
  "parameters": [
@@ -28,9 +28,9 @@
   }
  ],
  "status_counts": {
-  "match_up_to_rational": 27,
-  "match": 6,
-  "running": 6,
+  "match_up_to_rational": 28,
+  "match": 7,
+  "running": 4,
   "mismatch": 1
  },
  "summary": [
@@ -540,19 +540,19 @@
    "p": 211,
    "N": 211,
    "mw_rank": 0,
-   "status": "running",
+   "status": "match_up_to_rational",
    "reason": null,
-   "ratio": null,
-   "ratio_rational": null,
-   "exceptional_zero_rational": null,
-   "agreement_digits": null,
-   "ratio_precision": null,
-   "closest_rational": null,
-   "closest_rational_digits": null,
-   "closest_rational_excess_digits": null,
-   "exceptional_zero_closest_rational": null,
-   "exceptional_zero_digits": null,
-   "total_seconds": 506.8
+   "ratio": "59 + 158*211 + 52*211^2 + 158*211^3 + 52*211^4 + 158*211^5 + O(211^6)",
+   "ratio_rational": "25/4",
+   "exceptional_zero_rational": "1",
+   "agreement_digits": 6,
+   "ratio_precision": 6,
+   "closest_rational": "25/4",
+   "closest_rational_digits": 6,
+   "closest_rational_excess_digits": 4.8,
+   "exceptional_zero_closest_rational": "1",
+   "exceptional_zero_digits": 6,
+   "total_seconds": 8624.1
   },
   {
    "id": "51529.a.51529.1_p227",
@@ -560,19 +560,19 @@
    "p": 227,
    "N": 227,
    "mw_rank": 0,
-   "status": "running",
+   "status": "match",
    "reason": null,
-   "ratio": null,
-   "ratio_rational": null,
-   "exceptional_zero_rational": null,
-   "agreement_digits": null,
-   "ratio_precision": null,
-   "closest_rational": null,
-   "closest_rational_digits": null,
-   "closest_rational_excess_digits": null,
-   "exceptional_zero_closest_rational": null,
-   "exceptional_zero_digits": null,
-   "total_seconds": 585.8
+   "ratio": "1 + O(227^6)",
+   "ratio_rational": "1",
+   "exceptional_zero_rational": "1",
+   "agreement_digits": 6,
+   "ratio_precision": 6,
+   "closest_rational": "1",
+   "closest_rational_digits": 6,
+   "closest_rational_excess_digits": 6,
+   "exceptional_zero_closest_rational": "1",
+   "exceptional_zero_digits": 6,
+   "total_seconds": 13552.6
   },
   {
    "id": "75625.a.75625.1_p11",
@@ -8070,9 +8070,12 @@
    "timings": {
     "model": 1.03,
     "modular_symbols": 0.67,
-    "L_series": 505.08
+    "L_series": 505.08,
+    "schottky": 8117.26,
+    "regulator": 0,
+    "comparison": 0.01
    },
-   "status": "running",
+   "status": "match_up_to_rational",
    "environment": {
     "hostname": "a09",
     "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -8166,7 +8169,131 @@
      "precision_relative": 6
     },
     "lower_coefficients_vanish": true
-   }
+   },
+   "L_invariant": {
+    "periods": [
+     [
+      {
+       "str": "66*v^4 + 97*v^8 + 7*v^12 + 139*v^16 + 19*v^20 + 132*v^24 + 137*v^28 + O(v^32)",
+       "valuation": 4,
+       "precision_absolute": 32,
+       "precision_relative": 28
+      },
+      {
+       "str": "104 + 163*v^4 + 28*v^8 + 52*v^12 + 22*v^16 + 16*v^20 + 178*v^24 + O(v^28)",
+       "valuation": 0,
+       "precision_absolute": 28,
+       "precision_relative": 28
+      }
+     ],
+     [
+      {
+       "str": "104 + 163*v^4 + 28*v^8 + 52*v^12 + 22*v^16 + 16*v^20 + 178*v^24 + O(v^28)",
+       "valuation": 0,
+       "precision_absolute": 28,
+       "precision_relative": 28
+      },
+      {
+       "str": "167*v^4 + 93*v^8 + 91*v^12 + 68*v^16 + 156*v^20 + 118*v^24 + 182*v^28 + O(v^32)",
+       "valuation": 4,
+       "precision_absolute": 32,
+       "precision_relative": 28
+      }
+     ]
+    ],
+    "period_trials": {
+     "trials": 1,
+     "trial_relative_precisions": [
+      [
+       28,
+       28,
+       28,
+       28
+      ]
+     ],
+     "best_relative_precisions": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "min_pairwise_agreement_valuation": null
+    },
+    "matrix": [
+     [
+      {
+       "str": "56*v^4 + 168*v^8 + 10*v^12 + 97*v^16 + 68*v^20 + 121*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      },
+      {
+       "str": "82*v^4 + 96*v^8 + 156*v^12 + 9*v^16 + 48*v^20 + 132*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      }
+     ],
+     [
+      {
+       "str": "82*v^4 + 96*v^8 + 156*v^12 + 9*v^16 + 48*v^20 + 132*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      },
+      {
+       "str": "185*v^4 + 73*v^8 + 65*v^12 + 89*v^16 + 20*v^20 + 200*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      }
+     ]
+    ],
+    "determinant": {
+     "str": "49*v^8 + 206*v^12 + 165*v^16 + 68*v^20 + 111*v^24 + 18*v^28 + O(v^32)",
+     "valuation": 8,
+     "precision_absolute": 32,
+     "precision_relative": 24
+    }
+   },
+   "regulator": {
+    "value": "1",
+    "note": "rank 0"
+   },
+   "comparison": {
+    "leading_s": {
+     "str": "49*211^2 + 5*211^3 + 164*211^4 + 143*211^5 + 110*211^6 + 193*211^7 + O(211^8)",
+     "valuation": 2,
+     "precision_absolute": 8,
+     "precision_relative": 6
+    },
+    "arithmetic": {
+     "str": "126*211^2 + 34*211^3 + 178*211^4 + 115*211^5 + 110*211^6 + 22*211^7 + O(211^8)",
+     "valuation": 2,
+     "precision_absolute": 8,
+     "precision_relative": 6
+    },
+    "ratio": {
+     "str": "59 + 158*211 + 52*211^2 + 158*211^3 + 52*211^4 + 158*211^5 + O(211^6)",
+     "valuation": 0,
+     "precision_absolute": 6,
+     "precision_relative": 6
+    },
+    "L_invariant_descent_defect": 32,
+    "regulator_descent_defect": null,
+    "ratio_rational": "25/4",
+    "phi_value_norm": "1",
+    "exceptional_zero_ratio": {
+     "str": "1 + O(211^6)",
+     "valuation": 0,
+     "precision_absolute": 6,
+     "precision_relative": 6
+    },
+    "exceptional_zero_rational": "1",
+    "period_ratio": "25/4"
+   },
+   "agreement_digits": 6,
+   "finished": "2026-12-11T14:43:40+00:00"
   },
   {
    "id": "51529.a.51529.1_p227",
@@ -8225,9 +8352,12 @@
    "timings": {
     "model": 0.64,
     "modular_symbols": 1.16,
-    "L_series": 583.97
+    "L_series": 583.97,
+    "schottky": 12966.83,
+    "regulator": 0,
+    "comparison": 0.01
    },
-   "status": "running",
+   "status": "match",
    "environment": {
     "hostname": "a09",
     "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -8320,7 +8450,131 @@
      "precision_relative": 6
     },
     "lower_coefficients_vanish": true
-   }
+   },
+   "L_invariant": {
+    "periods": [
+     [
+      {
+       "str": "210*v^4 + 167*v^8 + 94*v^12 + 134*v^16 + 90*v^20 + 150*v^24 + 95*v^28 + O(v^32)",
+       "valuation": 4,
+       "precision_absolute": 32,
+       "precision_relative": 28
+      },
+      {
+       "str": "209 + 39*v^4 + 131*v^8 + 104*v^12 + 186*v^16 + 203*v^20 + 186*v^24 + O(v^28)",
+       "valuation": 0,
+       "precision_absolute": 28,
+       "precision_relative": 28
+      }
+     ],
+     [
+      {
+       "str": "209 + 39*v^4 + 131*v^8 + 104*v^12 + 186*v^16 + 203*v^20 + 186*v^24 + O(v^28)",
+       "valuation": 0,
+       "precision_absolute": 28,
+       "precision_relative": 28
+      },
+      {
+       "str": "64*v^4 + 164*v^8 + 189*v^12 + 174*v^16 + 60*v^20 + 36*v^24 + 192*v^28 + O(v^32)",
+       "valuation": 4,
+       "precision_absolute": 32,
+       "precision_relative": 28
+      }
+     ]
+    ],
+    "period_trials": {
+     "trials": 1,
+     "trial_relative_precisions": [
+      [
+       28,
+       28,
+       28,
+       28
+      ]
+     ],
+     "best_relative_precisions": [
+      28,
+      28,
+      28,
+      28
+     ],
+     "min_pairwise_agreement_valuation": null
+    },
+    "matrix": [
+     [
+      {
+       "str": "59*v^4 + 65*v^8 + 201*v^12 + 138*v^16 + 15*v^20 + 179*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      },
+      {
+       "str": "28*v^4 + 75*v^8 + 117*v^12 + 105*v^16 + 212*v^20 + 157*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      }
+     ],
+     [
+      {
+       "str": "28*v^4 + 75*v^8 + 117*v^12 + 105*v^16 + 212*v^20 + 157*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      },
+      {
+       "str": "31*v^4 + 217*v^8 + 85*v^12 + 33*v^16 + 30*v^20 + 23*v^24 + O(v^28)",
+       "valuation": 4,
+       "precision_absolute": 28,
+       "precision_relative": 24
+      }
+     ]
+    ],
+    "determinant": {
+     "str": "137*v^8 + 172*v^12 + 189*v^16 + 100*v^20 + 199*v^24 + O(v^32)",
+     "valuation": 8,
+     "precision_absolute": 32,
+     "precision_relative": 24
+    }
+   },
+   "regulator": {
+    "value": "1",
+    "note": "rank 0"
+   },
+   "comparison": {
+    "leading_s": {
+     "str": "137*227^2 + 55*227^3 + 188*227^4 + 127*227^5 + 198*227^6 + O(227^8)",
+     "valuation": 2,
+     "precision_absolute": 8,
+     "precision_relative": 6
+    },
+    "arithmetic": {
+     "str": "137*227^2 + 55*227^3 + 188*227^4 + 127*227^5 + 198*227^6 + O(227^8)",
+     "valuation": 2,
+     "precision_absolute": 8,
+     "precision_relative": 6
+    },
+    "ratio": {
+     "str": "1 + O(227^6)",
+     "valuation": 0,
+     "precision_absolute": 6,
+     "precision_relative": 6
+    },
+    "L_invariant_descent_defect": 32,
+    "regulator_descent_defect": null,
+    "ratio_rational": "1",
+    "phi_value_norm": "1",
+    "exceptional_zero_ratio": {
+     "str": "1 + O(227^6)",
+     "valuation": 0,
+     "precision_absolute": 6,
+     "precision_relative": 6
+    },
+    "exceptional_zero_rational": "1",
+    "period_ratio": "1"
+   },
+   "agreement_digits": 6,
+   "finished": "2026-12-11T16:07:05+00:00"
   },
   {
    "id": "75625.a.75625.1_p11",

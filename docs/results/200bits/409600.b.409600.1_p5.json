@@ -1,0 +1,108 @@
+{
+ "id": "409600.b.409600.1_p5",
+ "case": {
+  "id": "409600.b.409600.1_p5",
+  "label": "409600.b.409600.1",
+  "isogeny_class": "409600.b",
+  "p": 5,
+  "N": 640,
+  "conductor": 409600,
+  "eqn": [
+   [
+    3,
+    1,
+    -24,
+    -7,
+    29,
+    -14,
+    2
+   ],
+   []
+  ],
+  "end_alg": "RM",
+  "geom_end_alg": "RM",
+  "st_group": "SU(2)xSU(2)",
+  "mw_rank": 0,
+  "mw_rank_proved": true,
+  "analytic_rank": 0,
+  "analytic_rank_proved": true,
+  "torsion_order": 4,
+  "torsion_subgroup": "[2,2]",
+  "tamagawa_product": 1,
+  "analytic_sha": 4,
+  "root_number": 1,
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/409600/b/409600/1"
+ },
+ "parameters": {
+  "bits": 200,
+  "seed": 0,
+  "p_adic_digits": 87,
+  "ramification_index": 4,
+  "m": 348,
+  "L_series_moments": 87,
+  "vanishing_order_per_factor": 1,
+  "total_vanishing_order": 2
+ },
+ "started": "2026-12-11T13:51:46+00:00",
+ "timings": {
+  "model": 1.12,
+  "modular_symbols": 169.66
+ },
+ "status": "running",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
+   "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
+   "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   3,
+   1,
+   -24,
+   -7,
+   29,
+   -14,
+   2
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   3,
+   1,
+   -24,
+   -7,
+   29,
+   -14,
+   2
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 100 for Gamma_0(640) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2"
+ }
+}

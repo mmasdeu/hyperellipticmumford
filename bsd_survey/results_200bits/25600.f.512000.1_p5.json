@@ -1,0 +1,150 @@
+{
+ "id": "25600.f.512000.1_p5",
+ "case": {
+  "id": "25600.f.512000.1_p5",
+  "label": "25600.f.512000.1",
+  "isogeny_class": "25600.f",
+  "p": 5,
+  "N": 160,
+  "conductor": 25600,
+  "eqn": [
+   [
+    0,
+    2,
+    5,
+    -1,
+    -5,
+    2
+   ],
+   []
+  ],
+  "end_alg": "RM",
+  "geom_end_alg": "M_2(Q)",
+  "st_group": "J(E_1)",
+  "mw_rank": 0,
+  "mw_rank_proved": true,
+  "analytic_rank": 0,
+  "analytic_rank_proved": true,
+  "torsion_order": 8,
+  "torsion_subgroup": "[2,2,2]",
+  "tamagawa_product": 8,
+  "analytic_sha": 1,
+  "root_number": 1,
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/25600/f/512000/1"
+ },
+ "parameters": {
+  "bits": 200,
+  "seed": 0,
+  "p_adic_digits": 87,
+  "ramification_index": 4,
+  "m": 348,
+  "L_series_moments": 87,
+  "vanishing_order_per_factor": 1,
+  "total_vanishing_order": 2
+ },
+ "started": "2026-12-11T13:00:16+00:00",
+ "timings": {
+  "model": 1.14,
+  "modular_symbols": 2.9,
+  "L_series": 7172.97
+ },
+ "status": "running",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
+   "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
+   "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   0,
+   2,
+   5,
+   -1,
+   -5,
+   2
+  ],
+  "substitution": "x -> 1 + 1/x, y -> y/x^3",
+  "content_square_removed": 1,
+  "F": [
+   0,
+   2,
+   5,
+   -1,
+   -8,
+   -1,
+   3
+  ],
+  "roots_over_Qp2": 4,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 28 for Gamma_0(160) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2"
+ },
+ "L_series": {
+  "aux_prime_q": 3,
+  "working_moments": 90,
+  "coefficient_field": "x^2 - 32",
+  "alpha_trace": "0",
+  "alpha_norm": "-32",
+  "phi_first_value": "1",
+  "La_coefficients": [
+   {
+    "str": "O(5^87)",
+    "valuation": null,
+    "precision_absolute": 87,
+    "precision_relative": 0
+   },
+   {
+    "str": "2 + 4*5 + 5^2 + 2*5^4 + 4*5^5 + 5^6 + 4*5^8 + 4*5^9 + 4*5^10 + 5^11 + 5^13 + 5^14 + 2*5^15 + 2*5^16 + 2*5^19 + 2*5^20 + 5^21 + 5^22 + 5^23 + 4*5^24 + 5^25 + 3*5^26 + 4*5^27 + 2*5^30 + 5^31 + 3*5^32 + 4*5^33 + 3*5^36 + 4*5^37 + 4*5^38 + 4*5^39 + 4*5^40 + 3*5^41 + 4*5^42 + 3*5^43 + 3*5^44 + 2*5^45 + 4*5^46 + 5^47 + 4*5^48 + 3*5^49 + 3*5^50 + 5^51 + 4*5^52 + 2*5^53 + 4*5^54 + 3*5^56 + 4*5^57 + 4*5^59 + 4*5^60 + 4*5^61 + 4*5^62 + 5^64 + 3*5^65 + 5^66 + 5^67 + 3*5^70 + 5^71 + 2*5^72 + 3*5^73 + 4*5^74 + 5^75 + 2*5^76 + 4*5^77 + 4*5^78 + 5^79 + 5^80 + 4*5^81 + 3*5^83 + O(5^84)",
+    "valuation": 0,
+    "precision_absolute": 84,
+    "precision_relative": 84
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(5^87)",
+    "valuation": null,
+    "precision_absolute": 87,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(5^84)",
+    "valuation": null,
+    "precision_absolute": 84,
+    "precision_relative": 0
+   }
+  ],
+  "leading_T": {
+   "str": "4 + 5 + 3*5^2 + 2*5^3 + 5^4 + 4*5^5 + 5^6 + 2*5^8 + 4*5^9 + 4*5^10 + 4*5^11 + 5^12 + 3*5^13 + 3*5^15 + 3*5^16 + 2*5^17 + 3*5^18 + 5^19 + 3*5^21 + 2*5^22 + 4*5^23 + 4*5^24 + 5^25 + 3*5^26 + 3*5^29 + 3*5^30 + 3*5^31 + 3*5^32 + 5^33 + 3*5^34 + 5^37 + 5^38 + 3*5^39 + 4*5^40 + 4*5^41 + 2*5^42 + 4*5^43 + 2*5^44 + 4*5^45 + 4*5^46 + 4*5^47 + 2*5^49 + 2*5^51 + 4*5^52 + 3*5^56 + 5^57 + 3*5^58 + 5^59 + 5^60 + 2*5^62 + 3*5^63 + 5^64 + 2*5^65 + 4*5^66 + 3*5^67 + 4*5^68 + 5^69 + 2*5^70 + 4*5^72 + 5^73 + 3*5^74 + 5^75 + 4*5^76 + 5^77 + 3*5^79 + 3*5^81 + 2*5^82 + 2*5^83 + O(5^84)",
+   "valuation": 0,
+   "precision_absolute": 84,
+   "precision_relative": 84
+  },
+  "lower_coefficients_vanish": true
+ }
+}

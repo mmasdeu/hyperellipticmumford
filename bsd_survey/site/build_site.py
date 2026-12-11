@@ -367,7 +367,7 @@ def index_page(cases, runs, dbs):
         for run in runs:
             row = c["rows"].get(run)
             if not row:
-                cells.append('<td><span class="muted">not run</span></td>')
+                cells.append('<td><span class="muted">not yet run</span></td>')
                 continue
             statuses.append(row["status"])
             cells.append(f'<td data-sort="{e(row["status"])}">{badge(row["status"])}'

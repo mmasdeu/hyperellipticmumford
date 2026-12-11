@@ -1,0 +1,83 @@
+{
+ "id": "819-bsd_new_p7",
+ "case": {
+  "id": "819-bsd_new_p7",
+  "label": null,
+  "isogeny_class": null,
+  "source": "Tests/bsd_new.sage (newform 819.2.a.h)",
+  "p": 7,
+  "N": 819,
+  "conductor": 670761,
+  "eqn": [
+   [
+    108,
+    72,
+    165,
+    30,
+    75,
+    -18,
+    9
+   ],
+   []
+  ],
+  "end_alg": "RM",
+  "mw_rank": 2,
+  "torsion_order": 4,
+  "tamagawa_product": 512,
+  "analytic_sha": 1,
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "lmfdb_url": null
+ },
+ "parameters": {
+  "bits": 200,
+  "seed": 0
+ },
+ "started": "2026-12-11T17:04:45+00:00",
+ "timings": {
+  "model": 0.75
+ },
+ "status": "running",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
+   "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
+   "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   108,
+   72,
+   165,
+   30,
+   75,
+   -18,
+   9
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   108,
+   72,
+   165,
+   30,
+   75,
+   -18,
+   9
+  ],
+  "roots_over_Qp2": 6,
+  "field": "base Q_{p^2}, Cp = Q_{p^2}(sqrt(-p))"
+ }
+}

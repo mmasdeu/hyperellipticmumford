@@ -55,9 +55,12 @@
  "timings": {
   "model": 0.64,
   "modular_symbols": 1.16,
-  "L_series": 583.97
+  "L_series": 583.97,
+  "schottky": 12966.83,
+  "regulator": 0,
+  "comparison": 0.01
  },
- "status": "running",
+ "status": "match",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -150,5 +153,129 @@
    "precision_relative": 6
   },
   "lower_coefficients_vanish": true
- }
+ },
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "210*v^4 + 167*v^8 + 94*v^12 + 134*v^16 + 90*v^20 + 150*v^24 + 95*v^28 + O(v^32)",
+     "valuation": 4,
+     "precision_absolute": 32,
+     "precision_relative": 28
+    },
+    {
+     "str": "209 + 39*v^4 + 131*v^8 + 104*v^12 + 186*v^16 + 203*v^20 + 186*v^24 + O(v^28)",
+     "valuation": 0,
+     "precision_absolute": 28,
+     "precision_relative": 28
+    }
+   ],
+   [
+    {
+     "str": "209 + 39*v^4 + 131*v^8 + 104*v^12 + 186*v^16 + 203*v^20 + 186*v^24 + O(v^28)",
+     "valuation": 0,
+     "precision_absolute": 28,
+     "precision_relative": 28
+    },
+    {
+     "str": "64*v^4 + 164*v^8 + 189*v^12 + 174*v^16 + 60*v^20 + 36*v^24 + 192*v^28 + O(v^32)",
+     "valuation": 4,
+     "precision_absolute": 32,
+     "precision_relative": 28
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     28,
+     28,
+     28,
+     28
+    ]
+   ],
+   "best_relative_precisions": [
+    28,
+    28,
+    28,
+    28
+   ],
+   "min_pairwise_agreement_valuation": null
+  },
+  "matrix": [
+   [
+    {
+     "str": "59*v^4 + 65*v^8 + 201*v^12 + 138*v^16 + 15*v^20 + 179*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    },
+    {
+     "str": "28*v^4 + 75*v^8 + 117*v^12 + 105*v^16 + 212*v^20 + 157*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    }
+   ],
+   [
+    {
+     "str": "28*v^4 + 75*v^8 + 117*v^12 + 105*v^16 + 212*v^20 + 157*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    },
+    {
+     "str": "31*v^4 + 217*v^8 + 85*v^12 + 33*v^16 + 30*v^20 + 23*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "137*v^8 + 172*v^12 + 189*v^16 + 100*v^20 + 199*v^24 + O(v^32)",
+   "valuation": 8,
+   "precision_absolute": 32,
+   "precision_relative": 24
+  }
+ },
+ "regulator": {
+  "value": "1",
+  "note": "rank 0"
+ },
+ "comparison": {
+  "leading_s": {
+   "str": "137*227^2 + 55*227^3 + 188*227^4 + 127*227^5 + 198*227^6 + O(227^8)",
+   "valuation": 2,
+   "precision_absolute": 8,
+   "precision_relative": 6
+  },
+  "arithmetic": {
+   "str": "137*227^2 + 55*227^3 + 188*227^4 + 127*227^5 + 198*227^6 + O(227^8)",
+   "valuation": 2,
+   "precision_absolute": 8,
+   "precision_relative": 6
+  },
+  "ratio": {
+   "str": "1 + O(227^6)",
+   "valuation": 0,
+   "precision_absolute": 6,
+   "precision_relative": 6
+  },
+  "L_invariant_descent_defect": 32,
+  "regulator_descent_defect": null,
+  "ratio_rational": "1",
+  "phi_value_norm": "1",
+  "exceptional_zero_ratio": {
+   "str": "1 + O(227^6)",
+   "valuation": 0,
+   "precision_absolute": 6,
+   "precision_relative": 6
+  },
+  "exceptional_zero_rational": "1",
+  "period_ratio": "1"
+ },
+ "agreement_digits": 6,
+ "finished": "2026-12-11T16:07:05+00:00"
 }

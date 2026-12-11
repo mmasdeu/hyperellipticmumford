@@ -1,0 +1,168 @@
+{
+ "id": "405769.a.405769.1_p13",
+ "case": {
+  "id": "405769.a.405769.1_p13",
+  "label": "405769.a.405769.1",
+  "isogeny_class": "405769.a",
+  "p": 13,
+  "N": 637,
+  "conductor": 405769,
+  "eqn": [
+   [
+    0,
+    0,
+    1,
+    3,
+    2,
+    2
+   ],
+   [
+    1,
+    1,
+    0,
+    1
+   ]
+  ],
+  "end_alg": "RM",
+  "geom_end_alg": "RM",
+  "st_group": "SU(2)xSU(2)",
+  "mw_rank": 2,
+  "mw_rank_proved": true,
+  "analytic_rank": 2,
+  "analytic_rank_proved": false,
+  "torsion_order": 1,
+  "torsion_subgroup": "[]",
+  "tamagawa_product": 1,
+  "analytic_sha": 1,
+  "root_number": 1,
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/405769/a/405769/1"
+ },
+ "parameters": {
+  "bits": 200,
+  "seed": 0,
+  "p_adic_digits": 55,
+  "ramification_index": 4,
+  "m": 220,
+  "L_series_moments": 55,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
+ },
+ "started": "2026-12-11T13:00:16+00:00",
+ "timings": {
+  "model": 0.79,
+  "modular_symbols": 27.89,
+  "L_series": 11667.56
+ },
+ "status": "running",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
+   "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
+   "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   1,
+   2,
+   5,
+   14,
+   10,
+   8,
+   1
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   1,
+   2,
+   5,
+   14,
+   10,
+   8,
+   1
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 66 for Gamma_0(637) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   5,
+   11,
+   17,
+   19
+  ],
+  "hecke_polynomial_T2": "x^2 + 3*x + 1"
+ },
+ "L_series": {
+  "aux_prime_q": 2,
+  "working_moments": 57,
+  "coefficient_field": "x^2 + 3*x + 1",
+  "alpha_trace": "-3",
+  "alpha_norm": "1",
+  "phi_first_value": "0",
+  "La_coefficients": [
+   {
+    "str": "O(13^55)",
+    "valuation": null,
+    "precision_absolute": 55,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(13^53)",
+    "valuation": null,
+    "precision_absolute": 53,
+    "precision_relative": 0
+   },
+   {
+    "str": "8 + 4*13 + 9*13^2 + 12*13^3 + 13^4 + 10*13^5 + 9*13^6 + 2*13^7 + 6*13^8 + 7*13^9 + 9*13^10 + 9*13^11 + 2*13^12 + 6*13^14 + 2*13^15 + 3*13^16 + 7*13^17 + 7*13^18 + 10*13^19 + 8*13^20 + 9*13^21 + 12*13^22 + 13^23 + 9*13^24 + 2*13^25 + 6*13^26 + 5*13^27 + 13^28 + 9*13^29 + 4*13^30 + 10*13^31 + 2*13^32 + 2*13^33 + 8*13^35 + 4*13^36 + 12*13^37 + 10*13^38 + 6*13^39 + 5*13^40 + 6*13^41 + 12*13^42 + 13^43 + 5*13^44 + 11*13^45 + 13^46 + 7*13^47 + 8*13^48 + 5*13^49 + 3*13^50 + O(13^51)",
+    "valuation": 0,
+    "precision_absolute": 51,
+    "precision_relative": 51
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(13^55)",
+    "valuation": null,
+    "precision_absolute": 55,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(13^53)",
+    "valuation": null,
+    "precision_absolute": 53,
+    "precision_relative": 0
+   },
+   {
+    "str": "6 + 4*13^2 + 10*13^3 + 7*13^4 + 10*13^5 + 10*13^6 + 9*13^7 + 6*13^8 + 7*13^9 + 3*13^10 + 3*13^11 + 8*13^12 + 12*13^13 + 5*13^15 + 10*13^16 + 5*13^17 + 11*13^18 + 3*13^19 + 7*13^20 + 8*13^21 + 13^22 + 11*13^23 + 9*13^24 + 11*13^25 + 6*13^27 + 9*13^28 + 6*13^29 + 7*13^30 + 3*13^31 + 5*13^34 + 7*13^35 + 10*13^36 + 7*13^37 + 5*13^38 + 8*13^39 + 12*13^40 + 2*13^42 + 10*13^43 + 3*13^44 + 11*13^45 + 13^46 + 9*13^47 + 8*13^48 + 8*13^49 + 8*13^50 + O(13^51)",
+    "valuation": 0,
+    "precision_absolute": 51,
+    "precision_relative": 51
+   }
+  ],
+  "leading_T": {
+   "str": "8 + 13 + 13^2 + 6*13^3 + 12*13^4 + 6*13^5 + 7*13^6 + 12*13^7 + 8*13^8 + 7*13^9 + 8*13^10 + 5*13^11 + 7*13^12 + 6*13^13 + 11*13^14 + 6*13^15 + 7*13^16 + 6*13^17 + 5*13^18 + 10*13^19 + 3*13^20 + 8*13^21 + 10*13^22 + 12*13^23 + 12*13^24 + 13^25 + 6*13^26 + 10*13^27 + 13^28 + 3*13^29 + 4*13^30 + 4*13^31 + 4*13^32 + 13^33 + 3*13^34 + 6*13^35 + 7*13^36 + 6*13^37 + 5*13^38 + 11*13^39 + 13^40 + 5*13^41 + 2*13^42 + 8*13^43 + 12*13^44 + 9*13^45 + 9*13^46 + 5*13^48 + 10*13^49 + O(13^51)",
+   "valuation": 0,
+   "precision_absolute": 51,
+   "precision_relative": 51
+  },
+  "lower_coefficients_vanish": true
+ }
+}
