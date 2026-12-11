@@ -21,6 +21,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_URL = "https://github.com/mmasdeu/hyperellipticmumford"
 CODE_COMMIT = "HEAD"
+PERIODS = {}   # case id -> entry of periods/periods.json["cases"]
+NERON = {}     # curve -> entry of periods/periods.json["curves"]
 DARMONPOINTS_URL = "https://github.com/mmasdeu/darmonpoints"
 
 STATUS_TEXT = {
@@ -115,6 +117,31 @@ def kv_table(items):
 def badge(status, extra=""):
     cls, text = STATUS_TEXT.get(status, ("muted", status or "—"))
     return f'<span class="badge {cls}">{e(text)}{e(extra)}</span>'
+
+
+def period_check(cid, rows):
+    """Compare the observed ratio with Omega_A / prod_sigma Omega_sigma.
+
+    rows: the summary rows of this case, one per run. Returns a dict with the
+    observed rational (from the run with the most digits), the predicted
+    period ratio, their relative difference and the number of p-adic digits,
+    or None when the periods or a finished result are missing.
+    """
+    per = PERIODS.get(cid)
+    best = None
+    for row in rows:
+        if row and row.get("closest_rational") is not None:
+            if best is None or (row.get("closest_rational_digits") or 0) > (best.get("closest_rational_digits") or 0):
+                best = row
+    if per is None or best is None:
+        return None
+    from fractions import Fraction
+    obs = Fraction(best["closest_rational"])
+    pred = per["period_ratio"]
+    rel = abs(pred / float(obs) - 1) if obs != 0 else float("inf")
+    return {"observed": obs, "predicted": pred, "rel": rel, "ok": rel < 1e-8,
+            "digits": best.get("closest_rational_digits"), "precision": best.get("ratio_precision"),
+            "per": per}
 
 
 def verdict(row):
@@ -375,6 +402,16 @@ Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 """
 
 
+def normalized_cell(chk):
+    if chk is None:
+        return '<td data-sort="z"><span class="muted">pending</span></td>'
+    if chk["ok"]:
+        return (f'<td data-sort="a">{badge("match", "")}'
+                f'<div class="meta">ratio {chk["observed"]} = Ω<sub>A</sub>/∏Ω<sub>σ</sub></div></td>')
+    return (f'<td data-sort="m"><span class="badge warn">differs</span>'
+            f'<div class="meta">{chk["observed"]} vs {chk["predicted"]:.6g}</div></td>')
+
+
 def index_page(cases, runs, dbs):
     counts = defaultdict(int)
     for c in cases.values():
@@ -390,9 +427,14 @@ def index_page(cases, runs, dbs):
         done = sum(v for (r, s), v in counts.items() if r == run and s not in ("running",))
         stats.append(f'<div class="stat"><div class="n">{ok}/{done}</div><div class="l">agree at {e(run)} (finished runs)</div></div>')
 
+    checks = {cid: period_check(cid, list(c["rows"].values())) for cid, c in cases.items()}
+    n_ok = sum(1 for v in checks.values() if v and v["ok"])
+    n_chk = sum(1 for v in checks.values() if v)
+    stats.append(f'<div class="stat"><div class="n">{n_ok}/{n_chk}</div><div class="l">ratio = Ω<sub>A</sub>/∏Ω<sub>σ</sub> '
+                 f'(BSD holds in the Néron normalization)</div></div>')
     head = ("<tr><th>Curve</th><th class='num'>N</th><th class='num'>p</th><th class='num'>rank</th>"
             "<th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
-            + "".join(f"<th>{e(r)}</th>" for r in runs) + "</tr>")
+            + "".join(f"<th>{e(r)}</th>" for r in runs) + "<th>Néron-normalized</th></tr>")
     body_rows = []
     for cid, c in sorted(cases.items(), key=lambda kv: (kv[1]["case"]["N"], kv[0])):
         case = c["case"]
@@ -414,7 +456,7 @@ def index_page(cases, runs, dbs):
             f'<td class="num">{case["N"]}</td><td class="num">{case["p"]}</td>'
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
             f'<td class="num">{case["tamagawa_product"]}</td><td class="num">{case["analytic_sha"]}</td>'
-            + "".join(cells) + "</tr>")
+            + "".join(cells) + normalized_cell(checks.get(cid)) + "</tr>")
     db_links = " · ".join(f'<a href="data/{e(Path(d).name)}">{e(Path(d).name)}</a>' for d in dbs)
     body = f"""
 <h1>Exceptional-zero p-adic BSD for genus-two Jacobians</h1>
@@ -424,8 +466,11 @@ Schottky uniformization (the L-invariant and the p-adic heights) and overconverg
 (the p-adic L-function).</p>
 <div class="card formula">{FORMULA}
 <p class="muted" style="margin:0">Here \\(r\\) is the Mordell–Weil rank. The p-adic L-function is computed in the
-modular-symbol normalization, so the two sides are expected to differ by a rational number (a ratio of periods);
-for rank 0 the exceptional-zero formula itself is also checked directly. See <a href="about.html">Method</a>.</p></div>
+modular-symbol normalization, so the two sides differ by the period ratio
+\\(\\Omega_A/\\prod_\\sigma\\Omega_\\sigma\\) (Néron real period over the periods of the modular symbol);
+the last column checks that the observed ratio is exactly this number, i.e. that the formula holds in the Néron
+normalization. For rank 0 the exceptional-zero formula itself is also checked directly.
+See <a href="about.html">Method</a>.</p></div>
 <div class="cards">{''.join(stats)}</div>
 <div class="filters">
 <input id="q" type="search" placeholder="Filter by label, p, ratio…" size="28">
@@ -456,6 +501,17 @@ def result_block(cid, run, rec, row):
                    + "</p>")
     if st in ("error", "skipped", "timeout", "inconclusive"):
         out.append(f'<p class="muted">{e(rec.get("reason") or rec.get("error") or "")}</p>')
+    chk = period_check(cid, [row])
+    if chk:
+        if chk["ok"]:
+            out.append(f'<p>{badge("match", "")} The ratio {e(str(chk["observed"]))} equals the period ratio '
+                       f'Ω<sub>A</sub>/∏<sub>σ</sub>Ω<sub>σ</sub> = {chk["predicted"]:.12g} ('
+                       + ("equal to double precision" if chk["rel"] < 1e-15 else f'relative difference {chk["rel"]:.1e}')
+                       + f'), so in the Néron normalization the two sides agree: ratio 1 to '
+                       f'{chk["digits"]} p-adic digits.</p>')
+        else:
+            out.append(f'<p><span class="badge warn">differs</span> The ratio {e(str(chk["observed"]))} is not the '
+                       f'period ratio Ω<sub>A</sub>/∏<sub>σ</sub>Ω<sub>σ</sub> = {chk["predicted"]:.12g}.</p>')
     script = sage_script(rec, run, CODE_COMMIT)
     out.append('<details class="script"><summary>Sage script to reproduce this result</summary>'
                '<div class="buttons">'
@@ -474,7 +530,16 @@ def result_block(cid, run, rec, row):
         comp_items += [
             ("exceptional-zero ratio", padic_html(cmp.get("exceptional_zero_ratio"))),
             ("N(φ({∞}−{0}))", e(str(cmp.get("phi_value_norm")))),
-            ("period ratio", e(str(cmp.get("period_ratio")))),
+            ("tors²·N(φ)/(∏c·Ш)", e(str(cmp.get("period_ratio")))),
+        ]
+    per = PERIODS.get(cid)
+    if per and cmp:
+        comp_items += [
+            ("Néron real period Ω_A", f'<code>{e(per["Omega_A"][:22])}</code>'
+             + (f' <span class="meta">({NERON.get(per["curve"], {}).get("components_JR")} component(s) of J(ℝ))</span>'
+                if NERON.get(per["curve"]) else "")),
+            ("symbol periods Ω_σ", "<br>".join(f'<code>{e(x[:22])}</code>' for x in per["Omega_sigma"])),
+            ("Ω_A / ∏ Ω_σ", f'<code>{per["period_ratio"]:.15g}</code>'),
         ]
     if cmp.get("L_invariant_descent_defect") is not None:
         comp_items.append(("descent to Q_p (val. of defect)",
@@ -610,6 +675,20 @@ equals the period ratio, and the exceptional-zero formula
 <li><span class="badge warn">partial agreement</span>: the ratio agrees with a small rational to fewer digits than
 the stated precision.</li>
 </ul>
+<h2>Normalization and periods</h2>
+<p>The p-adic L-function is built from Sage's Hecke eigensymbol \(\phi\), which is scaled so that one
+coordinate equals 1. In rank 0 that coordinate is \(\phi(\{{\infty\}}-\{{0\}})\), so the computed
+\(L_p\) is the true one divided by \(L(A,1)/\Omega_A\), and the observed ratio is
+\(\#A(\mathbb{{Q}})_{{\rm tors}}^2/(\prod c_\ell\cdot\#\text{{Ш}})\). In rank 2 the scaling coordinate is
+arbitrary. In both cases the ratio of the two sides must be
+\[\frac{{\Omega_A}}{{\prod_\sigma \Omega_\sigma}},\]
+where \(\Omega_A\) is the Néron real period of the Jacobian (computed in Magma from the big period matrix of
+the minimal model with the differentials \(dx/(2y+h),\,x\,dx/(2y+h)\), times the number of components of
+\(A(\mathbb{{R}})\)) and \(\Omega_\sigma\) is the period of \(\phi_\sigma\): the real part of
+\(2\pi i\int_{{\infty}}^{{\gamma\infty}} f^\sigma(z)\,dz\) divided by \(\phi_\sigma(\{{\infty,\gamma\infty\}})\),
+which is the same for every \(\gamma\in\Gamma_0(N)\). The column <em>Néron-normalized</em> on the index checks this:
+when it agrees, the p-adic BSD formula holds with \(L_p\) normalized by the Néron period. The scripts are
+<code>bsd_survey/periods/</code> in the repository.</p>
 <h2>Reproducing a case</h2>
 <p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
 only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
@@ -627,6 +706,8 @@ def main():
     ap.add_argument("--out", default=str(HERE.parent.parent / "docs"))
     ap.add_argument("--site-url", default="https://mmasdeu.github.io/hyperellipticmumford",
                     help="public URL of the site")
+    ap.add_argument("--periods", default=str(HERE.parent / "periods" / "periods.json"),
+                    help="output of periods/combine.py (optional)")
     ap.add_argument("--code-commit", default=None,
                     help="hyperellipticmumford commit named in the scripts (default: HEAD)")
     args = ap.parse_args()
@@ -636,6 +717,10 @@ def main():
             shutil.rmtree(out / sub)
         (out / sub).mkdir(parents=True)
     global CODE_COMMIT
+    if Path(args.periods).exists():
+        pdata = json.loads(Path(args.periods).read_text())
+        PERIODS.update(pdata.get("cases", {}))
+        NERON.update(pdata.get("curves", {}))
     import subprocess
     CODE_COMMIT = args.code_commit or subprocess.run(
         ["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()

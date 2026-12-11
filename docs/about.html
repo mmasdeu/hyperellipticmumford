@@ -46,6 +46,20 @@ equals the period ratio, and the exceptional-zero formula
 <li><span class="badge warn">partial agreement</span>: the ratio agrees with a small rational to fewer digits than
 the stated precision.</li>
 </ul>
+<h2>Normalization and periods</h2>
+<p>The p-adic L-function is built from Sage's Hecke eigensymbol \(\phi\), which is scaled so that one
+coordinate equals 1. In rank 0 that coordinate is \(\phi(\{\infty\}-\{0\})\), so the computed
+\(L_p\) is the true one divided by \(L(A,1)/\Omega_A\), and the observed ratio is
+\(\#A(\mathbb{Q})_{\rm tors}^2/(\prod c_\ell\cdot\#\text{Ш})\). In rank 2 the scaling coordinate is
+arbitrary. In both cases the ratio of the two sides must be
+\[\frac{\Omega_A}{\prod_\sigma \Omega_\sigma},\]
+where \(\Omega_A\) is the Néron real period of the Jacobian (computed in Magma from the big period matrix of
+the minimal model with the differentials \(dx/(2y+h),\,x\,dx/(2y+h)\), times the number of components of
+\(A(\mathbb{R})\)) and \(\Omega_\sigma\) is the period of \(\phi_\sigma\): the real part of
+\(2\pi i\int_{\infty}^{\gamma\infty} f^\sigma(z)\,dz\) divided by \(\phi_\sigma(\{\infty,\gamma\infty\})\),
+which is the same for every \(\gamma\in\Gamma_0(N)\). The column <em>Néron-normalized</em> on the index checks this:
+when it agrees, the p-adic BSD formula holds with \(L_p\) normalized by the Néron period. The scripts are
+<code>bsd_survey/periods/</code> in the repository.</p>
 <h2>Reproducing a case</h2>
 <p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
 only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
@@ -55,6 +69,6 @@ It needs SageMath (10.6 was used) and, in rank 2, Magma. The full record of ever
 intermediate p-adic quantities, is linked next to it, and the exact code files of every run are kept on this site
 under <code>code/&lt;sha256&gt;/</code>.</p>
 
-<footer>Generated 2026-12-11 18:34 UTC from the survey databases.
+<footer>Generated 2026-12-11 18:38 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

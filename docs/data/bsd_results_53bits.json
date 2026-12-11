@@ -1,7 +1,7 @@
 {
  "title": "Exceptional-zero p-adic BSD checks for genus-two Jacobians",
  "formula": "[s^(2k)] L_p(A,s) = L_p-invariant * Reg_p(A/Q) * #Sha * prod c_l / #A(Q)_tors^2, with k = rank/2 + 1",
- "generated": "2026-12-11T18:34:02+00:00",
+ "generated": "2026-12-11T18:38:13+00:00",
  "lmfdb_snapshot_downloaded": "2026-12-11T09:47:42+00:00",
  "selection": "cond = N^2, p odd, p || N, bad L-factor at p equal to (1 - T)^2",
  "parameters": [
