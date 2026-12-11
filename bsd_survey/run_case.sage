@@ -34,11 +34,19 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from discontinuous_groups import (
     MumfordCurve_from_polynomial,
-    absolute_trace,
     local_cyclotomic_hom,
     regulator_cyclotomic,
 )
-from padic_lseries_rational import leading_coefficient
+from padic_bsd import (
+    L_invariant_matrix,
+    descend_to_Qp as to_Qp,
+    newform_space as find_eigenspace,
+    padic_L_leading_coefficient as leading_coefficient,
+    robust_period_matrix as robust_periods,
+    schottky_fields,
+    sextic_model,
+    small_rational,
+)
 
 # ---------------------------------------------------------------- utilities
 
@@ -62,144 +70,16 @@ def padic_record(z):
     return rec
 
 
-def to_Qp(z):
-    """Descend z to Q_p by repeated trace / degree; return (value, defect).
-
-    defect is the valuation of z minus its descent, which must be large if z
-    really lies in Q_p.
-    """
-    w = absolute_trace(z) / z.parent().absolute_degree()
-    p = w.parent().prime()
-    w = Qp(p, max(1, w.precision_absolute() - min(0, w.valuation())))(w)
-    try:
-        defect = (z - z.parent()(w)).valuation()
-    except Exception:
-        defect = None
-    return w, defect
-
-
-def small_rational(z, p):
-    """Rational reconstruction of a Q_p number, if it is of small height."""
-    if z.precision_relative() <= 0:
-        return None
-    try:
-        r = QQ(z.rational_reconstruction())
-    except (ArithmeticError, ValueError, TypeError):
-        return None
-    height = max(abs(r.numerator()), abs(r.denominator()))
-    # Reconstruction is only meaningful with digits to spare.
-    if 2 * RR(height).log(p) + 4 > z.precision_relative():
-        return None
-    return r
-
-
-def sextic_model(f_coeffs, h_coeffs):
-    """y^2 + h y = f  ->  Y^2 = F with deg F = 6, and the change of variables."""
-    R = QQ["x"]
-    x = R.gen()
-    f = R(f_coeffs)
-    h = R(h_coeffs)
-    # Completing the square multiplies by 4; skip it when h = 0, and in general
-    # strip square factors of the content (y -> q y), since a non-minimal model
-    # at q breaks Magma's local intersection computations there.
-    F = f if h == 0 else 4 * f + h ** 2
-    content = ZZ(gcd(F.coefficients()))
-    square_part = prod(q ** (e // 2) for q, e in content.factor()) if content > 1 else 1
-    F = R(F / square_part ** 2)
-    info = {"F_from_lmfdb": [int(c) for c in F.list()], "substitution": None,
-            "content_square_removed": int(square_part)}
-    if F.degree() == 5:
-        for a in range(0, 50):
-            if F(a) != 0:
-                break
-        # x^6 F(a + 1/x) = sum_i c_i (a x + 1)^i x^(6 - i)
-        G = R(sum(c * (a * x + 1) ** i * x ** (6 - i) for i, c in enumerate(F.list())))
-        info["substitution"] = f"x -> {a} + 1/x, y -> y/x^3"
-        F = G
-    if F.degree() != 6:
-        raise ValueError(f"unexpected degree {F.degree()}")
-    info["F"] = [int(c) for c in F.list()]
-    return F, info
-
-
-def find_eigenspace(C, N, p, primes_bound=100):
-    """Sign-plus new subspace of dimension two matching C's Euler factors."""
-    newspace = ModularSymbols(N, 2, 1).cuspidal_submodule().new_subspace()
-    cands = [S for S in newspace.decomposition()
-             if S.dimension() == 2 and S.hecke_matrix(p) == identity_matrix(QQ, 2)]
-    disc = C.hyperelliptic_polynomials()[0].discriminant()
-    used = []
-    for q in prime_range(3, primes_bound):
-        if len(cands) <= 1 and len(used) >= 5:
-            break
-        if N % q == 0 or disc % q == 0:
-            continue
-        frob = C.change_ring(GF(q)).frobenius_polynomial()
-        cands = [S for S in cands if S.abelian_variety().frobenius_polynomial(q) == frob]
-        used.append(int(q))
-    if len(cands) != 1:
-        raise ValueError(f"expected one matching newspace, found {len(cands)}")
-    return cands[0], used
-
-
-def robust_periods(X, m, max_trials=8):
-    r"""
-    Schottky period matrix, entry by entry from several random base points.
-
-    The periods do not depend on the base point z1 used by
-    SchottkyGroup.period_matrix, but the precision Sage attaches to some
-    entries does: for an unlucky z1 one entry can come out with one or two
-    digits. Take each entry from the trial where it is most precise, stopping
-    once every entry has relative precision m, and record how well the trials
-    agree with each other.
-    """
-    trials = []
-    best = None
-    for _ in range(max_trials):
-        z1 = X.W.a_point()
-        P = X.periods(m, z1=z1)
-        trials.append(P)
-        if best is None:
-            best = copy(P)
-        else:
-            for i in range(P.nrows()):
-                for j in range(P.ncols()):
-                    if P[i, j].precision_absolute() > best[i, j].precision_absolute():
-                        best[i, j] = P[i, j]
-        if all(o.precision_relative() >= m for o in best.list()):
-            break
-    agreement = None
-    if len(trials) > 1:
-        agreement = min(
-            (P[i, j] - best[i, j]).valuation()
-            for P in trials for i in range(P.nrows()) for j in range(P.ncols()))
-    info = {
-        "trials": len(trials),
-        "trial_relative_precisions": [[int(o.precision_relative()) for o in P.list()] for P in trials],
-        "best_relative_precisions": [int(o.precision_relative()) for o in best.list()],
-        "min_pairwise_agreement_valuation": None if agreement is None else
-            (int(agreement) if agreement in ZZ else str(agreement)),
-    }
-    return best, info
-
-
-def L_invariant_matrix(P):
-    """log_p(Q) * ord_p(Q)^(-1), as MumfordCurve.Lp does."""
-    Plog = P.apply_map(lambda x: x.log(0))
-    Pord = P.apply_map(lambda x: x.ordp())
-    return Plog * ~Pord
-
-
 def environment():
     import discontinuous_groups
-    import padic_lseries_rational
+    import padic_bsd
     env = {
         "hostname": socket.gethostname(),
         "sage_version": version(),
         "python": sys.version.split()[0],
         "files_sha256": {
             "discontinuous_groups.py": sha256(discontinuous_groups.__file__),
-            "padic_lseries_rational.py": sha256(padic_lseries_rational.__file__),
+            "padic_bsd.py": sha256(padic_bsd.__file__),
             "run_case.sage": sha256(os.path.join(HERE, "run_case.sage")),
         },
     }
@@ -290,31 +170,17 @@ def run(case, bits, seed, out):
             F, model = sextic_model(*case["eqn"])
             res["model"] = model
             C = HyperellipticCurve(F)
-            L = Qq(p ** 2, 2 * digits + 4, names="t")
-            u = L["u"].gen()
-            nroots = len(F.change_ring(L).roots(multiplicities=False))
-            res["model"]["roots_over_Qp2"] = int(nroots)
-            if nroots == 6:
-                # Branch points over Q_{p^2}: as in Tests/bsd_new.sage.
-                base = L
-                Cp = L.extension(u ** 2 + p, names="u")
-                e = 1
-                field = "base Q_{p^2}, Cp = Q_{p^2}(sqrt(-p))"
-            else:
-                C2 = L.extension(u ** 2 + p, names="w")
-                n2 = len(F.change_ring(C2).roots(multiplicities=False))
-                res["model"]["roots_over_Qp2_sqrt_minus_p"] = int(n2)
-                if n2 != 6:
-                    res["status"] = "skipped"
-                    res["reason"] = (f"branch points not all defined over Q_{{p^2}}(sqrt(-p)) "
-                                     f"({nroots} over Q_{{p^2}}, {n2} over Q_{{p^2}}(sqrt(-p)))")
-                    return
-                # The fixed points of the Schottky group need a further square
-                # root, so work over Q_{p^2}((-p)^(1/4)). The library measures
-                # precision in units of the base uniformizer, hence m = e * digits.
-                base = Cp = L.extension(u ** 4 + p, names="v")
-                e = 4
-                field = "base = Cp = Q_{p^2}((-p)^(1/4))"
+            try:
+                fields = schottky_fields(F, p, digits)
+            except NotImplementedError as err:
+                res["status"] = "skipped"
+                res["reason"] = str(err)
+                return
+            base, Cp, e = fields["base"], fields["Cp"], fields["e"]
+            field = fields["description"]
+            res["model"]["roots_over_Qp2"] = int(fields["roots_over_Qp2"])
+            if "roots_over_Qp2_sqrt_minus_p" in fields:
+                res["model"]["roots_over_Qp2_sqrt_minus_p"] = int(fields["roots_over_Qp2_sqrt_minus_p"])
             m = e * digits
             FL = F.change_ring(base)
             res["model"]["field"] = field

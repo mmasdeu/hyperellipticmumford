@@ -40,7 +40,7 @@ should be exactly 1).
 | `data/lmfdb_g2c_snapshot.json` | raw LMFDB records, the query and the download time |
 | `data/candidates.json` | one entry per (curve, p) test case |
 | `data/extra_candidates.json` | cases outside the LMFDB (the curve of `Tests/bsd_new.sage`) |
-| `padic_lseries_rational.py` | p-adic L-series from rational Pollack-Stevens symbols |
+| `../padic_bsd.py` | library functions for one check (model, newform, p-adic L-series, fields, L-invariant, descent to Q_p) |
 | `run_case.sage` | runs one case and writes a self-describing JSON record |
 | `run_all.sh` | runs all cases in parallel, resumable |
 | `collect.py` | merges per-case results into one database per precision run |
@@ -60,11 +60,15 @@ method). To publish it, enable GitHub Pages for the repository with source
 copy-paste commands is set with `--site-url` (default
 `https://mmasdeu.github.io/hyperellipticmumford`).
 
-Each result has a reproduce script. The site publishes the exact code files of
-every run under `docs/code/<sha256>/` (kept across rebuilds), so the script
-downloads them, checks their hashes, installs darmonpoints at the recorded
-commit, and reruns the case with the same precision and seed. A test rerun of
-`529.a.529.1_p23` from its script gave a result identical to the published one.
+Each result shows a Sage script, with a button to copy it, that reproduces it
+using only Sage and the functions of hyperellipticmumford
+(`discontinuous_groups.py`, `padic_bsd.py`) and darmonpoints. It makes the same
+calls in the same order and with the same seed as `run_case.sage`, so it prints
+the published numbers; this was checked on `529.a.529.1_p23` and
+`17689.d.866761.1_p7` (53 bits). The scripts name the hyperellipticmumford
+commit given by `--code-commit` (default: the current HEAD), which must contain
+`padic_bsd.py`. The exact code files of every run are also kept, by SHA-256,
+under `docs/code/`.
 
 ## How the computation works
 
@@ -108,7 +112,8 @@ sage -python run_case.sage.py cases/<id>.json out.json --bits 53 --seed 0
 
 Every result records the parameters, the random seed, the Sage and Magma
 versions, the darmonpoints commit, and SHA-256 hashes of
-`discontinuous_groups.py`, `padic_lseries_rational.py` and `run_case.sage`.
+`discontinuous_groups.py`, `padic_bsd.py` and `run_case.sage` (runs made before
+`padic_bsd.py` existed record `padic_lseries_rational.py` instead).
 
 ## Result record (per case)
 

@@ -5,8 +5,9 @@
 
 Each DB is the output of collect.py for one precision run (e.g. 53 and 200
 bits). The site has an index of all test cases and one page per curve with
-every computed quantity, plus, for each case and run, a shell script, the case
-input and the raw result to reproduce it.
+every computed quantity, plus, for each case and run, a Sage script (shown in
+the page, with a copy button) that reproduces it using only Sage,
+hyperellipticmumford and darmonpoints, and the raw result record.
 """
 
 import argparse
@@ -19,6 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO_URL = "https://github.com/mmasdeu/hyperellipticmumford"
+CODE_COMMIT = "HEAD"
 DARMONPOINTS_URL = "https://github.com/mmasdeu/darmonpoints"
 
 STATUS_TEXT = {
@@ -121,95 +123,116 @@ def verdict(row):
 
 CODE_FILES = {
     "discontinuous_groups.py": "discontinuous_groups.py",
-    "padic_lseries_rational.py": "bsd_survey/padic_lseries_rational.py",
+    "padic_bsd.py": "padic_bsd.py",
     "run_case.sage": "bsd_survey/run_case.sage",
 }
 
 
 def publish_code(out):
-    """Copy the current code files to out/code/<sha256>/<name>.
-
-    Returns the set of published hashes. A result can be reproduced from the
-    site alone when all the hashes it records are published.
-    """
+    """Copy the current code files to out/code/<sha256>/<name> (provenance)."""
     import hashlib
     repo = HERE.parent.parent
-    published = set()
     for name, rel in CODE_FILES.items():
         data = (repo / rel).read_bytes()
         h = hashlib.sha256(data).hexdigest()
         d = out / "code" / h
         d.mkdir(parents=True, exist_ok=True)
         (d / name).write_bytes(data)
-        published.add(h)
-    return published
 
 
-def reproduce_script(rec, run_name, site_url, published):
+def sage_script(rec, run_name, code_commit):
+    """A self-contained Sage script reproducing one published result.
+
+    It only uses Sage and the functions of hyperellipticmumford
+    (discontinuous_groups, padic_bsd) and darmonpoints, and makes the same calls
+    in the same order as bsd_survey/run_case.sage, so with the same seed it
+    gives the same numbers.
+    """
     case = rec["case"]
     params = rec.get("parameters", {})
     env = rec.get("environment", {})
+    cmp = rec.get("comparison", {})
     bits, seed = params.get("bits"), params.get("seed", 0)
-    commit = (env.get("git_commit") or "").replace("-dirty", "")
-    dp_commit = env.get("darmonpoints_git_commit") or ""
-    hashes = env.get("files_sha256", {})
-    from_site = bool(hashes) and all(h in published for h in hashes.values())
-    case_json = json.dumps(case, indent=1)
-    lines = [
-        "#!/usr/bin/env bash",
-        f"# Reproduce the p-adic BSD check for {case['id']} ({run_name}).",
-        f"# Original run: {rec.get('started', '?')} on Sage {env.get('sage_version', '?')}, "
-        f"Magma {env.get('magma_version', '?')}.",
-        "# Requires: SageMath (10.6 was used), Magma, git, curl, and a C compiler for darmonpoints.",
-        "set -euo pipefail",
-        "WORK=${WORK:-$PWD/bsd_reproduce}",
-        'mkdir -p "$WORK" && cd "$WORK"',
-        "",
-        "# 1. darmonpoints",
-        f"[ -d darmonpoints ] || git clone {DARMONPOINTS_URL}.git",
-    ]
-    if dp_commit:
-        lines.append(f"git -C darmonpoints checkout {dp_commit}")
-    lines += [
-        "(cd darmonpoints && sage -pip install --no-build-isolation -e . >/dev/null)",
-        "",
-    ]
-    if from_site:
-        lines += ["# 2. The exact code files of the published run (published on the site by hash)",
-                  "mkdir -p hyperellipticmumford/bsd_survey"]
-        for name, h in hashes.items():
-            rel = CODE_FILES[name]
-            lines.append(f"curl -fsSL {site_url}/code/{h}/{name} -o hyperellipticmumford/{rel}")
+    dp_commit = env.get("darmonpoints_git_commit") or "main"
+    rank = int(case["mw_rank"])
+    f, h = case["eqn"]
+    name = case.get("label") or case["id"]
+    src = f"LMFDB {case['label']}" if case.get("label") else case.get("source", "")
+    L = []
+    w = L.append
+    w(f"# Exceptional-zero p-adic BSD check for {name} at p = {case['p']} (rank {rank}),")
+    w(f"# {bits} bits, random seed {seed}. Run with:  sage this_file.sage")
+    w("#")
+    w("# Needs SageMath (10.6 was used)" + (" and Magma" if rank else "") + ", with these on the Python path:")
+    w(f"#   hyperellipticmumford  {REPO_URL}  (commit {code_commit[:10]})")
+    w(f"#   darmonpoints          {DARMONPOINTS_URL}  (commit {dp_commit[:10]})")
+    w("# e.g.")
+    w(f"#   git clone {REPO_URL}.git && git -C hyperellipticmumford checkout {code_commit[:10]}")
+    w(f"#   git clone {DARMONPOINTS_URL}.git && git -C darmonpoints checkout {dp_commit[:10]}")
+    w("#   (cd darmonpoints && sage -pip install -e .)")
+    w("#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage")
+    w("")
+    w("from discontinuous_groups import MumfordCurve_from_polynomial" + (", regulator_cyclotomic" if rank else ""))
+    w("from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,")
+    w("                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)")
+    w("")
+    w(f"set_random_seed({seed})")
+    w(f'magma.eval("SetSeed({seed});")' if rank else "")
+    if not rank:
+        L.pop()
+    w("")
+    w(f"# The curve y^2 + h(x) y = f(x) ({src}); coefficients from the constant term up")
+    w(f"f = {f}")
+    w(f"h = {h}")
+    w(f"p, N = {case['p']}, {case['N']}             # p || N, split purely toric reduction")
+    w(f"rank, tamagawa, sha, torsion = {rank}, {case['tamagawa_product']}, {case['analytic_sha']}, {case['torsion_order']}")
+    w(f"bits = {bits}")
+    w("")
+    w("k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k")
+    w("digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits")
+    w("")
+    w("# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization")
+    w("F, _ = sextic_model(f, h)")
+    w("C = HyperellipticCurve(F)")
+    w("fields = schottky_fields(F, p, digits)")
+    w("base, Cp = fields['base'], fields['Cp']")
+    w("m = fields['e'] * digits                   # precision in units of the base uniformizer")
+    w("")
+    w("# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1")
+    w("space, _ = newform_space(C, N, p)")
+    w("lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)")
+    w("")
+    w("# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q")
+    w("X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)")
+    w("X.initialize_groups(m)")
+    w("Q, _ = robust_period_matrix(X, m)")
+    w("Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())")
+    w("")
+    if rank:
+        w("# Schneider's cyclotomic p-adic regulator (heights away from p computed by Magma)")
+        w("reg, _ = descend_to_Qp(regulator_cyclotomic(C.jacobian(), X, base, m, magma=magma)[0])")
     else:
-        lines += ["# 2. hyperellipticmumford",
-                  f"[ -d hyperellipticmumford ] || git clone {REPO_URL}.git"]
-        if commit:
-            lines.append(f"git -C hyperellipticmumford checkout {commit}")
-    lines += [
-        'export PYTHONPATH="$WORK/hyperellipticmumford:$WORK/darmonpoints"',
-        "",
-        "# Check that the code is the one that produced the published result",
-        "cd hyperellipticmumford",
-    ]
-    for name, h in hashes.items():
-        path = CODE_FILES.get(name, name)
-        lines.append(f'echo "{h}  {path}" | sha256sum -c - || echo "WARNING: {path} differs from the published run"')
-    lines += [
-        "",
-        "# 3. The test case",
-        "cd bsd_survey",
-        f"cat > case_{case['id']}.json <<'EOF'",
-        case_json,
-        "EOF",
-        "",
-        "# 4. Run",
-        "sage --preparse run_case.sage",
-        f"sage -python run_case.sage.py case_{case['id']}.json result_{case['id']}_{bits}bits.json "
-        f"--bits {bits} --seed {seed}",
-        f"echo \"Result written to $PWD/result_{case['id']}_{bits}bits.json\"",
-        "",
-    ]
-    return "\n".join(lines)
+        w("reg = 1                                    # rank 0")
+    w("")
+    w("# Both sides of the formula, in Q_p")
+    w("K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))")
+    w("left = K(lead_T) * K(1 + p).log()^(2*k)")
+    w("right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2")
+    w('print("lim L_p(A,s)/s^(2k) =", left)')
+    w('print("L-inv * Reg * #Sha * prod c / #tors^2 =", right)')
+    w('print("ratio =", left / right)')
+    if not rank:
+        w("")
+        w("# Exceptional-zero formula in the modular-symbol normalization")
+        w("lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})")
+        w('print("exceptional-zero ratio =", left / (K(Lambda) * lalg))')
+    if cmp.get("ratio"):
+        w("")
+        w("# Published result:")
+        w(f"#   ratio = {cmp['ratio']['str']}")
+        if cmp.get("exceptional_zero_ratio"):
+            w(f"#   exceptional-zero ratio = {cmp['exceptional_zero_ratio']['str']}")
+    return "\n".join(L) + "\n"
 
 
 # ----------------------------------------------------------------- pages
@@ -413,7 +436,6 @@ def result_block(cid, run, rec, row):
     cmp = rec.get("comparison", {})
     st = rec.get("status")
     slug = f"{cid}_{run.replace(' ', '')}"
-    cmd = (f"curl -sL {{SITE}}/reproduce/{slug}.sh -o reproduce_{slug}.sh && bash reproduce_{slug}.sh")
     out = [f'<div class="card" id="{e(slug)}"><h3>{e(run)} {badge(st)}</h3>']
     if row and verdict(row):
         out.append(f'<p>{e(verdict(row))}'
@@ -422,13 +444,13 @@ def result_block(cid, run, rec, row):
                    + "</p>")
     if st in ("error", "skipped", "timeout", "inconclusive"):
         out.append(f'<p class="muted">{e(rec.get("reason") or rec.get("error") or "")}</p>')
-    out.append('<div class="buttons">'
-               f'<a class="btn primary" href="../reproduce/{e(slug)}.sh" download>Download reproduce script</a>'
-               f'<button class="btn" onclick="copyText(\'cmd-{e(slug)}\')">Copy command</button>'
-               f'<a class="btn" href="../reproduce/{e(cid)}.case.json" download>Case input (JSON)</a>'
-               f'<a class="btn" href="../results/{e(run.replace(" ", ""))}/{e(cid)}.json" download>Full result (JSON)</a>'
-               '</div>')
-    out.append(f'<pre id="cmd-{e(slug)}" class="cmd">{e(cmd)}</pre>')
+    script = sage_script(rec, run, CODE_COMMIT)
+    out.append('<details class="script" open><summary>Sage script to reproduce this result</summary>'
+               '<div class="buttons">'
+               f'<button class="btn primary" onclick="copyText(\'script-{e(slug)}\')">Copy to clipboard</button>'
+               f'<a class="btn" href="../results/{e(run.replace(" ", ""))}/{e(cid)}.json">Full result (JSON)</a>'
+               '</div>'
+               f'<pre id="script-{e(slug)}" class="script">{e(script)}</pre></details>')
 
     comp_items = [
         ("left side", padic_html(cmp.get("leading_s"))),
@@ -577,11 +599,13 @@ equals the period ratio, and the exceptional-zero formula
 the stated precision.</li>
 </ul>
 <h2>Reproducing a case</h2>
-<p>Each result has a <em>Download reproduce script</em> button. The script installs
-<a href="{dp}">darmonpoints</a> at the commit used, downloads the exact code files of the published run (this site
-keeps them under <code>code/&lt;sha256&gt;/</code>), checks their SHA-256, writes the case input, and runs
-<code>run_case.sage</code> with the same precision and random seed. It needs SageMath (10.6 was used), Magma, git
-and curl. The full record of every run, including all intermediate p-adic quantities, is linked next to it.</p>
+<p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
+only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
+<code>padic_bsd.py</code>) and <a href="{dp}">darmonpoints</a>; it names the commits to check out. It makes the
+same calls in the same order, with the same random seed, as the survey run, so it prints the published numbers.
+It needs SageMath (10.6 was used) and, in rank 2, Magma. The full record of every run, including all
+intermediate p-adic quantities, is linked next to it, and the exact code files of every run are kept on this site
+under <code>code/&lt;sha256&gt;/</code>.</p>
 """
 
 
@@ -590,16 +614,23 @@ def main():
     ap.add_argument("dbs", nargs="+", help="collect.py outputs, one per precision run")
     ap.add_argument("--out", default=str(HERE.parent.parent / "docs"))
     ap.add_argument("--site-url", default="https://mmasdeu.github.io/hyperellipticmumford",
-                    help="public URL of the site, used in the copy-paste commands")
+                    help="public URL of the site")
+    ap.add_argument("--code-commit", default=None,
+                    help="hyperellipticmumford commit named in the scripts (default: HEAD)")
     args = ap.parse_args()
     out = Path(args.out)
-    for sub in ("curves", "reproduce", "results", "data"):
+    for sub in ("curves", "results", "data"):
         if (out / sub).exists():
             shutil.rmtree(out / sub)
         (out / sub).mkdir(parents=True)
-    # code/ is kept across builds so that older runs stay reproducible.
-    published = publish_code(out)
-    published |= {d.name for d in (out / "code").iterdir() if d.is_dir()}
+    global CODE_COMMIT
+    import subprocess
+    CODE_COMMIT = args.code_commit or subprocess.run(
+        ["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if (out / "reproduce").exists():
+        shutil.rmtree(out / "reproduce")
+    # code/ keeps, by SHA-256, the exact files of every published run.
+    publish_code(out)
 
     cases = {}
     runs = []
@@ -616,10 +647,6 @@ def main():
             c["recs"][run] = rec
             c["rows"][run] = rows.get(cid)
             (out / "results" / run.replace(" ", "") / f"{cid}.json").write_text(json.dumps(rec, indent=1))
-            (out / "reproduce" / f"{cid}.case.json").write_text(json.dumps(rec["case"], indent=1))
-            slug = f"{cid}_{run.replace(' ', '')}"
-            (out / "reproduce" / f"{slug}.sh").write_text(
-                reproduce_script(rec, run, args.site_url, published))
         shutil.copy(db_path, out / "data" / Path(db_path).name)
 
     by_curve = defaultdict(dict)
