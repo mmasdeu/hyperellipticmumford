@@ -179,6 +179,20 @@ def publish_code(out):
         (d / name).write_bytes(data)
 
 
+def code_files_html(out):
+    """Table of the archived code files in out/code/<sha256>/<name>."""
+    rows = []
+    for d in sorted((out / "code").iterdir()):
+        if not d.is_dir():
+            continue
+        for f in sorted(d.iterdir()):
+            rows.append((f.name, d.name))
+    rows.sort()
+    body = "".join(f'<tr><td><a href="code/{e(h)}/{e(n)}">{e(n)}</a></td><td><code>{e(h)}</code></td></tr>'
+                   for n, h in rows)
+    return f'<table class="list"><thead><tr><th>file</th><th>SHA-256</th></tr></thead><tbody>{body}</tbody></table>'
+
+
 def sage_script(rec, run_name, code_commit):
     """A self-contained Sage script reproducing one published result.
 
@@ -695,8 +709,12 @@ only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.
 <code>padic_bsd.py</code>) and <a href="{dp}">darmonpoints</a>; it names the commits to check out. It makes the
 same calls in the same order, with the same random seed, as the survey run, so it prints the published numbers.
 It needs SageMath (10.6 was used) and, in rank 2, Magma. The full record of every run, including all
-intermediate p-adic quantities, is linked next to it, and the exact code files of every run are kept on this site
-under <code>code/&lt;sha256&gt;/</code>.</p>
+intermediate p-adic quantities, is linked next to it; its <em>Environment</em> section records the SHA-256 of
+each code file used.</p>
+<h2>Code files of the published runs</h2>
+<p>The exact files used by the runs shown on this site, identified by their SHA-256 hash (runs made before
+<code>padic_bsd.py</code> existed used <code>padic_lseries_rational.py</code> instead):</p>
+{codefiles}
 """
 
 
@@ -755,7 +773,7 @@ def main():
     (out / ".nojekyll").write_text("")
     (out / "index.html").write_text(index_page(cases, runs, args.dbs))
     (out / "about.html").write_text(page("Method — p-adic BSD", ABOUT.format(
-        repo=REPO_URL, dp=DARMONPOINTS_URL, formula=FORMULA), ""))
+        repo=REPO_URL, dp=DARMONPOINTS_URL, formula=FORMULA, codefiles=code_files_html(out)), ""))
     for key, cs in by_curve.items():
         html_text = curve_page(key, cs, runs).replace("{SITE}", args.site_url)
         (out / "curves" / f"{key}.html").write_text(html_text)
