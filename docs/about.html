@@ -30,9 +30,15 @@ an odd prime \(p\parallel N\) at which the Euler factor of \(A\) is \((1-T)^2\):
 <li>\(L_p(A,s)=\prod_\sigma L_p(f^\sigma,(1+p)^s-1)\), from overconvergent modular symbols (Pollack–Stevens). The
 eigensymbol is split as \(\phi=\psi_a+\alpha\psi_b\) with rational \(\psi_a,\psi_b\), lifted separately, and the
 product over both embeddings is the norm form \(L_a^2+\operatorname{Tr}(\alpha)L_aL_b+N(\alpha)L_b^2\), valid
-whether \(p\) splits or is inert in \(F\).</li>
+whether \(p\) splits or is inert in \(F\). For the cubic field of \(X_0(41)\) the same is done with
+\(\phi=\sum_i\alpha^i\psi_i\), and the product over the three embeddings is the determinant of
+\(\sum_i L_{\psi_i}\,M_\alpha^i\), with \(M_\alpha\) the matrix of multiplication by \(\alpha\).</li>
 <li>\(\mathcal{L}_p(A)=\det(\log_p Q\cdot(\operatorname{ord}_p Q)^{-1})\) from the Schottky period matrix
-\(Q\) of the Mumford uniformization, with \(\log_p p=0\).</li>
+\(Q\) of the Mumford uniformization, with \(\log_p p=0\). The fixed points of the Whittaker group are
+found by Newton's method on \(\theta(\text{fixed points})=\text{branch points}\). For \(X_0(41)\) the branch points
+form four twins, and so do the fixed points, with the same valuations and depths (the quotient of the
+Bruhat–Tits tree by the group is the tree spanned by the branch points); this gives the starting point
+\(b_0\approx-r_0/4\), \(a_i\approx-x_i/2\), \(b_i-a_i\approx(x_i-y_i)/4\).</li>
 <li>\(\operatorname{Reg}_p\) is Schneider's cyclotomic p-adic regulator: the local term at \(p\) from theta
 functions on the Mumford curve, the others from Magma's local intersection data.</li>
 <li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB.</li>
@@ -50,8 +56,16 @@ model with the differentials \(x^i\,dx/(2y+h)\), times the number of components 
 every \(\gamma\in\Gamma_0(N)\). The quotient \(\Omega_A/\prod_\sigma\Omega_\sigma\) is a rational number (for instance
 \(\#A(\mathbb{Q})_{\rm tors}^2/(\prod c_\ell\cdot\#\text{Ш})\) in rank 0); each result page shows it, together with the
 values before normalization. The scripts are in <code>bsd_survey/periods/</code>.</p>
-<p>In rank 0 the exceptional-zero formula \([s^g]L_p^{\phi}(A,s)=\mathcal{L}_p(A)\cdot\prod_\sigma\phi_\sigma(\{\infty\}-\{0\})\)
-is also checked on its own; it does not involve any period.</p>
+<p><b>Orientation.</b> Sage's eigensymbol takes the value \(w(\{\infty,0\})\) on the first Manin generator,
+where \(w\) is the dual eigenvector and \(\{\infty,0\}\) the path from \(\infty\) to \(0\), which has the sign of
+\(L(f,1)=2\pi i\int_\infty^0 f(z)\,dz\). Pollack–Stevens symbols are evaluated on divisors, and
+\(\{\infty\}-\{0\}\) is the boundary of the path from \(0\) to \(\infty\); so the symbol whose p-adic
+L-function interpolates \(L(f^\sigma,1)/\Omega_\sigma\) is \(-\phi_\sigma\), and \(L_p(A,s)\) carries a sign
+\((-1)^g\). For elliptic curves this is the familiar \(L_p'(E,0)=\mathcal{L}_p(E)\,L(E,1)/\Omega_E^+\) (checked on
+11a1 and 17a1 with <code>E.pollack_stevens_modular_symbol()</code>, whose value on the first generator is
+\(-L(E,1)/\Omega_E^+\)). The sign is invisible in genus two and matters for \(X_0(41)\).</p>
+<p>In rank 0 the exceptional-zero formula \([s^g]L_p(A,s)=\mathcal{L}_p(A)\cdot\prod_\sigma\phi_\sigma(\{\infty,0\})\)
+(in the symbol's normalization) is also checked on its own; it does not involve any period.</p>
 <h2>Reading the results</h2>
 <ul>
 <li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>
@@ -72,8 +86,8 @@ each code file used.</p>
 <h2>Code files of the published runs</h2>
 <p>The exact files used by the runs shown on this site, identified by their SHA-256 hash (runs made before
 <code>padic_bsd.py</code> existed used <code>padic_lseries_rational.py</code> instead):</p>
-<table class="list"><thead><tr><th>file</th><th>SHA-256</th></tr></thead><tbody><tr><td><a href="code/f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479/discontinuous_groups.py">discontinuous_groups.py</a></td><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><td><a href="code/06e3e31ba1bd573fea5b86bc80dd97a6355dc70f0ab44fb27cff345dbd39050b/padic_bsd.py">padic_bsd.py</a></td><td><code>06e3e31ba1bd573fea5b86bc80dd97a6355dc70f0ab44fb27cff345dbd39050b</code></td></tr><tr><td><a href="code/0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245/padic_bsd.py">padic_bsd.py</a></td><td><code>0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245</code></td></tr><tr><td><a href="code/d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c/padic_lseries_rational.py">padic_lseries_rational.py</a></td><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><td><a href="code/4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d/run_case.sage">run_case.sage</a></td><td><code>4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d</code></td></tr><tr><td><a href="code/63afcc65b71f03f43769d2a54b49abbc4cc901cee941bc382f79f4cec87287c2/run_case.sage">run_case.sage</a></td><td><code>63afcc65b71f03f43769d2a54b49abbc4cc901cee941bc382f79f4cec87287c2</code></td></tr><tr><td><a href="code/895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a/run_case.sage">run_case.sage</a></td><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr></tbody></table>
+<table class="list"><thead><tr><th>file</th><th>SHA-256</th></tr></thead><tbody><tr><td><a href="code/86a6a86e161282d5f8e740720d5727a2f36dd7f69377e849786fc771477f1abb/discontinuous_groups.py">discontinuous_groups.py</a></td><td><code>86a6a86e161282d5f8e740720d5727a2f36dd7f69377e849786fc771477f1abb</code></td></tr><tr><td><a href="code/f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479/discontinuous_groups.py">discontinuous_groups.py</a></td><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><td><a href="code/06e3e31ba1bd573fea5b86bc80dd97a6355dc70f0ab44fb27cff345dbd39050b/padic_bsd.py">padic_bsd.py</a></td><td><code>06e3e31ba1bd573fea5b86bc80dd97a6355dc70f0ab44fb27cff345dbd39050b</code></td></tr><tr><td><a href="code/0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245/padic_bsd.py">padic_bsd.py</a></td><td><code>0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245</code></td></tr><tr><td><a href="code/d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c/padic_lseries_rational.py">padic_lseries_rational.py</a></td><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><td><a href="code/4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d/run_case.sage">run_case.sage</a></td><td><code>4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d</code></td></tr><tr><td><a href="code/63afcc65b71f03f43769d2a54b49abbc4cc901cee941bc382f79f4cec87287c2/run_case.sage">run_case.sage</a></td><td><code>63afcc65b71f03f43769d2a54b49abbc4cc901cee941bc382f79f4cec87287c2</code></td></tr><tr><td><a href="code/895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a/run_case.sage">run_case.sage</a></td><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr><tr><td><a href="code/fa222c43b5b9d41a58a02a97a13b6ac060c62ef5a9698a118c41208f34124b1b/run_case.sage">run_case.sage</a></td><td><code>fa222c43b5b9d41a58a02a97a13b6ac060c62ef5a9698a118c41208f34124b1b</code></td></tr></tbody></table>
 
-<footer>Generated 2026-12-12 19:03 UTC from the survey databases.
+<footer>Generated 2026-12-12 22:30 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>
