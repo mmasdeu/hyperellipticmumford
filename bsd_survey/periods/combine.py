@@ -32,7 +32,7 @@ def parse_omega(path):
     i = 0
     while i < len(toks):
         t = toks[i]
-        if re.fullmatch(r"\d+\.[a-z]+\.\d+\.\d+", t) or t.startswith("819"):
+        if re.fullmatch(r"\d+\.[a-z]+\.\d+\.\d+", t) or t.startswith("819") or t.startswith("X0-"):
             out[t] = {
                 "Omega_A": toks[i + 1],
                 "components_JR": int(toks[i + 2]),
@@ -48,11 +48,20 @@ def parse_omega(path):
 
 
 def main():
-    omega = sys.argv[1] if len(sys.argv) > 1 else HERE / "omega_output.txt"
-    symbols = sys.argv[2] if len(sys.argv) > 2 else HERE / "symbol_periods.json"
-    output = sys.argv[3] if len(sys.argv) > 3 else HERE / "periods.json"
-    neron = parse_omega(omega)
-    sym = json.loads(Path(symbols).read_text()) if Path(symbols).exists() else {}
+    """Read every omega_output*.txt and symbol_periods*.json here (or the files given)."""
+    output = HERE / "periods.json"
+    if len(sys.argv) > 1:
+        omegas, symbols = [Path(sys.argv[1])], [Path(sys.argv[2])]
+        output = Path(sys.argv[3]) if len(sys.argv) > 3 else output
+    else:
+        omegas = sorted(HERE.glob("omega_output*.txt"))
+        symbols = sorted(HERE.glob("symbol_periods*.json"))
+    neron = {}
+    for path in omegas:
+        neron.update(parse_omega(path))
+    sym = {}
+    for path in symbols:
+        sym.update(json.loads(Path(path).read_text()))
     cases = {}
     for cid, v in sym.items():
         curve = cid.rsplit("_p", 1)[0]
@@ -71,9 +80,9 @@ def main():
         }
     Path(output).write_text(json.dumps({
         "description": ("Omega_A is the Neron real period of the Jacobian (Magma, minimal model, "
-                        "differentials dx/(2y+h), x dx/(2y+h), times the number of components of "
-                        "J(R)); Omega_sigma are the periods of the Pollack-Stevens eigensymbol for "
-                        "each embedding sigma. period_ratio = Omega_A / prod_sigma Omega_sigma."),
+                        "differentials x^i dx/(2y+h), times the number of components of J(R)); "
+                        "Omega_sigma are the periods of the Pollack-Stevens eigensymbol for each "
+                        "embedding sigma. period_ratio = Omega_A / prod_sigma Omega_sigma."),
         "curves": neron,
         "cases": cases,
     }, indent=1))

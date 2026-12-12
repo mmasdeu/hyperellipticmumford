@@ -167,6 +167,110 @@ CODE_FILES = {
 }
 
 
+# ------------------------------------------------- Neron normalization
+
+import sys as _sys
+_sys.path.insert(0, str(HERE.parent))
+from collect import parse_padic  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+PRIMARY_RUN = "200 bits"
+
+
+def _vp(q, p):
+    """p-adic valuation of a nonzero rational."""
+    q = Fraction(q)
+    v, a, b = 0, q.numerator, q.denominator
+    while a % p == 0:
+        a //= p
+        v += 1
+    while b % p == 0:
+        b //= p
+        v -= 1
+    return v
+
+
+def format_padic(y, N, p):
+    """Sage-style string of the p-adic number y (a rational) modulo p^N."""
+    if y == 0 or _vp(y, p) >= N:
+        return f"O({p}^{N})"
+    v = _vp(y, p)
+    u = Fraction(y) / Fraction(p) ** v
+    mod = p ** (N - v)
+    n = u.numerator * pow(u.denominator, -1, mod) % mod
+    terms, k = [], v
+    while n:
+        d = n % p
+        if d:
+            pw = "" if k == 0 else (f"{p}" if k == 1 else f"{p}^{k}")
+            terms.append(str(d) if k == 0 else (pw if d == 1 else f"{d}*{pw}"))
+        n //= p
+        k += 1
+    return " + ".join(terms + [f"O({p}^{N})"])
+
+
+def neron_view(cid, rec, row):
+    """The comparison in the Neron normalization.
+
+    The computed L_p is in the modular-symbol normalization; multiplying it by
+    prod_sigma Omega_sigma / Omega_A = 1/r puts it in the Neron one. Here r is
+    the rational period ratio, identified with the observed ratio when they
+    agree numerically.
+    """
+    per = PERIODS.get(cid)
+    cmp = rec.get("comparison", {})
+    if not per or not row or row.get("closest_rational") is None or not cmp.get("ratio"):
+        return None
+    p = int(rec["case"]["p"])
+    r = Fraction(row["closest_rational"])
+    if r == 0 or abs(per["period_ratio"] / float(r) - 1) > 1e-8:
+        return {"ok": False, "r_obs": r, "r_pred": per["period_ratio"], "per": per}
+    vr = _vp(r, p)
+    xr, Nr = parse_padic(cmp["ratio"]["str"], p)
+    xl, Nl = parse_padic(cmp["leading_s"]["str"], p)
+    y = xr / r
+    N = Nr - vr
+    k = N if y == 1 else min(_vp(y - 1, p), N)
+    return {
+        "ok": True, "r": r, "per": per, "p": p,
+        "ratio": format_padic(y, N, p), "digits": k, "precision": N, "full": k >= N,
+        "left": format_padic(xl / r, Nl - vr, p),
+    }
+
+
+def primary(c):
+    """(run name, record, summary row) shown for a case: the 200-bit run when it
+    has finished or was stopped, otherwise the 53-bit one."""
+    recs, rows = c["recs"], c["rows"]
+    if PRIMARY_RUN in recs and recs[PRIMARY_RUN].get("status") != "running":
+        return PRIMARY_RUN, recs[PRIMARY_RUN], rows.get(PRIMARY_RUN)
+    for run in recs:
+        if run != PRIMARY_RUN and recs[run].get("status") not in ("running", None):
+            return run, recs[run], rows.get(run)
+    run = next(iter(recs))
+    return run, recs[run], rows.get(run)
+
+
+def outcome(cid, rec, row):
+    """(badge class, badge text, one-line summary, filter key) for a result."""
+    st = rec.get("status")
+    if st in ("match", "match_up_to_rational", "mismatch"):
+        nv = neron_view(cid, rec, row)
+        if nv is None:
+            return "pending", "periods pending", verdict(row) if row else "", "running"
+        if not nv["ok"]:
+            return "bad", "differs", f"ratio {nv['r_obs']} ≠ Ω_A/∏Ω_σ = {nv['r_pred']:.6g}", "mismatch"
+        line = f"ratio = 1 to {nv['digits']}/{nv['precision']} digits"
+        if nv["full"]:
+            return "ok", "agrees", line, "match"
+        return "warn", "partial agreement", line, "mismatch"
+    if st == "timeout":
+        return "muted", "stopped", (rec.get("reason") or "")[:90], "timeout"
+    if st == "running":
+        return "pending", "in progress", "", "running"
+    return "bad", st or "—", (rec.get("reason") or rec.get("error") or "")[:90], st or ""
+
+
 def publish_code(out):
     """Copy the current code files to out/code/<sha256>/<name> (provenance)."""
     import hashlib
@@ -193,7 +297,13 @@ def code_files_html(out):
     return f'<table class="list"><thead><tr><th>file</th><th>SHA-256</th></tr></thead><tbody>{body}</tbody></table>'
 
 
-def sage_script(rec, run_name, code_commit):
+def neron_ratio_str(cmp, rec, r):
+    p = int(rec["case"]["p"])
+    x, N = parse_padic(cmp["ratio"]["str"], p)
+    return format_padic(x / Fraction(r), N - _vp(Fraction(r), p), p)
+
+
+def sage_script(rec, run_name, code_commit, period_ratio=None):
     """A self-contained Sage script reproducing one published result.
 
     It only uses Sage and the functions of hyperellipticmumford
@@ -208,6 +318,7 @@ def sage_script(rec, run_name, code_commit):
     bits, seed = params.get("bits"), params.get("seed", 0)
     dp_commit = env.get("darmonpoints_git_commit") or "main"
     rank = int(case["mw_rank"])
+    g = int(case.get("genus", 2))
     f, h = case["eqn"]
     name = case.get("label") or case["id"]
     src = f"LMFDB {case['label']}" if case.get("label") else case.get("source", "")
@@ -226,8 +337,13 @@ def sage_script(rec, run_name, code_commit):
     w("#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage")
     w("")
     w("from discontinuous_groups import MumfordCurve_from_polynomial" + (", regulator_cyclotomic" if rank else ""))
-    w("from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,")
-    w("                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)")
+    if g == 2:
+        w("from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,")
+        w("                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)")
+    else:
+        w("from padic_bsd import (hyperelliptic_model, schottky_fields, newform_space,")
+        w("                       padic_L_leading_coefficient_general, robust_period_matrix,")
+        w("                       L_invariant_matrix, descend_to_Qp)")
     w("")
     w(f"set_random_seed({seed})")
     w(f'magma.eval("SetSeed({seed});")' if rank else "")
@@ -241,11 +357,14 @@ def sage_script(rec, run_name, code_commit):
     w(f"rank, tamagawa, sha, torsion = {rank}, {case['tamagawa_product']}, {case['analytic_sha']}, {case['torsion_order']}")
     w(f"bits = {bits}")
     w("")
-    w("k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k")
+    if g != 2:
+        w(f"g = {g}                                      # genus = dimension of J = degree of the Hecke field")
+    w("k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k" if g == 2 else
+      "k = rank // g + 1                          # each L_p(f^sigma, s) vanishes to order k")
     w("digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits")
     w("")
-    w("# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization")
-    w("F, _ = sextic_model(f, h)")
+    w(f"# Model y^2 = F(x) with deg F = {2 * g + 2}, and the p-adic fields of the Schottky uniformization")
+    w("F, _ = sextic_model(f, h)" if g == 2 else "F, _ = hyperelliptic_model(f, h)")
     w("C = HyperellipticCurve(F)")
     w("fields = schottky_fields(F, p, digits)")
     w("base, Cp = fields['base'], fields['Cp']")
@@ -253,7 +372,8 @@ def sage_script(rec, run_name, code_commit):
     w("")
     w("# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1")
     w("space, _ = newform_space(C, N, p)")
-    w("lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)")
+    w("lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)" if g == 2 else
+      "lead_T, _, phi, _ = padic_L_leading_coefficient_general(space, p, digits, k, N)")
     w("")
     w("# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q")
     w("X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)")
@@ -269,20 +389,27 @@ def sage_script(rec, run_name, code_commit):
     w("")
     w("# Both sides of the formula, in Q_p")
     w("K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))")
-    w("left = K(lead_T) * K(1 + p).log()^(2*k)")
+    w("left = K(lead_T) * K(1 + p).log()^(2*k)" if g == 2 else "left = K(lead_T) * K(1 + p).log()^(g*k)")
     w("right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2")
-    w('print("lim L_p(A,s)/s^(2k) =", left)')
+    w("")
+    if period_ratio is not None:
+        w("# Neron normalization: divide by Omega_A / prod_sigma Omega_sigma, the Neron real period over")
+        w("# the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)")
+        w(f"r = QQ({str(period_ratio)!r})")
+        w("left = left / r")
+    w('print("lim L_p(A,s)/s^(gk) =", left)' if g != 2 else 'print("lim L_p(A,s)/s^(2k) =", left)')
     w('print("L-inv * Reg * #Sha * prod c / #tors^2 =", right)')
     w('print("ratio =", left / right)')
     if not rank:
         w("")
         w("# Exceptional-zero formula in the modular-symbol normalization")
         w("lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})")
-        w('print("exceptional-zero ratio =", left / (K(Lambda) * lalg))')
+        w('print("exceptional-zero ratio =", left * ' + ("r" if period_ratio is not None else "1") + ' / (K(Lambda) * lalg))')
     if cmp.get("ratio"):
         w("")
         w("# Published result:")
-        w(f"#   ratio = {cmp['ratio']['str']}")
+        w(f"#   ratio = {cmp['ratio']['str']}" if period_ratio is None else
+          f"#   ratio = {neron_ratio_str(cmp, rec, period_ratio)}")
         if cmp.get("exceptional_zero_ratio"):
             w(f"#   exceptional-zero ratio = {cmp['exceptional_zero_ratio']['str']}")
     return "\n".join(L) + "\n"
@@ -390,9 +517,9 @@ MATHJAX = ('<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]]}};</scri
            '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>')
 
 FORMULA = r"""\[
-\lim_{s\to 0}\frac{L_p(A,s)}{s^{2k}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
+\lim_{s\to 0}\frac{L_p(A,s)}{s^{gk}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
 \frac{\#\text{Ш}(A/\mathbb{Q})\cdot\prod_{\ell\mid N}c_\ell}{\#A(\mathbb{Q})_{\mathrm{tors}}^{2}},
-\qquad k = \tfrac{r}{2}+1.
+\qquad k = \tfrac{r}{g}+1,\ g = \dim A.
 \]"""
 
 
@@ -405,7 +532,7 @@ def page(title, body, root):
 {MATHJAX}
 <script src="{root}site.js"></script>
 </head><body>
-<header class="site"><div class="wrap"><a class="home" href="{root}index.html">p-adic BSD for genus-two Jacobians</a>
+<header class="site"><div class="wrap"><a class="home" href="{root}index.html">p-adic BSD for hyperelliptic Jacobians</a>
 <nav><a href="{root}index.html">Cases</a><a href="{root}about.html">Method</a>
 <a href="{REPO_URL}">Code</a></nav></div></header>
 <main class="wrap">
@@ -416,89 +543,71 @@ Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 """
 
 
-def normalized_cell(chk):
-    if chk is None:
-        return '<td data-sort="z"><span class="muted">pending</span></td>'
-    if chk["ok"]:
-        return (f'<td data-sort="a">{badge("match", "")}'
-                f'<div class="meta">ratio {chk["observed"]} = Ω<sub>A</sub>/∏Ω<sub>σ</sub></div></td>')
-    return (f'<td data-sort="m"><span class="badge warn">differs</span>'
-            f'<div class="meta">{chk["observed"]} vs {chk["predicted"]:.6g}</div></td>')
-
-
 def index_page(cases, runs, dbs):
-    counts = defaultdict(int)
-    for c in cases.values():
-        for run in runs:
-            row = c["rows"].get(run)
-            if row:
-                counts[(run, row["status"])] += 1
-    stats = []
-    stats.append(f'<div class="stat"><div class="n">{len(cases)}</div><div class="l">test cases (curve, p)</div></div>')
-    stats.append(f'<div class="stat"><div class="n">{len({curve_key(c["case"]) for c in cases.values()})}</div><div class="l">curves</div></div>')
-    for run in runs:
-        ok = counts[(run, "match")] + counts[(run, "match_up_to_rational")]
-        done = sum(v for (r, s), v in counts.items() if r == run and s not in ("running",))
-        stats.append(f'<div class="stat"><div class="n">{ok}/{done}</div><div class="l">agree at {e(run)} (finished runs)</div></div>')
-
-    checks = {cid: period_check(cid, list(c["rows"].values())) for cid, c in cases.items()}
-    n_ok = sum(1 for v in checks.values() if v and v["ok"])
-    n_chk = sum(1 for v in checks.values() if v)
-    stats.append(f'<div class="stat"><div class="n">{n_ok}/{n_chk}</div><div class="l">ratio = Ω<sub>A</sub>/∏Ω<sub>σ</sub> '
-                 f'(BSD holds in the Néron normalization)</div></div>')
-    head = ("<tr><th>Curve</th><th class='num'>N</th><th class='num'>p</th><th class='num'>rank</th>"
-            "<th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
-            + "".join(f"<th>{e(r)}</th>" for r in runs) + "<th>Néron-normalized</th></tr>")
+    n_cases = len(cases)
+    n_curves = len({curve_key(c["case"]) for c in cases.values()})
+    outs = {cid: (primary(c), outcome(cid, primary(c)[1], primary(c)[2])) for cid, c in cases.items()}
+    n_ok = sum(1 for (_, o) in outs.values() if o[1] == "agrees")
+    n_done = sum(1 for (_, o) in outs.values() if o[1] in ("agrees", "partial agreement", "differs"))
+    n_stop = sum(1 for (_, o) in outs.values() if o[1] == "stopped")
+    stats = [
+        f'<div class="stat"><div class="n">{n_cases}</div><div class="l">test cases (curve, p)</div></div>',
+        f'<div class="stat"><div class="n">{n_curves}</div><div class="l">curves</div></div>',
+        f'<div class="stat"><div class="n">{n_ok}/{n_done}</div><div class="l">finished cases where the ratio is 1 '
+        f'to the working precision</div></div>',
+        f'<div class="stat"><div class="n">{n_stop}</div><div class="l">stopped (too slow for large p or in the '
+        f'rank-2 regulator)</div></div>',
+    ]
+    head = ("<tr><th>Curve</th><th class='num'>g</th><th class='num'>N</th><th class='num'>p</th>"
+            "<th class='num'>rank</th><th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
+            "<th>Result</th><th class='num'>digits</th></tr>")
     body_rows = []
-    for cid, c in sorted(cases.items(), key=lambda kv: (kv[1]["case"]["N"], kv[0])):
+    for cid, c in sorted(cases.items(), key=lambda kv: (kv[1]["case"].get("genus", 2), kv[1]["case"]["N"], kv[0])):
         case = c["case"]
         key = curve_key(case)
-        statuses = []
-        cells = []
-        for run in runs:
-            row = c["rows"].get(run)
-            if not row:
-                cells.append('<td><span class="muted">not yet run</span></td>')
-                continue
-            statuses.append(row["status"])
-            cells.append(f'<td data-sort="{e(row["status"])}">{badge(row["status"])}'
-                         f'<div class="meta">{e(verdict(row))}</div></td>')
-        name = case.get("label") or case["id"]
+        (run, rec, row), (cls, text, line, fkey) = outs[cid]
+        note = "" if run == PRIMARY_RUN else f' <span class="meta">({e(run)} only)</span>'
+        nv = neron_view(cid, rec, row) if fkey in ("match", "mismatch") else None
+        digits = f'{nv["digits"]}' if nv and nv.get("ok") else ""
+        name = case.get("label") or case.get("source", case["id"]).split(",")[0]
         body_rows.append(
-            f'<tr data-rank="{case["mw_rank"]}" data-status="{" ".join(statuses)}">'
+            f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}">'
             f'<td><a href="curves/{e(key)}.html#p{case["p"]}">{e(name)}</a></td>'
+            f'<td class="num">{case.get("genus", 2)}</td>'
             f'<td class="num">{case["N"]}</td><td class="num">{case["p"]}</td>'
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
             f'<td class="num">{case["tamagawa_product"]}</td><td class="num">{case["analytic_sha"]}</td>'
-            + "".join(cells) + normalized_cell(checks.get(cid)) + "</tr>")
+            f'<td data-sort="{e(text)}"><span class="badge {cls}">{e(text)}</span>{note}'
+            f'<div class="meta">{e(line)}</div></td>'
+            f'<td class="num" data-sort="{digits or -1}">{digits}</td></tr>')
     db_links = " · ".join(f'<a href="data/{e(Path(d).name)}">{e(Path(d).name)}</a>' for d in dbs)
     body = f"""
-<h1>Exceptional-zero p-adic BSD for genus-two Jacobians</h1>
+<h1>Exceptional-zero p-adic BSD for hyperelliptic Jacobians</h1>
 <p class="lead">Numerical checks of the p-adic Birch–Swinnerton-Dyer formula for Jacobians of
-genus-two curves of GL<sub>2</sub>-type at primes of split purely toric reduction, computed with
-Schottky uniformization (the L-invariant and the p-adic heights) and overconvergent modular symbols
-(the p-adic L-function).</p>
+genus-two curves of GL<sub>2</sub>-type, and of the genus-three modular curve X<sub>0</sub>(41), at primes of
+split purely toric reduction, computed with Schottky uniformization (the L-invariant and the p-adic heights) and
+overconvergent modular symbols (the p-adic L-function), at 200 bits of precision.</p>
 <div class="card formula">{FORMULA}
-<p class="muted" style="margin:0">Here \\(r\\) is the Mordell–Weil rank. The p-adic L-function is computed in the
-modular-symbol normalization, so the two sides differ by the period ratio
-\\(\\Omega_A/\\prod_\\sigma\\Omega_\\sigma\\) (Néron real period over the periods of the modular symbol);
-the last column checks that the observed ratio is exactly this number, i.e. that the formula holds in the Néron
-normalization. For rank 0 the exceptional-zero formula itself is also checked directly.
+<p class="muted" style="margin:0">Here \\(r\\) is the Mordell–Weil rank, \\(g\\) the genus, and \\(L_p(A,s)\\) is
+normalized by the Néron real period \\(\\Omega_A\\): it is computed from modular symbols and rescaled by
+\\(\\prod_\\sigma\\Omega_\\sigma/\\Omega_A\\), the periods of the modular symbol over the Néron period. The
+<em>digits</em> column gives the number of p-adic digits to which the ratio of the two sides is 1.
 See <a href="about.html">Method</a>.</p></div>
 <div class="cards">{''.join(stats)}</div>
 <div class="filters">
-<input id="q" type="search" placeholder="Filter by label, p, ratio…" size="28">
+<input id="q" type="search" placeholder="Filter by label, p…" size="28">
 <select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option></select>
-<select id="status"><option value="">any status</option><option value="match">agrees</option>
-<option value="match_up_to_rational">agrees up to a rational</option><option value="mismatch">partial agreement</option>
-<option value="running">in progress</option><option value="error">error</option></select>
+<select id="status"><option value="">any result</option><option value="match">agrees</option>
+<option value="mismatch">partial agreement or differs</option><option value="timeout">stopped</option>
+<option value="running">in progress</option></select>
 </div>
 <table class="list"><thead>{head}</thead><tbody>
 {''.join(body_rows)}
 </tbody></table>
-<p class="muted">Full databases: {db_links}. Click a column header to sort.</p>
+<p class="muted">Results at 200 bits; cases marked “53 bits only” were not run at 200 bits. Full databases:
+{db_links}. Click a column header to sort.</p>
 """
-    return page("p-adic BSD for genus-two Jacobians", body, "")
+    return page("p-adic BSD for hyperelliptic Jacobians", body, "")
 
 
 def result_block(cid, run, rec, row):
@@ -507,26 +616,18 @@ def result_block(cid, run, rec, row):
     cmp = rec.get("comparison", {})
     st = rec.get("status")
     slug = f"{cid}_{run.replace(' ', '')}"
-    out = [f'<div class="card" id="{e(slug)}"><h3>{e(run)} {badge(st)}</h3>']
-    if row and verdict(row):
-        out.append(f'<p>{e(verdict(row))}'
-                   + (f' (closest small rational; {row["closest_rational_excess_digits"]} digits beyond chance)'
-                      if row.get("closest_rational_excess_digits") is not None else "")
-                   + "</p>")
-    if st in ("error", "skipped", "timeout", "inconclusive"):
+    cls, text, line, _ = outcome(cid, rec, row)
+    nv = neron_view(cid, rec, row) if st in ("match", "match_up_to_rational", "mismatch") else None
+    out = [f'<div class="card" id="{e(slug)}"><h3>{e(run)} <span class="badge {cls}">{e(text)}</span></h3>']
+    if nv and nv.get("ok"):
+        out.append(f'<p>With \\(L_p\\) normalized by the Néron period, the ratio of the two sides is '
+                   f'<code class="padic">{e(nv["ratio"])}</code>: it is 1 to {nv["digits"]} of the '
+                   f'{nv["precision"]} p-adic digits available.</p>')
+    elif nv:
+        out.append(f'<p>{e(line)}</p>')
+    elif st in ("error", "skipped", "timeout", "inconclusive"):
         out.append(f'<p class="muted">{e(rec.get("reason") or rec.get("error") or "")}</p>')
-    chk = period_check(cid, [row])
-    if chk:
-        if chk["ok"]:
-            out.append(f'<p>{badge("match", "")} The ratio {e(str(chk["observed"]))} equals the period ratio '
-                       f'Ω<sub>A</sub>/∏<sub>σ</sub>Ω<sub>σ</sub> = {chk["predicted"]:.12g} ('
-                       + ("equal to double precision" if chk["rel"] < 1e-15 else f'relative difference {chk["rel"]:.1e}')
-                       + f'), so in the Néron normalization the two sides agree: ratio 1 to '
-                       f'{chk["digits"]} p-adic digits.</p>')
-        else:
-            out.append(f'<p><span class="badge warn">differs</span> The ratio {e(str(chk["observed"]))} is not the '
-                       f'period ratio Ω<sub>A</sub>/∏<sub>σ</sub>Ω<sub>σ</sub> = {chk["predicted"]:.12g}.</p>')
-    script = sage_script(rec, run, CODE_COMMIT)
+    script = sage_script(rec, run, CODE_COMMIT, nv["r"] if nv and nv.get("ok") else None)
     out.append('<details class="script"><summary>Sage script to reproduce this result</summary>'
                '<div class="buttons">'
                f'<button class="btn primary" onclick="copyText(\'script-{e(slug)}\')">Copy to clipboard</button>'
@@ -534,33 +635,39 @@ def result_block(cid, run, rec, row):
                '</div>'
                f'<pre id="script-{e(slug)}" class="script">{e(script)}</pre></details>')
 
-    comp_items = [
-        ("left side", padic_html(cmp.get("leading_s"))),
-        ("right side", padic_html(cmp.get("arithmetic"))),
-        ("ratio", padic_html(cmp.get("ratio"))),
-        ("closest rational", e(str(row.get("closest_rational"))) if row and row.get("closest_rational") else None),
-    ]
-    if "exceptional_zero_ratio" in cmp:
-        comp_items += [
-            ("exceptional-zero ratio", padic_html(cmp.get("exceptional_zero_ratio"))),
-            ("N(φ({∞}−{0}))", e(str(cmp.get("phi_value_norm")))),
-            ("tors²·N(φ)/(∏c·Ш)", e(str(cmp.get("period_ratio")))),
-        ]
-    per = PERIODS.get(cid)
-    if per and cmp:
-        comp_items += [
-            ("Néron real period Ω_A", f'<code>{e(per["Omega_A"][:22])}</code>'
-             + (f' <span class="meta">({NERON.get(per["curve"], {}).get("components_JR")} component(s) of J(ℝ))</span>'
-                if NERON.get(per["curve"]) else "")),
-            ("symbol periods Ω_σ", "<br>".join(f'<code>{e(x[:22])}</code>' for x in per["Omega_sigma"])),
-            ("Ω_A / ∏ Ω_σ", f'<code>{per["period_ratio"]:.15g}</code>'),
-        ]
-    if cmp.get("L_invariant_descent_defect") is not None:
-        comp_items.append(("descent to Q_p (val. of defect)",
-                           e(f"L-invariant {cmp.get('L_invariant_descent_defect')}, "
-                             f"regulator {cmp.get('regulator_descent_defect')}")))
     if cmp:
-        out.append("<h3>Comparison</h3>" + kv_table(comp_items))
+        if nv and nv.get("ok"):
+            items = [
+                ("left side \\(\\lim L_p(A,s)/s^{gk}\\)", f'<code class="padic">{e(nv["left"])}</code>'),
+                ("right side", padic_html(cmp.get("arithmetic"))),
+                ("ratio", f'<code class="padic">{e(nv["ratio"])}</code>'),
+            ]
+        else:
+            items = [("left side (modular-symbol normalization)", padic_html(cmp.get("leading_s"))),
+                     ("right side", padic_html(cmp.get("arithmetic"))),
+                     ("ratio (modular-symbol normalization)", padic_html(cmp.get("ratio")))]
+        if "exceptional_zero_ratio" in cmp:
+            items.append(("exceptional-zero check", padic_html(cmp.get("exceptional_zero_ratio"))
+                          + ' <span class="meta">(\\([s^g]L^{\\phi}_p = \\mathcal{L}_p\\cdot N(\\phi(\\{\\infty\\}-\\{0\\})))\\), '
+                            'independent of periods)</span>'))
+        if cmp.get("L_invariant_descent_defect") is not None:
+            items.append(("descent to Q_p (val. of defect)",
+                          e(f"L-invariant {cmp.get('L_invariant_descent_defect')}, "
+                            f"regulator {cmp.get('regulator_descent_defect')}")))
+        out.append("<h3>Comparison</h3>" + kv_table(items))
+        per = PERIODS.get(cid)
+        if per:
+            nitems = [
+                ("Néron real period Ω_A", f'<code>{e(per["Omega_A"][:22])}</code>'
+                 + (f' <span class="meta">({NERON.get(per["curve"], {}).get("components_JR")} component(s) of J(ℝ))</span>'
+                    if NERON.get(per["curve"]) else "")),
+                ("periods of the modular symbol Ω_σ", "<br>".join(f'<code>{e(x[:22])}</code>' for x in per["Omega_sigma"])),
+                ("Ω_A / ∏ Ω_σ", f'<code>{per["period_ratio"]:.15g}</code>'
+                 + (f' = {e(str(nv["r"]))}' if nv and nv.get("ok") else "")),
+                ("left side in the modular-symbol normalization", padic_html(cmp.get("leading_s"))),
+                ("ratio in the modular-symbol normalization", padic_html(cmp.get("ratio"))),
+            ]
+            out.append("<details><summary>Normalization by periods</summary>" + kv_table(nitems) + "</details>")
 
     model = rec.get("model", {})
     if model:
@@ -586,8 +693,11 @@ def result_block(cid, run, rec, row):
                       ("Tr α, N α", e(f"{Ls.get('alpha_trace')}, {Ls.get('alpha_norm')}")),
                       ("auxiliary prime q", e(str(Ls.get("aux_prime_q")))),
                       ("working moments", e(str(Ls.get("working_moments")))),
-                      ("coefficients of L_a", "<br>".join(f"T^{i}: {padic_html(c)}" for i, c in enumerate(Ls.get("La_coefficients", [])))),
-                      ("coefficients of L_b", "<br>".join(f"T^{i}: {padic_html(c)}" for i, c in enumerate(Ls.get("Lb_coefficients", [])))),
+                      ] + ([("coefficients of L_a", "<br>".join(f"T^{i}: {padic_html(c)}" for i, c in enumerate(Ls.get("La_coefficients", [])))),
+                            ("coefficients of L_b", "<br>".join(f"T^{i}: {padic_html(c)}" for i, c in enumerate(Ls.get("Lb_coefficients", []))))]
+                           if "La_coefficients" in Ls else
+                           [(f"coefficients of L_{j}", "<br>".join(f"T^{i}: {padic_html(c)}" for i, c in enumerate(cl)))
+                            for j, cl in enumerate(Ls.get("L_coefficients", []))]) + [
                       ("lower coefficients vanish", e(str(Ls.get("lower_coefficients_vanish")))),
                       ("leading coefficient in T", padic_html(Ls.get("leading_T")))]
         out.append("<details><summary>Modular symbols and p-adic L-series</summary>" + kv_table(items) + "</details>")
@@ -626,12 +736,13 @@ def result_block(cid, run, rec, row):
 
 def curve_page(key, cases, runs):
     first = next(iter(cases.values()))["case"]
-    name = first.get("label") or key
+    name = first.get("label") or first.get("source", key).split(",")[0]
     url = first.get("lmfdb_url")
     info = kv_table([
         ("equation", f"\\({equation_tex(first['eqn'])}\\)"),
         ("LMFDB", f'<a href="{e(url)}">{e(name)}</a>' if url else e(first.get("source", "not in the LMFDB"))),
-        ("conductor", f"{first['conductor']} = {first['N']}²"),
+        ("conductor", f"{first['conductor']} = {first['N']}" + ("²" if first.get("genus", 2) == 2 else "³" if first.get("genus") == 3 else f"^{first.get('genus')}")),
+        ("genus", str(first.get("genus", 2))),
         ("newform level N", str(first["N"])),
         ("End⁰ over Q", e(str(first.get("end_alg")))),
         ("Mordell–Weil rank", f"{first['mw_rank']}" + (" (proved)" if first.get("mw_rank_proved") else "")),
@@ -645,9 +756,14 @@ def curve_page(key, cases, runs):
     sections = []
     for cid, c in sorted(cases.items(), key=lambda kv: kv[1]["case"]["p"]):
         p = c["case"]["p"]
-        blocks = [result_block(cid, run, c["recs"][run], c["rows"].get(run))
-                  for run in runs if run in c["recs"]]
-        sections.append(f'<h2 id="p{p}">p = {p}</h2>' + "\n".join(blocks))
+        run, rec, row = primary(c)
+        others = [r for r in c["recs"] if r != run]
+        note = ""
+        if run != PRIMARY_RUN:
+            note = f'<p class="muted">Computed at {e(run)} only.</p>'
+        links = "".join(f' <a href="../results/{e(r.replace(" ", ""))}/{e(cid)}.json">{e(r)} run (JSON)</a>' for r in others)
+        extra = f'<p class="muted">Other runs:{links}</p>' if links else ""
+        sections.append(f'<h2 id="p{p}">p = {p}</h2>' + note + result_block(cid, run, rec, row) + extra)
     body = f"""
 <p class="muted"><a href="../index.html">← all cases</a></p>
 <h1>{e(name)}</h1>
@@ -665,7 +781,8 @@ ABOUT = r"""
 <p>Genus-two curves in the LMFDB whose Jacobian \(A\) is simple over \(\mathbb{{Q}}\) and of GL<sub>2</sub>-type, so
 that \(A\sim A_f\) for a weight-two newform \(f\) of level \(N\) with quadratic coefficient field \(F\), together with
 an odd prime \(p\parallel N\) at which the Euler factor of \(A\) is \((1-T)^2\): split purely toric reduction,
-\(a_p(f)=1\), and an exceptional zero for each \(L_p(f^\sigma,s)\).</p>
+\(a_p(f)=1\), and an exceptional zero for each \(L_p(f^\sigma,s)\). In addition, the genus-three modular curve \(X_0(41)\), whose Jacobian
+\(J_0(41)\) is attached to the newform orbit 41.2.a.a with cubic coefficient field, at \(p=41\).</p>
 <h2>The formula</h2>
 <div class="card formula">{formula}</div>
 <ul>
@@ -679,30 +796,30 @@ whether \(p\) splits or is inert in \(F\).</li>
 functions on the Mumford curve, the others from Magma's local intersection data.</li>
 <li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB.</li>
 </ul>
+<h2>Normalization by the Néron period</h2>
+<p>Overconvergent modular symbols give the p-adic L-function \(L_p^{{\phi}}(A,s)=\prod_\sigma L_p(\phi_\sigma,s)\) of
+Sage's Hecke eigensymbol \(\phi\), which is scaled so that one of its coordinates equals 1 (in rank 0 this is
+\(\phi(\{{\infty\}}-\{{0\}})\), in rank 2 an arbitrary coordinate). The p-adic L-function in the formula is normalized by the
+Néron real period instead:
+\[L_p(A,s)=\frac{{\prod_\sigma\Omega_\sigma}}{{\Omega_A}}\,L_p^{{\phi}}(A,s),\]
+where \(\Omega_A\) is the Néron real period of the Jacobian, computed in Magma from the big period matrix of a minimal
+model with the differentials \(x^i\,dx/(2y+h)\), times the number of components of \(A(\mathbb{{R}})\), and
+\(\Omega_\sigma\) is the period of \(\phi_\sigma\): the real part of
+\(2\pi i\int_{{\infty}}^{{\gamma\infty}} f^\sigma(z)\,dz\) divided by \(\phi_\sigma(\{{\infty,\gamma\infty\}})\), the same for
+every \(\gamma\in\Gamma_0(N)\). The quotient \(\Omega_A/\prod_\sigma\Omega_\sigma\) is a rational number (for instance
+\(\#A(\mathbb{{Q}})_{{\rm tors}}^2/(\prod c_\ell\cdot\#\text{{Ш}})\) in rank 0); each result page shows it, together with the
+values before normalization. The scripts are in <code>bsd_survey/periods/</code>.</p>
+<p>In rank 0 the exceptional-zero formula \([s^g]L_p^{{\phi}}(A,s)=\mathcal{{L}}_p(A)\cdot\prod_\sigma\phi_\sigma(\{{\infty\}}-\{{0\}})\)
+is also checked on its own; it does not involve any period.</p>
 <h2>Reading the results</h2>
 <ul>
-<li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to the working precision.</li>
-<li><span class="badge ok">agrees up to a rational</span>: the ratio is a rational number of small height. The
-modular-symbol normalization of \(L_p\) is not the Néron one, so this is the expected outcome; in rank 0 the ratio
-equals the period ratio, and the exceptional-zero formula
-\([s^2]L_p(A,s)=\mathcal{{L}}_p(A)\cdot\prod_\sigma\phi_\sigma(\{{\infty\}}-\{{0\}})\) is checked to be exact.</li>
-<li><span class="badge warn">partial agreement</span>: the ratio agrees with a small rational to fewer digits than
-the stated precision.</li>
+<li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>
+<li><span class="badge warn">partial agreement</span>: the ratio is 1 to fewer digits than the stated precision.</li>
+<li><span class="badge muted">stopped</span>: the computation was stopped: the L-series for the largest primes, or
+the p-adic regulator of one rank-2 curve, took more than a day.</li>
 </ul>
-<h2>Normalization and periods</h2>
-<p>The p-adic L-function is built from Sage's Hecke eigensymbol \(\phi\), which is scaled so that one
-coordinate equals 1. In rank 0 that coordinate is \(\phi(\{{\infty\}}-\{{0\}})\), so the computed
-\(L_p\) is the true one divided by \(L(A,1)/\Omega_A\), and the observed ratio is
-\(\#A(\mathbb{{Q}})_{{\rm tors}}^2/(\prod c_\ell\cdot\#\text{{Ш}})\). In rank 2 the scaling coordinate is
-arbitrary. In both cases the ratio of the two sides must be
-\[\frac{{\Omega_A}}{{\prod_\sigma \Omega_\sigma}},\]
-where \(\Omega_A\) is the Néron real period of the Jacobian (computed in Magma from the big period matrix of
-the minimal model with the differentials \(dx/(2y+h),\,x\,dx/(2y+h)\), times the number of components of
-\(A(\mathbb{{R}})\)) and \(\Omega_\sigma\) is the period of \(\phi_\sigma\): the real part of
-\(2\pi i\int_{{\infty}}^{{\gamma\infty}} f^\sigma(z)\,dz\) divided by \(\phi_\sigma(\{{\infty,\gamma\infty\}})\),
-which is the same for every \(\gamma\in\Gamma_0(N)\). The column <em>Néron-normalized</em> on the index checks this:
-when it agrees, the p-adic BSD formula holds with \(L_p\) normalized by the Néron period. The scripts are
-<code>bsd_survey/periods/</code> in the repository.</p>
+<p>The results shown are at 200 bits of precision (for example 127 digits at p = 3 and 36 at p = 47); the cases
+with p &gt; 200 and the genus-three example were computed at 53 bits.</p>
 <h2>Reproducing a case</h2>
 <p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
 only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and

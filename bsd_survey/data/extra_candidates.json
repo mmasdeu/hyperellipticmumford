@@ -1,5 +1,5 @@
 {
- "note": "Cases not in the LMFDB genus-two database (minimal discriminant above 10^6).",
+ "note": "Cases not in the LMFDB genus-two database: the curve of Tests/bsd_new.sage (minimal discriminant above 10^6) and the genus-three modular curve X_0(41).",
  "candidates": [
   {
    "id": "819-bsd_new_p7",
@@ -9,13 +9,72 @@
    "p": 7,
    "N": 819,
    "conductor": 670761,
-   "eqn": [[108, 72, 165, 30, 75, -18, 9], []],
+   "eqn": [
+    [
+     108,
+     72,
+     165,
+     30,
+     75,
+     -18,
+     9
+    ],
+    []
+   ],
    "end_alg": "RM",
    "mw_rank": 2,
    "torsion_order": 4,
    "tamagawa_product": 512,
    "analytic_sha": 1,
-   "bad_lfactor_p": [1, -2, 1],
+   "bad_lfactor_p": [
+    1,
+    -2,
+    1
+   ],
+   "lmfdb_url": null
+  },
+  {
+   "id": "X0-41_p41",
+   "label": null,
+   "isogeny_class": null,
+   "source": "X_0(41), model from Magma's SmallModularCurve(41); Jacobian J_0(41) (newform orbit 41.2.a.a, cubic coefficient field)",
+   "genus": 3,
+   "p": 41,
+   "N": 41,
+   "conductor": 68921,
+   "eqn": [
+    [
+     -2,
+     -5,
+     -4,
+     2,
+     5,
+     2,
+     -2,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0,
+     0,
+     -1
+    ]
+   ],
+   "end_alg": "totally real cubic field (x^3 + x^2 - 5x - 1)",
+   "mw_rank": 0,
+   "analytic_rank": 0,
+   "torsion_order": 10,
+   "torsion_subgroup": "[10] (cuspidal group)",
+   "tamagawa_product": 10,
+   "analytic_sha": 1,
+   "bsd_note": "L(J,1)/Omega = 1/10 (Sage, J0(41).lseries().rational_part()); torsion 10 and c_41 = numerator((41-1)/12) = 10 give Sha = 1",
+   "bad_lfactor_p": [
+    1,
+    -3,
+    3,
+    -1
+   ],
    "lmfdb_url": null
   }
  ]

@@ -1,5 +1,5 @@
 import json, sys
-from padic_bsd import sextic_model, newform_space
+from padic_bsd import hyperelliptic_model as sextic_model, newform_space
 from sage.modular.pollack_stevens.space import ps_modsym_from_simple_modsym_space
 
 prec = 100

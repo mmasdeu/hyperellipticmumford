@@ -1,5 +1,5 @@
 {
- "description": "Omega_A is the Neron real period of the Jacobian (Magma, minimal model, differentials dx/(2y+h), x dx/(2y+h), times the number of components of J(R)); Omega_sigma are the periods of the Pollack-Stevens eigensymbol for each embedding sigma. period_ratio = Omega_A / prod_sigma Omega_sigma.",
+ "description": "Omega_A is the Neron real period of the Jacobian (Magma, minimal model, differentials x^i dx/(2y+h), times the number of components of J(R)); Omega_sigma are the periods of the Pollack-Stevens eigensymbol for each embedding sigma. period_ratio = Omega_A / prod_sigma Omega_sigma.",
  "curves": {
   "529.a.529.1": {
    "Omega_A": "30.06025585746256142607729105702284527104",
@@ -304,6 +304,14 @@
    "real_roots_of_F": 0,
    "conjugation_rounding_error": "3.111386609832742247654749521960131528476E-37",
    "real_lattice_imaginary_part": "3.725077312908518518904834046177917211447E-38"
+  },
+  "X0-41": {
+   "Omega_A": "3.181260746093137680408772271644793159773",
+   "components_JR": 1,
+   "Omega_identity_component": "3.181260746093137680408772271644793159773",
+   "real_roots_of_F": 2,
+   "conjugation_rounding_error": "3.530156472313182172368611913345556551199E-37",
+   "real_lattice_imaginary_part": "1.285696946211876961840805587586831210114E-39"
   }
  },
  "cases": {
@@ -738,6 +746,19 @@
    "period_ratio": 0.9999999999979718,
    "symbol_period_spread": 3.425990892562137e-11,
    "atkin_lehner_eigenvalue": 1
+  },
+  "X0-41_p41": {
+   "curve": "X0-41",
+   "Omega_A": "3.181260746093137680408772271644793159773",
+   "Omega_sigma": [
+    "0.44379134100962476750325732910",
+    "0.75932685709916597489900527424",
+    "0.94404279373161123663508312265"
+   ],
+   "prod_Omega_sigma": "0.31812607460931376804087722717",
+   "period_ratio": 10.0,
+   "symbol_period_spread": 6.310887241768095e-30,
+   "atkin_lehner_eigenvalue": -1
   }
  }
 }

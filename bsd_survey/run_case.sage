@@ -46,6 +46,8 @@ from padic_bsd import (
     schottky_fields,
     sextic_model,
     small_rational,
+    hyperelliptic_model,
+    padic_L_leading_coefficient_general,
 )
 
 # ---------------------------------------------------------------- utilities
@@ -158,16 +160,17 @@ def run(case, bits, seed, out):
         tam = ZZ(case["tamagawa_product"])
         sha = ZZ(case["analytic_sha"])
         tors = ZZ(case["torsion_order"])
-        if rank % 2 != 0:
+        g = ZZ(case.get("genus", 2))  # = dimension of the Jacobian = degree of the coefficient field
+        if rank % g != 0:
             res["status"] = "skipped"
-            res["reason"] = "odd Mordell-Weil rank"
+            res["reason"] = f"Mordell-Weil rank not divisible by {g}"
             return
-        order = rank // 2 + 1  # vanishing order of each L_p(f^sigma, s)
+        order = rank // g + 1  # vanishing order of each L_p(f^sigma, s)
         digits = ZZ(ceil(bits / RR(p).log(2)))  # p-adic digits for `bits` bits
         M = digits
 
         with timed("model"):
-            F, model = sextic_model(*case["eqn"])
+            F, model = (sextic_model if g == 2 else hyperelliptic_model)(*case["eqn"])
             res["model"] = model
             C = HyperellipticCurve(F)
             try:
@@ -184,10 +187,10 @@ def run(case, bits, seed, out):
             m = e * digits
             FL = F.change_ring(base)
             res["model"]["field"] = field
-        res["parameters"].update({"p_adic_digits": int(digits), "ramification_index": int(e),
+        res["parameters"].update({"genus": int(g), "p_adic_digits": int(digits), "ramification_index": int(e),
                                   "m": int(m), "L_series_moments": int(M),
                                   "vanishing_order_per_factor": int(order),
-                                  "total_vanishing_order": int(2 * order)})
+                                  "total_vanishing_order": int(g * order)})
 
         with timed("modular_symbols"):
             space, used = find_eigenspace(C, N, p)
@@ -195,15 +198,20 @@ def run(case, bits, seed, out):
                                       "hecke_polynomial_T2": str(space.hecke_polynomial(2))}
 
         with timed("L_series"):
-            lead_T, ca, cb, phi, info = leading_coefficient(space, p, M, order, N)
-            res["L_series"] = info
-            res["L_series"]["La_coefficients"] = [padic_record(c) for c in ca]
-            res["L_series"]["Lb_coefficients"] = [padic_record(c) for c in cb]
+            if g == 2:
+                lead_T, ca, cb, phi, info = leading_coefficient(space, p, M, order, N)
+                coeff_lists = [ca, cb]
+                res["L_series"] = info
+                res["L_series"]["La_coefficients"] = [padic_record(c) for c in ca]
+                res["L_series"]["Lb_coefficients"] = [padic_record(c) for c in cb]
+            else:
+                lead_T, coeff_lists, phi, info = padic_L_leading_coefficient_general(space, p, M, order, N)
+                res["L_series"] = info
+                res["L_series"]["L_coefficients"] = [[padic_record(c) for c in cl] for cl in coeff_lists]
             res["L_series"]["leading_T"] = padic_record(lead_T)
-            # Each factor must vanish to order `order`. The norm form makes
-            # the product of the lower coefficients vanish when both L_a and
-            # L_b do; record whether they do to working precision.
-            low_ok = all(c == 0 for c in ca[:order] + cb[:order])
+            # Each factor must vanish to order `order`; record whether all the
+            # rational components do to working precision.
+            low_ok = all(c == 0 for cl in coeff_lists for c in cl[:order])
             res["L_series"]["lower_coefficients_vanish"] = bool(low_ok)
             if lead_T == 0:
                 res["status"] = "inconclusive"
@@ -251,7 +259,7 @@ def run(case, bits, seed, out):
             Qpw = Qp(p, max(Lambda_p.parent().precision_cap(), digits + 10))
             lead_p = Qpw(lead_T)
             logg = Qpw(1 + p).log()
-            leading_s = lead_p * logg ** (2 * order)
+            leading_s = lead_p * logg ** (g * order)
             arithmetic = Qpw(Lambda_p) * Qpw(reg_p) * (QQ(tam) * sha / tors ** 2)
             ratio_p = leading_s / arithmetic
             r = small_rational(ratio_p, p)
