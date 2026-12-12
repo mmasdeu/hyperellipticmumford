@@ -837,7 +837,7 @@ L-function interpolates \(L(f^\sigma,1)/\Omega_\sigma\) is \(-\phi_\sigma\), and
 the p-adic regulator of one rank-2 curve, took more than a day.</li>
 </ul>
 <p>The results shown are at 200 bits of precision (for example 127 digits at p = 3 and 36 at p = 47); the cases
-with p &gt; 200 and the genus-three example were computed at 53 bits.</p>
+with p &gt; 200 were computed at 53 bits.</p>
 <h2>Reproducing a case</h2>
 <p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
 only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
