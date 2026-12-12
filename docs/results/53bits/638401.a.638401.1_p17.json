@@ -58,7 +58,7 @@
   "L_series": 379.11,
   "schottky": 61.98
  },
- "status": "running",
+ "status": "timeout",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -250,5 +250,6 @@
    "precision_absolute": 56,
    "precision_relative": 48
   }
- }
+ },
+ "reason": "killed after 24h"
 }

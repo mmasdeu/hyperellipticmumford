@@ -57,7 +57,7 @@
   "modular_symbols": 4.83,
   "L_series": 4645.21
  },
- "status": "running",
+ "status": "timeout",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -150,5 +150,6 @@
    "precision_relative": 5
   },
   "lower_coefficients_vanish": true
- }
+ },
+ "reason": "killed after 24h"
 }

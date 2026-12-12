@@ -1,6 +1,9 @@
 SetDefaultRealFieldPrecision(40);
 _<x> := PolynomialRing(Rationals());
 procedure Omega(id, f, h)
+  // Neron differentials dx/(2y+h), x dx/(2y+h) need a minimal model
+  H := MinimalWeierstrassModel(HyperellipticCurve(f, h));
+  f, h := HyperellipticPolynomials(H);
   F := 4*f + h^2;
   AJ := AnalyticJacobian(ChangeRing(F, ComplexField(40)));
   P := BigPeriodMatrix(AJ);
