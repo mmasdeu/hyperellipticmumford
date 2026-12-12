@@ -389,7 +389,11 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w("")
     w("# Both sides of the formula, in Q_p")
     w("K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))")
-    w("left = K(lead_T) * K(1 + p).log()^(2*k)" if g == 2 else "left = K(lead_T) * K(1 + p).log()^(g*k)")
+    if g == 2:
+        w("left = K(lead_T) * K(1 + p).log()^(2*k)")
+    else:
+        w("# (-1)^g: Pollack-Stevens orientation of the symbol (see the Method page; it is 1 in genus two)")
+        w("left = (-1)^g * K(lead_T) * K(1 + p).log()^(g*k)")
     w("right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2")
     w("")
     if period_ratio is not None:
@@ -403,7 +407,7 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     if not rank:
         w("")
         w("# Exceptional-zero formula in the modular-symbol normalization")
-        w("lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})")
+        w("lalg = phi.values()[0].moment(0).norm()     # prod_sigma of phi_sigma on the path from oo to 0")
         w('print("exceptional-zero ratio =", left * ' + ("r" if period_ratio is not None else "1") + ' / (K(Lambda) * lalg))')
     if cmp.get("ratio"):
         w("")
@@ -789,9 +793,15 @@ an odd prime \(p\parallel N\) at which the Euler factor of \(A\) is \((1-T)^2\):
 <li>\(L_p(A,s)=\prod_\sigma L_p(f^\sigma,(1+p)^s-1)\), from overconvergent modular symbols (Pollack–Stevens). The
 eigensymbol is split as \(\phi=\psi_a+\alpha\psi_b\) with rational \(\psi_a,\psi_b\), lifted separately, and the
 product over both embeddings is the norm form \(L_a^2+\operatorname{{Tr}}(\alpha)L_aL_b+N(\alpha)L_b^2\), valid
-whether \(p\) splits or is inert in \(F\).</li>
+whether \(p\) splits or is inert in \(F\). For the cubic field of \(X_0(41)\) the same is done with
+\(\phi=\sum_i\alpha^i\psi_i\), and the product over the three embeddings is the determinant of
+\(\sum_i L_{{\psi_i}}\,M_\alpha^i\), with \(M_\alpha\) the matrix of multiplication by \(\alpha\).</li>
 <li>\(\mathcal{{L}}_p(A)=\det(\log_p Q\cdot(\operatorname{{ord}}_p Q)^{{-1}})\) from the Schottky period matrix
-\(Q\) of the Mumford uniformization, with \(\log_p p=0\).</li>
+\(Q\) of the Mumford uniformization, with \(\log_p p=0\). The fixed points of the Whittaker group are
+found by Newton's method on \(\theta(\text{{fixed points}})=\text{{branch points}}\). For \(X_0(41)\) the branch points
+form four twins, and so do the fixed points, with the same valuations and depths (the quotient of the
+Bruhat–Tits tree by the group is the tree spanned by the branch points); this gives the starting point
+\(b_0\approx-r_0/4\), \(a_i\approx-x_i/2\), \(b_i-a_i\approx(x_i-y_i)/4\).</li>
 <li>\(\operatorname{{Reg}}_p\) is Schneider's cyclotomic p-adic regulator: the local term at \(p\) from theta
 functions on the Mumford curve, the others from Magma's local intersection data.</li>
 <li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB.</li>
@@ -809,8 +819,16 @@ model with the differentials \(x^i\,dx/(2y+h)\), times the number of components 
 every \(\gamma\in\Gamma_0(N)\). The quotient \(\Omega_A/\prod_\sigma\Omega_\sigma\) is a rational number (for instance
 \(\#A(\mathbb{{Q}})_{{\rm tors}}^2/(\prod c_\ell\cdot\#\text{{Ш}})\) in rank 0); each result page shows it, together with the
 values before normalization. The scripts are in <code>bsd_survey/periods/</code>.</p>
-<p>In rank 0 the exceptional-zero formula \([s^g]L_p^{{\phi}}(A,s)=\mathcal{{L}}_p(A)\cdot\prod_\sigma\phi_\sigma(\{{\infty\}}-\{{0\}})\)
-is also checked on its own; it does not involve any period.</p>
+<p><b>Orientation.</b> Sage's eigensymbol takes the value \(w(\{{\infty,0\}})\) on the first Manin generator,
+where \(w\) is the dual eigenvector and \(\{{\infty,0\}}\) the path from \(\infty\) to \(0\), which has the sign of
+\(L(f,1)=2\pi i\int_\infty^0 f(z)\,dz\). Pollack–Stevens symbols are evaluated on divisors, and
+\(\{{\infty\}}-\{{0\}}\) is the boundary of the path from \(0\) to \(\infty\); so the symbol whose p-adic
+L-function interpolates \(L(f^\sigma,1)/\Omega_\sigma\) is \(-\phi_\sigma\), and \(L_p(A,s)\) carries a sign
+\((-1)^g\). For elliptic curves this is the familiar \(L_p'(E,0)=\mathcal{{L}}_p(E)\,L(E,1)/\Omega_E^+\) (checked on
+11a1 and 17a1 with <code>E.pollack_stevens_modular_symbol()</code>, whose value on the first generator is
+\(-L(E,1)/\Omega_E^+\)). The sign is invisible in genus two and matters for \(X_0(41)\).</p>
+<p>In rank 0 the exceptional-zero formula \([s^g]L_p(A,s)=\mathcal{{L}}_p(A)\cdot\prod_\sigma\phi_\sigma(\{{\infty,0\}})\)
+(in the symbol's normalization) is also checked on its own; it does not involve any period.</p>
 <h2>Reading the results</h2>
 <ul>
 <li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>

@@ -683,6 +683,76 @@ def local_cyclotomic_hom(x):
         print(f'{x = }')
         return None
 
+def pair_into_twins(rlist):
+    r'''
+    Check whether the roots r_0, r_1, ..., r_{2g-2} of the normalized model
+    x (x - 1) prod (x - r_i) are arranged in twins around 0, and if so
+    return them reordered as [r_0, x_1, y_1, ..., x_{g-1}, y_{g-1}].
+
+    The conditions are:
+    - 0 < |r_0| < |r_i| < 1 for i > 0 (so {0, r_0} and {1, oo} are twins),
+    - the other roots pair up as {x_i, y_i} with |x_i - y_i| < |x_i|, each
+      root being strictly closer to its partner than to any other root.
+
+    The pairs are ordered by decreasing valuation. Return None if the roots
+    are not arranged like this.
+    '''
+    rlist = sorted(rlist, key=lambda r : -r.valuation())
+    r0, rest = rlist[0], rlist[1:]
+    if len(rest) % 2 or any(not (r0.valuation() > r.valuation() > 0) for r in rest):
+        return None
+    pairs = []
+    remaining = list(range(len(rest)))
+    while remaining:
+        i = remaining.pop(0)
+        dists = {j : (rest[i] - rest[j]).valuation() for j in remaining}
+        j = max(dists, key=lambda j : dists[j])
+        # The partner has to be the closest root, and strictly so
+        if dists[j] <= rest[i].valuation() or list(dists.values()).count(dists[j]) > 1:
+            return None
+        if any((rest[j] - rest[k]).valuation() >= dists[j] for k in remaining if k != j):
+            return None
+        remaining.remove(j)
+        pairs.append((rest[i], rest[j]))
+    pairs.sort(key=lambda xy : -xy[0].valuation())
+    return [r0] + [r for xy in pairs for r in xy]
+
+def find_initial_points_twins(rlist, K=None):
+    r'''
+    Leading-order approximation to the fixed points [b_0, a_1, b_1, ...] of
+    the generators of the Whittaker group, when the branch points are
+    arranged in twins (see pair_into_twins).
+
+    Each involution s_i fixes the geodesic (a_i, b_i) of the Bruhat-Tits tree
+    pointwise, and these axes are disjoint. The quotient of the tree by the
+    group is the tree spanned by the branch points: the image of the axis of
+    s_i is the geodesic joining the two branch points theta(a_i), theta(b_i)
+    (with the metric doubled), and the bridges between the axes map
+    isometrically. So when the branch points form twins, so do the fixed
+    points, with the same valuations and the same depths. On such a
+    configuration, only the words of length at most one contribute to the
+    leading terms of theta, which gives
+
+        theta(z) ~ -2 z  (z away from the twins),
+        theta(b_0) ~ -4 b_0,
+        theta(a_i) - theta(b_i) ~ -4 (a_i - b_i).
+
+    Return a list with a single pair (fixed_points, roots), where roots is
+    rlist reordered to match fixed_points, or the empty list if the branch
+    points are not arranged in twins.
+    '''
+    roots = pair_into_twins(list(rlist))
+    if roots is None:
+        return []
+    if K is None:
+        K = roots[0].parent()
+    roots = [K(o) for o in roots]
+    fixed_points = [-roots[0] / 4]
+    for x, y in zip(roots[1::2], roots[2::2]):
+        a = -x / 2
+        fixed_points.extend([a, a + (x - y) / 4])
+    return [(fixed_points, roots)]
+
 # The code we wrote together
 def find_initial_points_highgenus(rlist, K=None, mvec=None, initial_try=0):
     rlist = list(rlist)
@@ -1019,7 +1089,14 @@ class MumfordCurve(SageObject):
             except FileNotFoundError: pass
         if initial_fixed_points is None:
             fixed_points_index = kwargs.pop('fixed_points_index',0)
-            if len(self._roots) > 3:
+            twins = find_initial_points_twins(self._roots, K) if len(self._roots) > 3 else []
+            if len(twins) > 0:
+                ifp, roots = twins[fixed_points_index]
+                # theta(fixed point i) = root i: use the same order
+                self._roots = tuple(roots)
+                fixed_points_prec = tuple([o.valuation() for o in ifp])
+                initial_fixed_points = tuple([K(o) for o in ifp])
+            elif len(self._roots) > 3:
                 mvec = tuple(K(o).valuation() for o in ans)
                 ifp = find_initial_points_highgenus(self._roots, K, mvec)[fixed_points_index]
                 fixed_points_prec = tuple([o.valuation() for o in ifp])

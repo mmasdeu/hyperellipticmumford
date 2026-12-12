@@ -259,7 +259,16 @@ def run(case, bits, seed, out):
             Qpw = Qp(p, max(Lambda_p.parent().precision_cap(), digits + 10))
             lead_p = Qpw(lead_T)
             logg = Qpw(1 + p).log()
-            leading_s = lead_p * logg ** (g * order)
+            # Orientation: ps_modsym_from_simple_modsym_space gives the symbol
+            # whose value on the first Manin generator is w({oo, 0}), which has
+            # the sign of L(f, 1). In the Pollack-Stevens convention (symbols
+            # evaluated on divisors, {oo} - {0} being the boundary of the path
+            # from 0 to oo) the symbol interpolating L(f, 1)/Omega is its
+            # negative (compare E.pollack_stevens_modular_symbol() for 11a1:
+            # with it, [s] L_p(E, s) = +L-invariant * L(E, 1)/Omega^+). So each
+            # of the g factors changes sign: (-1)^g, invisible in genus two.
+            orientation = (-1) ** g
+            leading_s = orientation * lead_p * logg ** (g * order)
             arithmetic = Qpw(Lambda_p) * Qpw(reg_p) * (QQ(tam) * sha / tors ** 2)
             ratio_p = leading_s / arithmetic
             r = small_rational(ratio_p, p)
@@ -270,6 +279,7 @@ def run(case, bits, seed, out):
                 "L_invariant_descent_defect": defect_record(dL),
                 "regulator_descent_defect": defect_record(dR),
                 "ratio_rational": str(r) if r is not None else None,
+                "orientation_sign": int(orientation),
             }
             Lambda, K = Qpw(Lambda_p), Qpw
             if rank == 0:
