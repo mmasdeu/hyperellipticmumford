@@ -7,13 +7,13 @@
 #
 # Environment: HOST (default antz9), RUN_DIR (default bsd_survey_run/bsd_survey
 # on that host), PERIODS_DIR (default tmp/periods on that host), CODE_COMMIT (hyperellipticmumford commit named in the Sage
-# scripts; default 5e069b8, the commit that introduced padic_bsd.py).
+# scripts; default: the commit that made padic_bsd.py genus-general).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOST="${HOST:-antz9}"
 RUN_DIR="${RUN_DIR:-bsd_survey_run/bsd_survey}"
 PERIODS_DIR="${PERIODS_DIR:-tmp/periods}"   # where symbol_periods.sage runs on HOST
-CODE_COMMIT="${CODE_COMMIT:-5e069b864a}"
+CODE_COMMIT="${CODE_COMMIT:-46bc71966a}"
 cd "$HERE"
 
 for run in results_53bits results_200bits; do

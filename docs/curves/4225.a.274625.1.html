@@ -6,100 +6,24 @@
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <script src="../site.js"></script>
 </head><body>
-<header class="site"><div class="wrap"><a class="home" href="../index.html">p-adic BSD for genus-two Jacobians</a>
+<header class="site"><div class="wrap"><a class="home" href="../index.html">p-adic BSD for hyperelliptic Jacobians</a>
 <nav><a href="../index.html">Cases</a><a href="../about.html">Method</a>
 <a href="https://github.com/mmasdeu/hyperellipticmumford">Code</a></nav></div></header>
 <main class="wrap">
 
 <p class="muted"><a href="../index.html">← all cases</a></p>
 <h1>4225.a.274625.1</h1>
-<div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 + (x^{3} + 1)\,y = x^{5} + 4x^{4} + 6x^{3} + 10x^{2} + 3x + 1\)</td></tr><tr><th>LMFDB</th><td><a href="https://www.lmfdb.org/Genus2Curve/Q/4225/a/274625/1">4225.a.274625.1</a></td></tr><tr><th>conductor</th><td>4225 = 65²</td></tr><tr><th>newform level N</th><td>65</td></tr><tr><th>End⁰ over Q</th><td>RM</td></tr><tr><th>Mordell–Weil rank</th><td>0 (proved)</td></tr><tr><th>analytic rank</th><td>0</td></tr><tr><th>torsion</th><td>6  [6]</td></tr><tr><th>Tamagawa product</th><td>4</td></tr><tr><th>analytic Ш</th><td>1</td></tr><tr><th>root number</th><td>1</td></tr><tr><th>Sato–Tate group</th><td>SU(2)xSU(2)</td></tr></table></div>
-<h2 id="p13">p = 13</h2><div class="card" id="4225.a.274625.1_p13_53bits"><h3>53 bits <span class="badge ok">agrees up to a rational</span></h3>
-<p>ratio = 9 to 10/10 digits (closest small rational; 8.3 digits beyond chance)</p>
-<p><span class="badge ok">agrees</span> The ratio 9 equals the period ratio Ω<sub>A</sub>/∏<sub>σ</sub>Ω<sub>σ</sub> = 9 (equal to double precision), so in the Néron normalization the two sides agree: ratio 1 to 10 p-adic digits.</p>
-<details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-4225.a.274625.1_p13_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/4225.a.274625.1_p13.json">Full result (JSON)</a></div><pre id="script-4225.a.274625.1_p13_53bits" class="script"># Exceptional-zero p-adic BSD check for 4225.a.274625.1 at p = 13 (rank 0),
-# 53 bits, random seed 0. Run with:  sage this_file.sage
-#
-# Needs SageMath (10.6 was used), with these on the Python path:
-#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit 5e069b864a)
-#   darmonpoints          https://github.com/mmasdeu/darmonpoints  (commit d8477ea940)
-# e.g.
-#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout 5e069b864a
-#   git clone https://github.com/mmasdeu/darmonpoints.git &amp;&amp; git -C darmonpoints checkout d8477ea940
-#   (cd darmonpoints &amp;&amp; sage -pip install -e .)
-#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage
-
-from discontinuous_groups import MumfordCurve_from_polynomial
-from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,
-                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)
-
-set_random_seed(0)
-
-# The curve y^2 + h(x) y = f(x) (LMFDB 4225.a.274625.1); coefficients from the constant term up
-f = [1, 3, 10, 6, 4, 1]
-h = [1, 0, 0, 1]
-p, N = 13, 65             # p || N, split purely toric reduction
-rank, tamagawa, sha, torsion = 0, 4, 1, 6
-bits = 53
-
-k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
-digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
-
-# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
-F, _ = sextic_model(f, h)
-C = HyperellipticCurve(F)
-fields = schottky_fields(F, p, digits)
-base, Cp = fields[&#x27;base&#x27;], fields[&#x27;Cp&#x27;]
-m = fields[&#x27;e&#x27;] * digits                   # precision in units of the base uniformizer
-
-# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
-space, _ = newform_space(C, N, p)
-lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
-
-# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
-X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
-X.initialize_groups(m)
-Q, _ = robust_period_matrix(X, m)
-Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())
-
-reg = 1                                    # rank 0
-
-# Both sides of the formula, in Q_p
-K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
-left = K(lead_T) * K(1 + p).log()^(2*k)
-right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
-print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
-print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
-print(&quot;ratio =&quot;, left / right)
-
-# Exceptional-zero formula in the modular-symbol normalization
-lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})
-print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
-
-# Published result:
-#   ratio = 9 + O(13^10)
-#   exceptional-zero ratio = 1 + O(13^10)
-</pre></details>
-<h3>Comparison</h3><table class="kv"><tr><th>left side</th><td><code class="padic">5*13^5 + 2*13^6 + 5*13^8 + 3*13^9 + 5*13^10 + 6*13^11 + 10*13^12 + 5*13^13 + O(13^15)</code> <span class="meta">(val 5, abs. prec. 15)</span></td></tr><tr><th>right side</th><td><code class="padic">2*13^5 + 3*13^6 + 7*13^7 + 9*13^9 + 10*13^10 + 10*13^11 + 9*13^12 + 10*13^13 + 5*13^14 + 11*13^15 + O(13^16)</code> <span class="meta">(val 5, abs. prec. 16)</span></td></tr><tr><th>ratio</th><td><code class="padic">9 + O(13^10)</code> <span class="meta">(val 0, abs. prec. 10)</span></td></tr><tr><th>closest rational</th><td>9</td></tr><tr><th>exceptional-zero ratio</th><td><code class="padic">1 + O(13^10)</code> <span class="meta">(val 0, abs. prec. 10)</span></td></tr><tr><th>N(φ({∞}−{0}))</th><td>1</td></tr><tr><th>tors²·N(φ)/(∏c·Ш)</th><td>9</td></tr><tr><th>Néron real period Ω_A</th><td><code>8.21025790234160215484</code> <span class="meta">(1 component(s) of J(ℝ))</span></td></tr><tr><th>symbol periods Ω_σ</th><td><code>0.73228210286420833583</code><br><code>1.24576426826468569057</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>9</code></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 64, regulator None</td></tr></table>
-<details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(x^{6} + 4x^{5} + 16x^{4} + 26x^{3} + 40x^{2} + 12x + 5\)</td></tr><tr><th>change of variables</th><td>none</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
-<details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>53</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>p_adic_digits</th><td>15</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>60</td></tr><tr><th>L_series_moments</th><td>15</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
-<details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 8 for Gamma_0(65) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2 - 3</code></td></tr><tr><th>Frobenius primes used</th><td>[3, 7, 11, 17, 19]</td></tr><tr><th>coefficient field</th><td><code>x^2 - 3</code></td></tr><tr><th>Tr α, N α</th><td>0, -3</td></tr><tr><th>auxiliary prime q</th><td>2</td></tr><tr><th>working moments</th><td>17</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(13^15)</code> <span class="meta">(abs. prec. 15)</span><br>T^1: <code class="padic">1 + 12*13 + 11*13^2 + 11*13^3 + 10*13^4 + 2*13^5 + 2*13^6 + 12*13^7 + 3*13^8 + 9*13^9 + 9*13^10 + 2*13^12 + O(13^13)</code> <span class="meta">(val 0, abs. prec. 13)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(13^15)</code> <span class="meta">(abs. prec. 15)</span><br>T^1: <code class="padic">3 + 7*13 + 10*13^2 + 6*13^3 + 12*13^4 + 10*13^5 + 5*13^6 + 12*13^7 + 9*13^8 + 13^9 + 2*13^10 + 4*13^11 + 10*13^12 + O(13^13)</code> <span class="meta">(val 0, abs. prec. 13)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">5*13^3 + 7*13^4 + 10*13^5 + 10*13^6 + 10*13^7 + 9*13^8 + 6*13^9 + 3*13^10 + 8*13^11 + 3*13^12 + O(13^13)</code> <span class="meta">(val 3, abs. prec. 13)</span></td></tr></table></details>
-<details><summary>Schottky periods and L-invariant</summary><table class="kv"><tr><th>period matrix Q</th><td><table class="matrix"><tr><td><code class="padic">7*v^4 + 4*v^8 + 12*v^12 + 8*v^16 + 10*v^20 + 6*v^28 + 10*v^32 + 8*v^36 + 12*v^40 + 12*v^44 + 12*v^48 + 4*v^56 + 9*v^60 + O(v^64)</code> <span class="meta">(val 4, abs. prec. 64)</span></td><td><code class="padic">10 + 7*v^4 + v^8 + v^12 + 11*v^16 + 2*v^20 + v^24 + 9*v^32 + 5*v^36 + 2*v^40 + 7*v^44 + v^48 + 3*v^52 + 6*v^56 + O(v^60)</code> <span class="meta">(val 0, abs. prec. 60)</span></td></tr><tr><td><code class="padic">10 + 7*v^4 + v^8 + v^12 + 11*v^16 + 2*v^20 + v^24 + 9*v^32 + 5*v^36 + 2*v^40 + 7*v^44 + v^48 + 3*v^52 + 6*v^56 + O(v^60)</code> <span class="meta">(val 0, abs. prec. 60)</span></td><td><code class="padic">4*v^8 + 12*v^12 + 11*v^16 + 11*v^20 + 3*v^24 + 3*v^28 + 2*v^32 + 2*v^36 + 3*v^40 + 2*v^44 + 12*v^48 + 12*v^52 + 12*v^56 + 10*v^60 + 11*v^64 + O(v^68)</code> <span class="meta">(val 8, abs. prec. 68)</span></td></tr></table></td></tr><tr><th>base-point trials</th><td>1 (relative precisions [[60, 60, 60, 60]])</td></tr><tr><th>log Q · (ord Q)⁻¹</th><td><table class="matrix"><tr><td><code class="padic">4*v^4 + 9*v^8 + 4*v^12 + 9*v^16 + 5*v^20 + 7*v^24 + v^32 + 12*v^36 + 9*v^40 + 7*v^44 + 4*v^48 + 8*v^52 + 3*v^56 + O(v^60)</code> <span class="meta">(val 4, abs. prec. 60)</span></td><td><code class="padic">3*v^4 + v^8 + 8*v^12 + 5*v^16 + 7*v^20 + 11*v^28 + 9*v^32 + 9*v^36 + 3*v^40 + 9*v^44 + 8*v^48 + v^52 + 8*v^56 + O(v^60)</code> <span class="meta">(val 4, abs. prec. 60)</span></td></tr><tr><td><code class="padic">6*v^4 + 2*v^8 + 3*v^12 + 9*v^16 + v^20 + 12*v^24 + 10*v^28 + 4*v^32 + 4*v^36 + 5*v^40 + 5*v^44 + 2*v^48 + v^52 + 3*v^56 + O(v^60)</code> <span class="meta">(val 4, abs. prec. 60)</span></td><td><code class="padic">11*v^4 + 8*v^8 + v^12 + 4*v^20 + 8*v^24 + 4*v^28 + 11*v^32 + 9*v^36 + 4*v^40 + 2*v^44 + 2*v^48 + 7*v^52 + O(v^60)</code> <span class="meta">(val 4, abs. prec. 60)</span></td></tr></table></td></tr><tr><th>L-invariant (determinant)</th><td><code class="padic">8*v^20 + 3*v^24 + 5*v^32 + 10*v^36 + 6*v^40 + 7*v^44 + 11*v^48 + 8*v^52 + v^56 + v^60 + O(v^64)</code> <span class="meta">(val 20, abs. prec. 64)</span></td></tr></table></details>
-<details><summary>p-adic regulator</summary><table class="kv"><tr><th>regulator</th><td>1</td></tr></table></details>
-<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.0 s</td></tr><tr><th>modular_symbols</th><td>0.7 s</td></tr><tr><th>L_series</th><td>39.6 s</td></tr><tr><th>schottky</th><td>1 min 08 s</td></tr><tr><th>regulator</th><td>0.0 s</td></tr><tr><th>comparison</th><td>0.0 s</td></tr><tr><th>total</th><td>1 min 49 s</td></tr></table></details>
-<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>d8477ea940f67c1f817cefe04508f5c93d24c589</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>git_commit</th><td><code>a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><th>sha256 padic_lseries_rational.py</th><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr><tr><th>started</th><td>2026-12-11T12:19:20+00:00</td></tr><tr><th>finished</th><td>2026-12-11T12:21:10+00:00</td></tr></table></details>
-</div>
-<div class="card" id="4225.a.274625.1_p13_200bits"><h3>200 bits <span class="badge ok">agrees up to a rational</span></h3>
-<p>ratio = 9 to 50/50 digits (closest small rational; 48.3 digits beyond chance)</p>
-<p><span class="badge ok">agrees</span> The ratio 9 equals the period ratio Ω<sub>A</sub>/∏<sub>σ</sub>Ω<sub>σ</sub> = 9 (equal to double precision), so in the Néron normalization the two sides agree: ratio 1 to 50 p-adic digits.</p>
+<div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 + (x^{3} + 1)\,y = x^{5} + 4x^{4} + 6x^{3} + 10x^{2} + 3x + 1\)</td></tr><tr><th>LMFDB</th><td><a href="https://www.lmfdb.org/Genus2Curve/Q/4225/a/274625/1">4225.a.274625.1</a></td></tr><tr><th>conductor</th><td>4225 = 65²</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>newform level N</th><td>65</td></tr><tr><th>End⁰ over Q</th><td>RM</td></tr><tr><th>Mordell–Weil rank</th><td>0 (proved)</td></tr><tr><th>analytic rank</th><td>0</td></tr><tr><th>torsion</th><td>6  [6]</td></tr><tr><th>Tamagawa product</th><td>4</td></tr><tr><th>analytic Ш</th><td>1</td></tr><tr><th>root number</th><td>1</td></tr><tr><th>Sato–Tate group</th><td>SU(2)xSU(2)</td></tr></table></div>
+<h2 id="p13">p = 13</h2><div class="card" id="4225.a.274625.1_p13_200bits"><h3>200 bits <span class="badge ok">agrees</span></h3>
+<p>With \(L_p\) normalized by the Néron period, the ratio of the two sides is <code class="padic">1 + O(13^50)</code>: it is 1 to 50 of the 50 p-adic digits available.</p>
 <details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-4225.a.274625.1_p13_200bits')">Copy to clipboard</button><a class="btn" href="../results/200bits/4225.a.274625.1_p13.json">Full result (JSON)</a></div><pre id="script-4225.a.274625.1_p13_200bits" class="script"># Exceptional-zero p-adic BSD check for 4225.a.274625.1 at p = 13 (rank 0),
 # 200 bits, random seed 0. Run with:  sage this_file.sage
 #
 # Needs SageMath (10.6 was used), with these on the Python path:
-#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit 5e069b864a)
+#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit 46bc71966a)
 #   darmonpoints          https://github.com/mmasdeu/darmonpoints  (commit d8477ea940)
 # e.g.
-#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout 5e069b864a
+#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout 46bc71966a
 #   git clone https://github.com/mmasdeu/darmonpoints.git &amp;&amp; git -C darmonpoints checkout d8477ea940
 #   (cd darmonpoints &amp;&amp; sage -pip install -e .)
 #   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage
@@ -143,19 +67,25 @@ reg = 1                                    # rank 0
 K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
 left = K(lead_T) * K(1 + p).log()^(2*k)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
+
+# Neron normalization: divide by Omega_A / prod_sigma Omega_sigma, the Neron real period over
+# the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)
+r = QQ(&#x27;9&#x27;)
+left = left / r
 print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
 
 # Exceptional-zero formula in the modular-symbol normalization
 lalg = phi.values()[0].moment(0).norm()     # prod_sigma phi_sigma({oo} - {0})
-print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
+print(&quot;exceptional-zero ratio =&quot;, left * r / (K(Lambda) * lalg))
 
 # Published result:
-#   ratio = 9 + O(13^50)
+#   ratio = 1 + O(13^50)
 #   exceptional-zero ratio = 1 + O(13^50)
 </pre></details>
-<h3>Comparison</h3><table class="kv"><tr><th>left side</th><td><code class="padic">5*13^5 + 2*13^6 + 5*13^8 + 3*13^9 + 5*13^10 + 6*13^11 + 10*13^12 + 5*13^13 + 12*13^15 + 7*13^16 + 5*13^17 + 6*13^18 + 11*13^19 + 6*13^21 + 5*13^22 + 11*13^23 + 6*13^24 + 6*13^25 + 5*13^26 + 6*13^27 + 5*13^28 + 12*13^29 + 5*13^30 + 9*13^32 + 8*13^33 + 13^34 + 8*13^35 + 3*13^36 + 6*13^37 + 3*13^38 + 9*13^39 + 4*13^40 + 6*13^41 + 11*13^42 + 11*13^43 + 5*13^45 + 2*13^46 + 9*13^47 + 9*13^48 + 2*13^49 + 10*13^50 + 5*13^51 + 4*13^52 + 10*13^53 + 4*13^54 + O(13^55)</code> <span class="meta">(val 5, abs. prec. 55)</span></td></tr><tr><th>right side</th><td><code class="padic">2*13^5 + 3*13^6 + 7*13^7 + 9*13^9 + 10*13^10 + 10*13^11 + 9*13^12 + 10*13^13 + 5*13^14 + 11*13^15 + 2*13^17 + 2*13^18 + 4*13^19 + 7*13^20 + 3*13^21 + 9*13^22 + 2*13^23 + 2*13^24 + 2*13^25 + 12*13^26 + 7*13^27 + 10*13^29 + 10*13^30 + 5*13^31 + 2*13^32 + 8*13^33 + 13^34 + 8*13^35 + 7*13^36 + 3*13^37 + 3*13^38 + 8*13^39 + 10*13^40 + 10*13^41 + 12*13^42 + 9*13^43 + 8*13^44 + 10*13^45 + 11*13^46 + 3*13^47 + 8*13^48 + 4*13^49 + 8*13^50 + 12*13^52 + 6*13^53 + 7*13^55 + O(13^56)</code> <span class="meta">(val 5, abs. prec. 56)</span></td></tr><tr><th>ratio</th><td><code class="padic">9 + O(13^50)</code> <span class="meta">(val 0, abs. prec. 50)</span></td></tr><tr><th>closest rational</th><td>9</td></tr><tr><th>exceptional-zero ratio</th><td><code class="padic">1 + O(13^50)</code> <span class="meta">(val 0, abs. prec. 50)</span></td></tr><tr><th>N(φ({∞}−{0}))</th><td>1</td></tr><tr><th>tors²·N(φ)/(∏c·Ш)</th><td>9</td></tr><tr><th>Néron real period Ω_A</th><td><code>8.21025790234160215484</code> <span class="meta">(1 component(s) of J(ℝ))</span></td></tr><tr><th>symbol periods Ω_σ</th><td><code>0.73228210286420833583</code><br><code>1.24576426826468569057</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>9</code></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 224, regulator None</td></tr></table>
+<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{gk}\)</th><td><code class="padic">2*13^5 + 3*13^6 + 7*13^7 + 9*13^9 + 10*13^10 + 10*13^11 + 9*13^12 + 10*13^13 + 5*13^14 + 11*13^15 + 2*13^17 + 2*13^18 + 4*13^19 + 7*13^20 + 3*13^21 + 9*13^22 + 2*13^23 + 2*13^24 + 2*13^25 + 12*13^26 + 7*13^27 + 10*13^29 + 10*13^30 + 5*13^31 + 2*13^32 + 8*13^33 + 13^34 + 8*13^35 + 7*13^36 + 3*13^37 + 3*13^38 + 8*13^39 + 10*13^40 + 10*13^41 + 12*13^42 + 9*13^43 + 8*13^44 + 10*13^45 + 11*13^46 + 3*13^47 + 8*13^48 + 4*13^49 + 8*13^50 + 12*13^52 + 6*13^53 + O(13^55)</code></td></tr><tr><th>right side</th><td><code class="padic">2*13^5 + 3*13^6 + 7*13^7 + 9*13^9 + 10*13^10 + 10*13^11 + 9*13^12 + 10*13^13 + 5*13^14 + 11*13^15 + 2*13^17 + 2*13^18 + 4*13^19 + 7*13^20 + 3*13^21 + 9*13^22 + 2*13^23 + 2*13^24 + 2*13^25 + 12*13^26 + 7*13^27 + 10*13^29 + 10*13^30 + 5*13^31 + 2*13^32 + 8*13^33 + 13^34 + 8*13^35 + 7*13^36 + 3*13^37 + 3*13^38 + 8*13^39 + 10*13^40 + 10*13^41 + 12*13^42 + 9*13^43 + 8*13^44 + 10*13^45 + 11*13^46 + 3*13^47 + 8*13^48 + 4*13^49 + 8*13^50 + 12*13^52 + 6*13^53 + 7*13^55 + O(13^56)</code> <span class="meta">(val 5, abs. prec. 56)</span></td></tr><tr><th>ratio</th><td><code class="padic">1 + O(13^50)</code></td></tr><tr><th>exceptional-zero check</th><td><code class="padic">1 + O(13^50)</code> <span class="meta">(val 0, abs. prec. 50)</span> <span class="meta">(\([s^g]L^{\phi}_p = \mathcal{L}_p\cdot N(\phi(\{\infty\}-\{0\})))\), independent of periods)</span></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 224, regulator None</td></tr></table>
+<details><summary>Normalization by periods</summary><table class="kv"><tr><th>Néron real period Ω_A</th><td><code>8.21025790234160215484</code> <span class="meta">(1 component(s) of J(ℝ))</span></td></tr><tr><th>periods of the modular symbol Ω_σ</th><td><code>0.73228210286420833583</code><br><code>1.24576426826468569057</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>9</code> = 9</td></tr><tr><th>left side in the modular-symbol normalization</th><td><code class="padic">5*13^5 + 2*13^6 + 5*13^8 + 3*13^9 + 5*13^10 + 6*13^11 + 10*13^12 + 5*13^13 + 12*13^15 + 7*13^16 + 5*13^17 + 6*13^18 + 11*13^19 + 6*13^21 + 5*13^22 + 11*13^23 + 6*13^24 + 6*13^25 + 5*13^26 + 6*13^27 + 5*13^28 + 12*13^29 + 5*13^30 + 9*13^32 + 8*13^33 + 13^34 + 8*13^35 + 3*13^36 + 6*13^37 + 3*13^38 + 9*13^39 + 4*13^40 + 6*13^41 + 11*13^42 + 11*13^43 + 5*13^45 + 2*13^46 + 9*13^47 + 9*13^48 + 2*13^49 + 10*13^50 + 5*13^51 + 4*13^52 + 10*13^53 + 4*13^54 + O(13^55)</code> <span class="meta">(val 5, abs. prec. 55)</span></td></tr><tr><th>ratio in the modular-symbol normalization</th><td><code class="padic">9 + O(13^50)</code> <span class="meta">(val 0, abs. prec. 50)</span></td></tr></table></details>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(x^{6} + 4x^{5} + 16x^{4} + 26x^{3} + 40x^{2} + 12x + 5\)</td></tr><tr><th>change of variables</th><td>none</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>200</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>p_adic_digits</th><td>55</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>220</td></tr><tr><th>L_series_moments</th><td>55</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
 <details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 8 for Gamma_0(65) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2 - 3</code></td></tr><tr><th>Frobenius primes used</th><td>[3, 7, 11, 17, 19]</td></tr><tr><th>coefficient field</th><td><code>x^2 - 3</code></td></tr><tr><th>Tr α, N α</th><td>0, -3</td></tr><tr><th>auxiliary prime q</th><td>2</td></tr><tr><th>working moments</th><td>57</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(13^55)</code> <span class="meta">(abs. prec. 55)</span><br>T^1: <code class="padic">1 + 12*13 + 11*13^2 + 11*13^3 + 10*13^4 + 2*13^5 + 2*13^6 + 12*13^7 + 3*13^8 + 9*13^9 + 9*13^10 + 2*13^12 + 3*13^13 + 13^14 + 10*13^15 + 5*13^16 + 2*13^17 + 7*13^18 + 12*13^19 + 3*13^20 + 9*13^21 + 3*13^22 + 11*13^23 + 7*13^24 + 10*13^25 + 13^26 + 12*13^27 + 9*13^28 + 7*13^29 + 2*13^30 + 8*13^31 + 13^32 + 9*13^33 + 2*13^34 + 12*13^36 + 3*13^37 + 8*13^38 + 8*13^39 + 8*13^40 + 6*13^42 + 6*13^43 + 11*13^44 + 11*13^45 + 12*13^46 + 6*13^47 + 10*13^48 + 13^49 + 4*13^50 + 7*13^51 + 10*13^52 + O(13^53)</code> <span class="meta">(val 0, abs. prec. 53)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(13^55)</code> <span class="meta">(abs. prec. 55)</span><br>T^1: <code class="padic">3 + 7*13 + 10*13^2 + 6*13^3 + 12*13^4 + 10*13^5 + 5*13^6 + 12*13^7 + 9*13^8 + 13^9 + 2*13^10 + 4*13^11 + 10*13^12 + 7*13^13 + 8*13^14 + 5*13^17 + 7*13^18 + 12*13^19 + 7*13^20 + 7*13^21 + 9*13^22 + 11*13^23 + 5*13^24 + 11*13^25 + 3*13^27 + 8*13^28 + 13^29 + 13^30 + 3*13^31 + 6*13^32 + 5*13^33 + 13^34 + 6*13^35 + 5*13^36 + 8*13^37 + 13^38 + 3*13^39 + 4*13^40 + 10*13^41 + 7*13^42 + 5*13^43 + 10*13^44 + 4*13^45 + 4*13^47 + 10*13^48 + 9*13^49 + 7*13^50 + 10*13^52 + O(13^53)</code> <span class="meta">(val 0, abs. prec. 53)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">5*13^3 + 7*13^4 + 10*13^5 + 10*13^6 + 10*13^7 + 9*13^8 + 6*13^9 + 3*13^10 + 8*13^11 + 3*13^12 + 13^13 + 6*13^14 + 5*13^15 + 13^16 + 4*13^17 + 2*13^18 + 11*13^19 + 10*13^20 + 13^21 + 12*13^22 + 13^23 + 3*13^24 + 5*13^25 + 9*13^26 + 7*13^27 + 3*13^28 + 13^29 + 6*13^30 + 5*13^31 + 2*13^32 + 4*13^33 + 6*13^34 + 12*13^35 + 7*13^36 + 4*13^37 + 3*13^38 + 8*13^39 + 7*13^40 + 10*13^41 + 10*13^42 + 5*13^43 + 7*13^44 + 4*13^45 + 9*13^46 + 11*13^47 + 7*13^48 + 13^49 + 8*13^50 + 5*13^51 + 8*13^52 + O(13^53)</code> <span class="meta">(val 3, abs. prec. 53)</span></td></tr></table></details>
@@ -163,8 +93,8 @@ print(&quot;exceptional-zero ratio =&quot;, left / (K(Lambda) * lalg))
 <details><summary>p-adic regulator</summary><table class="kv"><tr><th>regulator</th><td>1</td></tr></table></details>
 <details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.1 s</td></tr><tr><th>modular_symbols</th><td>0.7 s</td></tr><tr><th>L_series</th><td>22 min 14 s</td></tr><tr><th>schottky</th><td>30 min 18 s</td></tr><tr><th>regulator</th><td>0.0 s</td></tr><tr><th>comparison</th><td>0.0 s</td></tr><tr><th>total</th><td>52 min 34 s</td></tr></table></details>
 <details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>d8477ea940f67c1f817cefe04508f5c93d24c589</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>git_commit</th><td><code>a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><th>sha256 padic_lseries_rational.py</th><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr><tr><th>started</th><td>2026-12-11T14:10:29+00:00</td></tr><tr><th>finished</th><td>2026-12-11T15:03:03+00:00</td></tr></table></details>
-</div>
+</div><p class="muted">Other runs: <a href="../results/53bits/4225.a.274625.1_p13.json">53 bits run (JSON)</a></p>
 
-<footer>Generated 2026-12-12 18:51 UTC from the survey databases.
+<footer>Generated 2026-12-12 19:03 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

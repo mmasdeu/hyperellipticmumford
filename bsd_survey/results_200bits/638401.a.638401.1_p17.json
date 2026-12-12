@@ -58,7 +58,7 @@
   "L_series": 12289.17,
   "schottky": 1497.34
  },
- "status": "running",
+ "status": "timeout",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -250,5 +250,7 @@
    "precision_absolute": 200,
    "precision_relative": 192
   }
- }
+ },
+ "reason": "stopped manually after more than 28 h in the p-adic regulator; the 53-bit run of this case also timed out (24 h)",
+ "finished": "2026-12-12T19:00:32+00:00"
 }

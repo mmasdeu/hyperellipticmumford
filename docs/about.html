@@ -6,7 +6,7 @@
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <script src="site.js"></script>
 </head><body>
-<header class="site"><div class="wrap"><a class="home" href="index.html">p-adic BSD for genus-two Jacobians</a>
+<header class="site"><div class="wrap"><a class="home" href="index.html">p-adic BSD for hyperelliptic Jacobians</a>
 <nav><a href="index.html">Cases</a><a href="about.html">Method</a>
 <a href="https://github.com/mmasdeu/hyperellipticmumford">Code</a></nav></div></header>
 <main class="wrap">
@@ -18,12 +18,13 @@
 <p>Genus-two curves in the LMFDB whose Jacobian \(A\) is simple over \(\mathbb{Q}\) and of GL<sub>2</sub>-type, so
 that \(A\sim A_f\) for a weight-two newform \(f\) of level \(N\) with quadratic coefficient field \(F\), together with
 an odd prime \(p\parallel N\) at which the Euler factor of \(A\) is \((1-T)^2\): split purely toric reduction,
-\(a_p(f)=1\), and an exceptional zero for each \(L_p(f^\sigma,s)\).</p>
+\(a_p(f)=1\), and an exceptional zero for each \(L_p(f^\sigma,s)\). In addition, the genus-three modular curve \(X_0(41)\), whose Jacobian
+\(J_0(41)\) is attached to the newform orbit 41.2.a.a with cubic coefficient field, at \(p=41\).</p>
 <h2>The formula</h2>
 <div class="card formula">\[
-\lim_{s\to 0}\frac{L_p(A,s)}{s^{2k}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
+\lim_{s\to 0}\frac{L_p(A,s)}{s^{gk}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
 \frac{\#\text{Ш}(A/\mathbb{Q})\cdot\prod_{\ell\mid N}c_\ell}{\#A(\mathbb{Q})_{\mathrm{tors}}^{2}},
-\qquad k = \tfrac{r}{2}+1.
+\qquad k = \tfrac{r}{g}+1,\ g = \dim A.
 \]</div>
 <ul>
 <li>\(L_p(A,s)=\prod_\sigma L_p(f^\sigma,(1+p)^s-1)\), from overconvergent modular symbols (Pollack–Stevens). The
@@ -36,30 +37,30 @@ whether \(p\) splits or is inert in \(F\).</li>
 functions on the Mumford curve, the others from Magma's local intersection data.</li>
 <li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB.</li>
 </ul>
+<h2>Normalization by the Néron period</h2>
+<p>Overconvergent modular symbols give the p-adic L-function \(L_p^{\phi}(A,s)=\prod_\sigma L_p(\phi_\sigma,s)\) of
+Sage's Hecke eigensymbol \(\phi\), which is scaled so that one of its coordinates equals 1 (in rank 0 this is
+\(\phi(\{\infty\}-\{0\})\), in rank 2 an arbitrary coordinate). The p-adic L-function in the formula is normalized by the
+Néron real period instead:
+\[L_p(A,s)=\frac{\prod_\sigma\Omega_\sigma}{\Omega_A}\,L_p^{\phi}(A,s),\]
+where \(\Omega_A\) is the Néron real period of the Jacobian, computed in Magma from the big period matrix of a minimal
+model with the differentials \(x^i\,dx/(2y+h)\), times the number of components of \(A(\mathbb{R})\), and
+\(\Omega_\sigma\) is the period of \(\phi_\sigma\): the real part of
+\(2\pi i\int_{\infty}^{\gamma\infty} f^\sigma(z)\,dz\) divided by \(\phi_\sigma(\{\infty,\gamma\infty\})\), the same for
+every \(\gamma\in\Gamma_0(N)\). The quotient \(\Omega_A/\prod_\sigma\Omega_\sigma\) is a rational number (for instance
+\(\#A(\mathbb{Q})_{\rm tors}^2/(\prod c_\ell\cdot\#\text{Ш})\) in rank 0); each result page shows it, together with the
+values before normalization. The scripts are in <code>bsd_survey/periods/</code>.</p>
+<p>In rank 0 the exceptional-zero formula \([s^g]L_p^{\phi}(A,s)=\mathcal{L}_p(A)\cdot\prod_\sigma\phi_\sigma(\{\infty\}-\{0\})\)
+is also checked on its own; it does not involve any period.</p>
 <h2>Reading the results</h2>
 <ul>
-<li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to the working precision.</li>
-<li><span class="badge ok">agrees up to a rational</span>: the ratio is a rational number of small height. The
-modular-symbol normalization of \(L_p\) is not the Néron one, so this is the expected outcome; in rank 0 the ratio
-equals the period ratio, and the exceptional-zero formula
-\([s^2]L_p(A,s)=\mathcal{L}_p(A)\cdot\prod_\sigma\phi_\sigma(\{\infty\}-\{0\})\) is checked to be exact.</li>
-<li><span class="badge warn">partial agreement</span>: the ratio agrees with a small rational to fewer digits than
-the stated precision.</li>
+<li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>
+<li><span class="badge warn">partial agreement</span>: the ratio is 1 to fewer digits than the stated precision.</li>
+<li><span class="badge muted">stopped</span>: the computation was stopped: the L-series for the largest primes, or
+the p-adic regulator of one rank-2 curve, took more than a day.</li>
 </ul>
-<h2>Normalization and periods</h2>
-<p>The p-adic L-function is built from Sage's Hecke eigensymbol \(\phi\), which is scaled so that one
-coordinate equals 1. In rank 0 that coordinate is \(\phi(\{\infty\}-\{0\})\), so the computed
-\(L_p\) is the true one divided by \(L(A,1)/\Omega_A\), and the observed ratio is
-\(\#A(\mathbb{Q})_{\rm tors}^2/(\prod c_\ell\cdot\#\text{Ш})\). In rank 2 the scaling coordinate is
-arbitrary. In both cases the ratio of the two sides must be
-\[\frac{\Omega_A}{\prod_\sigma \Omega_\sigma},\]
-where \(\Omega_A\) is the Néron real period of the Jacobian (computed in Magma from the big period matrix of
-the minimal model with the differentials \(dx/(2y+h),\,x\,dx/(2y+h)\), times the number of components of
-\(A(\mathbb{R})\)) and \(\Omega_\sigma\) is the period of \(\phi_\sigma\): the real part of
-\(2\pi i\int_{\infty}^{\gamma\infty} f^\sigma(z)\,dz\) divided by \(\phi_\sigma(\{\infty,\gamma\infty\})\),
-which is the same for every \(\gamma\in\Gamma_0(N)\). The column <em>Néron-normalized</em> on the index checks this:
-when it agrees, the p-adic BSD formula holds with \(L_p\) normalized by the Néron period. The scripts are
-<code>bsd_survey/periods/</code> in the repository.</p>
+<p>The results shown are at 200 bits of precision (for example 127 digits at p = 3 and 36 at p = 47); the cases
+with p &gt; 200 and the genus-three example were computed at 53 bits.</p>
 <h2>Reproducing a case</h2>
 <p>Each result shows a Sage script that reproduces it, with a button to copy it. The script uses
 only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
@@ -71,8 +72,8 @@ each code file used.</p>
 <h2>Code files of the published runs</h2>
 <p>The exact files used by the runs shown on this site, identified by their SHA-256 hash (runs made before
 <code>padic_bsd.py</code> existed used <code>padic_lseries_rational.py</code> instead):</p>
-<table class="list"><thead><tr><th>file</th><th>SHA-256</th></tr></thead><tbody><tr><td><a href="code/f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479/discontinuous_groups.py">discontinuous_groups.py</a></td><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><td><a href="code/0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245/padic_bsd.py">padic_bsd.py</a></td><td><code>0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245</code></td></tr><tr><td><a href="code/d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c/padic_lseries_rational.py">padic_lseries_rational.py</a></td><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><td><a href="code/4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d/run_case.sage">run_case.sage</a></td><td><code>4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d</code></td></tr><tr><td><a href="code/895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a/run_case.sage">run_case.sage</a></td><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr></tbody></table>
+<table class="list"><thead><tr><th>file</th><th>SHA-256</th></tr></thead><tbody><tr><td><a href="code/f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479/discontinuous_groups.py">discontinuous_groups.py</a></td><td><code>f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479</code></td></tr><tr><td><a href="code/06e3e31ba1bd573fea5b86bc80dd97a6355dc70f0ab44fb27cff345dbd39050b/padic_bsd.py">padic_bsd.py</a></td><td><code>06e3e31ba1bd573fea5b86bc80dd97a6355dc70f0ab44fb27cff345dbd39050b</code></td></tr><tr><td><a href="code/0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245/padic_bsd.py">padic_bsd.py</a></td><td><code>0ab1d0d51ecc3d65318d27a4fe4efb940e9ecc3c0481c116f2f7fd9255ad7245</code></td></tr><tr><td><a href="code/d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c/padic_lseries_rational.py">padic_lseries_rational.py</a></td><td><code>d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c</code></td></tr><tr><td><a href="code/4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d/run_case.sage">run_case.sage</a></td><td><code>4888f8ab82d370c0741f1f634dee2066057b9e12d3ca5937aa7177272d2f650d</code></td></tr><tr><td><a href="code/63afcc65b71f03f43769d2a54b49abbc4cc901cee941bc382f79f4cec87287c2/run_case.sage">run_case.sage</a></td><td><code>63afcc65b71f03f43769d2a54b49abbc4cc901cee941bc382f79f4cec87287c2</code></td></tr><tr><td><a href="code/895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a/run_case.sage">run_case.sage</a></td><td><code>895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a</code></td></tr></tbody></table>
 
-<footer>Generated 2026-12-12 18:51 UTC from the survey databases.
+<footer>Generated 2026-12-12 19:03 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

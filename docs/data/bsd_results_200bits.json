@@ -1,7 +1,7 @@
 {
  "title": "Exceptional-zero p-adic BSD checks for genus-two Jacobians",
  "formula": "[s^(2k)] L_p(A,s) = L_p-invariant * Reg_p(A/Q) * #Sha * prod c_l / #A(Q)_tors^2, with k = rank/2 + 1",
- "generated": "2026-12-12T18:51:16+00:00",
+ "generated": "2026-12-12T19:03:11+00:00",
  "lmfdb_snapshot_downloaded": "2026-12-11T09:47:42+00:00",
  "selection": "cond = N^2, p odd, p || N, bad L-factor at p equal to (1 - T)^2",
  "parameters": [
@@ -30,7 +30,7 @@
  "status_counts": {
   "match_up_to_rational": 29,
   "match": 6,
-  "running": 1
+  "timeout": 1
  },
  "summary": [
   {
@@ -679,8 +679,8 @@
    "p": 17,
    "N": 799,
    "mw_rank": 2,
-   "status": "running",
-   "reason": null,
+   "status": "timeout",
+   "reason": "stopped manually after more than 28 h in the p-adic regulator; the 53-bit run of this case also timed out (24 h)",
    "ratio": null,
    "ratio_rational": null,
    "exceptional_zero_rational": null,
@@ -10037,7 +10037,7 @@
     "L_series": 12289.17,
     "schottky": 1497.34
    },
-   "status": "running",
+   "status": "timeout",
    "environment": {
     "hostname": "a09",
     "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
@@ -10229,7 +10229,9 @@
      "precision_absolute": 200,
      "precision_relative": 192
     }
-   }
+   },
+   "reason": "stopped manually after more than 28 h in the p-adic regulator; the 53-bit run of this case also timed out (24 h)",
+   "finished": "2026-12-12T19:00:32+00:00"
   },
   {
    "id": "638401.a.638401.1_p47",
