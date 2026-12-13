@@ -786,7 +786,10 @@ ABOUT = r"""
 that \(A\sim A_f\) for a weight-two newform \(f\) of level \(N\) with quadratic coefficient field \(F\), together with
 an odd prime \(p\parallel N\) at which the Euler factor of \(A\) is \((1-T)^2\): split purely toric reduction,
 \(a_p(f)=1\), and an exceptional zero for each \(L_p(f^\sigma,s)\). In addition, the genus-three modular curve \(X_0(41)\), whose Jacobian
-\(J_0(41)\) is attached to the newform orbit 41.2.a.a with cubic coefficient field, at \(p=41\).</p>
+\(J_0(41)\) is attached to the newform orbit 41.2.a.a with cubic coefficient field, at \(p=41\), and the
+genus-three quotient \(X_0(95)/w_{{19}}\), also with cubic coefficient field, at \(p=5\). Among the quotients
+\(X_0(N)/W\) with \(N\le 600\), these are the only hyperelliptic genus-three curves whose Jacobian is attached to a
+single newform orbit; both have rank 0.</p>
 <h2>The formula</h2>
 <div class="card formula">{formula}</div>
 <ul>

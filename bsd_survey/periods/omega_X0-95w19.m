@@ -1,0 +1,33 @@
+SetDefaultRealFieldPrecision(40);
+_<x> := PolynomialRing(Rationals());
+procedure Omega(id, f, h)
+  // Neron differentials dx/(2y+h), x dx/(2y+h) need a minimal model
+  H := MinimalWeierstrassModel(HyperellipticCurve(f, h));
+  f, h := HyperellipticPolynomials(H);
+  F := 4*f + h^2;
+  AJ := AnalyticJacobian(ChangeRing(F, ComplexField(40)));
+  P := BigPeriodMatrix(AJ);
+  g := Nrows(P);
+  RR := RealField(40);
+  R := Matrix(RR, 2*g, 2*g, [Real(P[i,j]) : j in [1..2*g], i in [1..g]] cat [Imaginary(P[i,j]) : j in [1..2*g], i in [1..g]]);
+  R := Matrix(RR, 2*g, 2*g, [[Real(P[i,j]) : j in [1..2*g]] : i in [1..g]] cat [[Imaginary(P[i,j]) : j in [1..2*g]] : i in [1..g]]);
+  Rc := Matrix(RR, 2*g, 2*g, [[Real(P[i,j]) : j in [1..2*g]] : i in [1..g]] cat [[-Imaginary(P[i,j]) : j in [1..2*g]] : i in [1..g]]);
+  Mr := R^-1 * Rc;
+  Mi := Matrix(Integers(), 2*g, 2*g, [Round(a) : a in Eltseq(Mr)]);
+  err := Max([Abs(a - Round(a)) : a in Eltseq(Mr)]);
+  MT := Transpose(Mi);
+  Id := IdentityMatrix(Integers(), 2*g);
+  K1 := Kernel(Id + MT);
+  I1 := Image(Id - MT);
+  B1 := BasisMatrix(K1);
+  C := Matrix(Rationals(), [Coordinates(K1, v) : v in Basis(I1)]);
+  ncomp := Abs(Determinant(C));
+  Kp := BasisMatrix(Kernel(MT - Id));
+  V := P * Transpose(ChangeRing(Kp, BaseRing(P)));
+  imag := Max([Abs(Imaginary(a)) : a in Eltseq(V)]);
+  Om0 := Abs(Determinant(Matrix(RR, g, g, [Real(a) : a in Eltseq(V)])));
+  nreal := #[r : r in Roots(ChangeRing(F, RealField(40)))];
+  printf "%o %o %o %o %o %o %o\n", id, Om0 * ncomp, ncomp, Om0, nreal, err, imag;
+end procedure;
+Omega("X0-95w19", -2*x^6 - 4*x^5 - x^4 - x^2 + 1, x^4 + x^3 + 1);
+quit;

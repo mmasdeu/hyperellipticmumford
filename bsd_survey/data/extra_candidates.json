@@ -1,5 +1,5 @@
 {
- "note": "Cases not in the LMFDB genus-two database: the curve of Tests/bsd_new.sage (minimal discriminant above 10^6) and the genus-three modular curve X_0(41).",
+ "note": "Cases not in the LMFDB genus-two database: the curve of Tests/bsd_new.sage (minimal discriminant above 10^6) and the genus-three modular curve X_0(41), and the genus-three quotient X_0(95)/w_19.",
  "candidates": [
   {
    "id": "819-bsd_new_p7",
@@ -75,6 +75,44 @@
     3,
     -1
    ],
+   "lmfdb_url": null
+  },
+  {
+   "id": "X0-95w19_p5",
+   "label": null,
+   "isogeny_class": null,
+   "source": "X_0(95)/w_19, model from Magma's X0NQuotient(95, [19]) (reduced minimal Weierstrass model); Jacobian attached to the newform orbit 95.2.a with cubic coefficient field (T_2: x^3 - x^2 - 3x + 1)",
+   "genus": 3,
+   "p": 5,
+   "N": 95,
+   "conductor": 857375,
+   "eqn": [
+    [
+     1,
+     0,
+     -1,
+     0,
+     -1,
+     -4,
+     -2
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1
+    ]
+   ],
+   "end_alg": "totally real cubic field (x^3 - x^2 - 3x + 1)",
+   "mw_rank": 0,
+   "analytic_rank": 0,
+   "torsion_order": 20,
+   "torsion_subgroup": "order 20 (contains the order-10 class of the difference of the two points at infinity; #J(F_3) = 20)",
+   "tamagawa_product": 20,
+   "analytic_sha": 1,
+   "bsd_note": "c_5 = 10 (component group Z/10, split toric) and c_19 = 2 (Z/2), from Magma's RegularModel; L(J,1)/Omega_A = N(phi({oo,0})) * prod Omega_sigma / Omega_A = 1/20 (bsd_survey/periods); torsion divides gcd #J(F_l) = 20 and is at least 10, so #Sha * 20 / tors^2 = 1/20 forces tors = 20, Sha = 1",
+   "bad_lfactor_p": null,
    "lmfdb_url": null
   }
  ]
