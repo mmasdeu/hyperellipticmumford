@@ -312,6 +312,14 @@
    "real_roots_of_F": 2,
    "conjugation_rounding_error": "3.530156472313182172368611913345556551199E-37",
    "real_lattice_imaginary_part": "1.285696946211876961840805587586831210114E-39"
+  },
+  "X0-95w19": {
+   "Omega_A": "31.93748665112380244658425755898569885743",
+   "components_JR": 2,
+   "Omega_identity_component": "15.96874332556190122329212877949284942871",
+   "real_roots_of_F": 4,
+   "conjugation_rounding_error": "1.653038930843841808081035755468782984432E-38",
+   "real_lattice_imaginary_part": "2.277520304718182046689427040868101000774E-38"
   }
  },
  "cases": {
@@ -770,6 +778,19 @@
    "prod_Omega_sigma": "0.31812607460931376804087722717",
    "period_ratio": 10.0,
    "symbol_period_spread": 6.310887241768095e-30,
+   "atkin_lehner_eigenvalue": -1
+  },
+  "X0-95w19_p5": {
+   "curve": "X0-95w19",
+   "Omega_A": "31.93748665112380244658425755898569885743",
+   "Omega_sigma": [
+    "0.74691546576908101576262628229",
+    "1.3526024304814904232416653333",
+    "1.5806260118637946003942031463"
+   ],
+   "prod_Omega_sigma": "1.5968743325561901223292128779",
+   "period_ratio": 20.0,
+   "symbol_period_spread": 7.888609052210118e-30,
    "atkin_lehner_eigenvalue": -1
   }
  }
