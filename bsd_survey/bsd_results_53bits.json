@@ -1,7 +1,7 @@
 {
  "title": "Exceptional-zero p-adic BSD checks for genus-two Jacobians",
  "formula": "[s^(2k)] L_p(A,s) = L_p-invariant * Reg_p(A/Q) * #Sha * prod c_l / #A(Q)_tors^2, with k = rank/2 + 1",
- "generated": "2026-12-13T16:37:07+00:00",
+ "generated": "2026-12-13T16:48:59+00:00",
  "lmfdb_snapshot_downloaded": "2026-12-11T09:47:42+00:00",
  "selection": "cond = N^2, p odd, p || N, bad L-factor at p equal to (1 - T)^2",
  "parameters": [
@@ -56,10 +56,9 @@
   }
  ],
  "status_counts": {
-  "match_up_to_rational": 32,
+  "match_up_to_rational": 33,
   "match": 7,
-  "timeout": 3,
-  "mismatch": 1
+  "timeout": 3
  },
  "summary": [
   {
@@ -868,19 +867,19 @@
    "p": 47,
    "N": 799,
    "mw_rank": 2,
-   "status": "mismatch",
+   "status": "match_up_to_rational",
    "reason": null,
-   "ratio": "46 + 46*47 + 46*47^2 + 46*47^3 + 46*47^4 + 46*47^5 + 29*47^6 + 32*47^7 + O(47^8)",
-   "ratio_rational": null,
+   "ratio": "46 + 46*47 + 46*47^2 + 46*47^3 + 46*47^4 + 46*47^5 + 46*47^6 + 46*47^7 + O(47^8)",
+   "ratio_rational": "-1",
    "exceptional_zero_rational": null,
-   "agreement_digits": 0,
+   "agreement_digits": 8,
    "ratio_precision": 8,
    "closest_rational": "-1",
-   "closest_rational_digits": 6,
-   "closest_rational_excess_digits": 6,
+   "closest_rational_digits": 8,
+   "closest_rational_excess_digits": 8,
    "exceptional_zero_closest_rational": null,
    "exceptional_zero_digits": null,
-   "total_seconds": 820.4
+   "total_seconds": 653.4
   },
   {
    "id": "819-bsd_new_p7",
@@ -12778,6 +12777,7 @@
    "parameters": {
     "bits": 53,
     "seed": 0,
+    "genus": 2,
     "p_adic_digits": 10,
     "ramification_index": 4,
     "m": 40,
@@ -12785,30 +12785,29 @@
     "vanishing_order_per_factor": 2,
     "total_vanishing_order": 4
    },
-   "started": "2026-12-11T12:23:21+00:00",
+   "started": "2026-12-13T16:37:22+00:00",
    "timings": {
-    "model": 1.03,
-    "modular_symbols": 28.83,
-    "L_series": 632.92,
-    "schottky": 65.13,
-    "regulator": 92.52,
+    "model": 0.52,
+    "modular_symbols": 13.74,
+    "L_series": 472.33,
+    "schottky": 78.19,
+    "regulator": 88.59,
     "comparison": 0
    },
-   "status": "mismatch",
+   "status": "match_up_to_rational",
    "environment": {
     "hostname": "a09",
     "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
     "python": "3.12.11",
     "files_sha256": {
-     "discontinuous_groups.py": "f2f8089d43d7494dab45bc575edb2622c965a1050e59984da394835657eeb479",
-     "padic_lseries_rational.py": "d867d8dd683ec01351971f90d4a3e0997980d206decce47dffd22c8fd017a15c",
-     "run_case.sage": "895efbf2e4822080e9386adb8b636d29383434d9a94b8101f45988e13c9c355a"
+     "discontinuous_groups.py": "14145d0dcff02f097c475547be62e349664f269afeb2d43833f4f7662e9c68bd",
+     "padic_bsd.py": "7c31f7a28709b3898d707b974c06b2dbaa232de51a23231af010d455b64f02c8",
+     "run_case.sage": "837b5b75a5362fea7cf7545f61e6b8316df1e907671bdf8860045d268926993b"
     },
     "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
     "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
     "darmonpoints_git_commit": "d8477ea940f67c1f817cefe04508f5c93d24c589",
-    "magma_version": "2.27.7",
-    "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
+    "magma_version": "2.27.7"
    },
    "model": {
     "F_from_lmfdb": [
@@ -12933,8 +12932,32 @@
      ]
     ],
     "period_trials": {
-     "trials": 1,
+     "trials": 5,
      "trial_relative_precisions": [
+      [
+       40,
+       40,
+       40,
+       40
+      ],
+      [
+       40,
+       40,
+       40,
+       40
+      ],
+      [
+       40,
+       40,
+       40,
+       40
+      ],
+      [
+       40,
+       40,
+       40,
+       25
+      ],
       [
        40,
        40,
@@ -12948,7 +12971,14 @@
       40,
       40
      ],
-     "min_pairwise_agreement_valuation": null
+     "consensus_scores": [
+      40,
+      40,
+      40,
+      29,
+      40
+     ],
+     "min_pairwise_agreement_valuation": 40
     },
     "matrix": [
      [
@@ -12989,7 +13019,7 @@
    },
    "regulator": {
     "value": {
-     "str": "34*47^2 + 3*47^3 + 46*47^4 + 44*47^5 + 24*47^6 + 8*47^7 + 33*47^8 + 45*47^9 + 30*47^10 + 17*47^11 + 6*47^12 + 12*47^13 + 31*47^14 + 37*47^15 + 13*47^16 + 30*47^17 + 25*47^18 + 3*47^19 + 26*47^20 + 2*47^21 + 20*47^22 + 16*47^23 + 10*47^24 + O(47^25)",
+     "str": "34*47^2 + 3*47^3 + 46*47^4 + 44*47^5 + 24*47^6 + 8*47^7 + 21*47^9 + 17*47^10 + 7*47^11 + 3*47^12 + 20*47^13 + 42*47^14 + 35*47^15 + 11*47^16 + 36*47^17 + 34*47^18 + 4*47^19 + 27*47^20 + 37*47^21 + 29*47^22 + 30*47^23 + 37*47^24 + O(47^25)",
      "valuation": 2,
      "precision_absolute": 25,
      "precision_relative": 23
@@ -12997,13 +13027,13 @@
     "height_matrix": [
      [
       {
-       "str": "34*47 + 44*47^2 + 25*47^3 + 16*47^4 + 14*47^5 + 37*47^6 + 2*47^7 + 8*47^8 + 35*47^9 + 33*47^10 + 24*47^11 + 39*47^12 + 21*47^13 + 22*47^14 + 34*47^15 + 25*47^16 + 32*47^17 + 45*47^18 + 15*47^19 + 3*47^20 + 44*47^21 + 4*47^22 + 42*47^23 + O(47^24)",
+       "str": "34*47 + 44*47^2 + 25*47^3 + 16*47^4 + 14*47^5 + 37*47^6 + 22*47^7 + 13*47^8 + 28*47^9 + 35*47^10 + 42*47^11 + 36*47^12 + 23*47^13 + 12*47^14 + 40*47^15 + 6*47^16 + 18*47^17 + 31*47^18 + 16*47^19 + 47^20 + 35*47^21 + 26*47^23 + O(47^24)",
        "valuation": 1,
        "precision_absolute": 24,
        "precision_relative": 23
       },
       {
-       "str": "16*47 + 41*47^2 + 7*47^3 + 23*47^4 + 19*47^5 + 4*47^6 + 42*47^7 + 42*47^8 + 40*47^9 + 13*47^10 + 2*47^11 + 22*47^12 + 38*47^13 + 47^14 + 11*47^15 + 34*47^16 + 28*47^17 + 36*47^18 + 16*47^19 + 3*47^20 + 11*47^21 + 39*47^22 + 16*47^23 + O(47^24)",
+       "str": "16*47 + 41*47^2 + 7*47^3 + 23*47^4 + 19*47^5 + 4*47^6 + 2*47^7 + 19*47^8 + 40*47^9 + 46*47^10 + 33*47^11 + 41*47^12 + 7*47^13 + 38*47^14 + 42*47^15 + 42*47^16 + 32*47^17 + 42*47^19 + 7*47^20 + 34*47^21 + 11*47^22 + 6*47^23 + O(47^24)",
        "valuation": 1,
        "precision_absolute": 24,
        "precision_relative": 23
@@ -13011,13 +13041,13 @@
      ],
      [
       {
-       "str": "16*47 + 41*47^2 + 7*47^3 + 23*47^4 + 19*47^5 + 4*47^6 + 42*47^7 + 42*47^8 + 40*47^9 + 45*47^10 + 13*47^11 + 28*47^12 + 19*47^13 + 26*47^14 + 42*47^15 + 37*47^16 + 4*47^17 + 13*47^18 + 23*47^19 + 42*47^20 + 20*47^21 + 46*47^22 + 29*47^23 + O(47^24)",
+       "str": "16*47 + 41*47^2 + 7*47^3 + 23*47^4 + 19*47^5 + 4*47^6 + 2*47^7 + 19*47^8 + 40*47^9 + 31*47^10 + 45*47^11 + 36*47^13 + 15*47^14 + 27*47^15 + 46*47^16 + 8*47^17 + 24*47^18 + 47^19 + 44*47^21 + 18*47^22 + 19*47^23 + O(47^24)",
        "valuation": 1,
        "precision_absolute": 24,
        "precision_relative": 23
       },
       {
-       "str": "18*47 + 3*47^2 + 18*47^3 + 40*47^4 + 41*47^5 + 32*47^6 + 34*47^7 + 14*47^8 + 25*47^9 + 41*47^10 + 2*47^11 + 14*47^12 + 18*47^13 + 42*47^14 + 41*47^15 + 25*47^16 + 16*47^17 + 19*47^18 + 40*47^19 + 25*47^20 + 38*47^21 + 18*47^22 + 30*47^23 + O(47^24)",
+       "str": "18*47 + 3*47^2 + 18*47^3 + 40*47^4 + 41*47^5 + 32*47^6 + 20*47^7 + 41*47^8 + 46*47^9 + 32*47^10 + 40*47^11 + 30*47^12 + 44*47^13 + 29*47^14 + 40*47^15 + 15*47^16 + 29*47^17 + 7*47^18 + 16*47^19 + 10*47^20 + 41*47^21 + 5*47^22 + 22*47^23 + O(47^24)",
        "valuation": 1,
        "precision_absolute": 24,
        "precision_relative": 23
@@ -13038,23 +13068,24 @@
      "precision_relative": 8
     },
     "arithmetic": {
-     "str": "25*47^4 + 14*47^5 + 34*47^6 + 36*47^7 + 8*47^8 + 45*47^9 + 40*47^10 + 18*47^12 + O(47^13)",
+     "str": "25*47^4 + 14*47^5 + 34*47^6 + 36*47^7 + 8*47^8 + 45*47^9 + 42*47^10 + 33*47^11 + 18*47^12 + O(47^13)",
      "valuation": 4,
      "precision_absolute": 13,
      "precision_relative": 9
     },
     "ratio": {
-     "str": "46 + 46*47 + 46*47^2 + 46*47^3 + 46*47^4 + 46*47^5 + 29*47^6 + 32*47^7 + O(47^8)",
+     "str": "46 + 46*47 + 46*47^2 + 46*47^3 + 46*47^4 + 46*47^5 + 46*47^6 + 46*47^7 + O(47^8)",
      "valuation": 0,
      "precision_absolute": 8,
      "precision_relative": 8
     },
     "L_invariant_descent_defect": 44,
     "regulator_descent_defect": 25,
-    "ratio_rational": null
+    "ratio_rational": "-1",
+    "orientation_sign": 1
    },
-   "agreement_digits": 0,
-   "finished": "2026-12-11T12:37:02+00:00"
+   "agreement_digits": 8,
+   "finished": "2026-12-13T16:48:15+00:00"
   },
   {
    "id": "819-bsd_new_p7",
