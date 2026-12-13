@@ -7,13 +7,13 @@
 #
 # Environment: HOST (default antz9), RUN_DIR (default bsd_survey_run/bsd_survey
 # on that host), PERIODS_DIR (default tmp/periods on that host), CODE_COMMIT (hyperellipticmumford commit named in the Sage
-# scripts; default: the commit with the genus-3 Schottky initialization).
+# scripts; default: the commit with the explicit height matrix and consensus periods).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOST="${HOST:-antz9}"
 RUN_DIR="${RUN_DIR:-bsd_survey_run/bsd_survey}"
 PERIODS_DIR="${PERIODS_DIR:-tmp/periods}"   # where symbol_periods.sage runs on HOST
-CODE_COMMIT="${CODE_COMMIT:-42d908c}"
+CODE_COMMIT="${CODE_COMMIT:-32b40f4}"
 cd "$HERE"
 
 for run in results_53bits results_200bits; do
