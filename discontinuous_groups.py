@@ -2131,6 +2131,31 @@ class MumfordCurve(SageObject):
                 ans[j+i,i] = aMb
         return ans
 
+    @cached_method
+    def consensus_periods(self, m, gens=None, trials=5):
+        r'''
+        The period matrix for gens (default: the generators of W), computed
+        from `trials` random base points z1. SchottkyGroup.period_matrix can be
+        wrong beyond a few digits for an unlucky z1 while still reporting full
+        precision (seen for the genus-3 twist of X_0(41): one z1 in four or five
+        was off at valuation 8-15 out of 40). Return the trial that agrees best
+        with the others (the second-best agreement of each trial is compared, so
+        a trial must agree with at least two others) and that agreement, the
+        valuation of the largest difference.
+        '''
+        if gens is None:
+            gens = tuple(self.W.generators())
+        Ps = [self.periods(m, gens=gens, z1=self.W.a_point()) for _ in range(trials)]
+        def agree(A, B):
+            return min((a - b).valuation() for a, b in zip(A.list(), B.list()))
+        score = []
+        for k, A in enumerate(Ps):
+            ags = sorted((agree(A, B) for l, B in enumerate(Ps) if l != k), reverse=True)
+            score.append(ags[1] if len(ags) > 1 else ags[0])
+        k = max(range(trials), key=lambda i: score[i])
+        verbose(f'consensus periods: agreements {score}', level=1)
+        return Ps[k], score[k]
+
     def half_periods(self, m, **kwargs):
         A, B, _, D = self.periods(m, **kwargs).list()
         q1 = D * B**-1
@@ -2332,7 +2357,11 @@ class MumfordCurve(SageObject):
             # D = D.apply_map(lambda x : self.iso(x))
             # E = E.apply_map(lambda x : self.iso(x))
         gens = tuple(kwargs.get('gens', self.W.generators()))
-        P = self.periods(m, gens=gens)
+        # Not self.periods(m, gens=gens): its single random base point can give
+        # a period matrix that is wrong beyond a few digits (see consensus_periods).
+        P = kwargs.pop('period_matrix', None)
+        if P is None:
+            P, _ = self.consensus_periods(m, gens=gens)
         mat = P.apply_map(lambda x : rho(x.lift_to_precision()))
         self.check_lambda_invertibility(m, rho, mat=mat)
         assert D.degree() == 0
@@ -2573,6 +2602,311 @@ def away_heights_cyclotomic(Ps, ss, p, prec, magma=None):
     return sum_of_away_heights, ints
 
 
+def _magma_field_and_poly_ring(K):
+    r'''
+    Magma lines defining K (QQ or an absolute number field) and K[x].
+    '''
+    if K is QQ:
+        return '_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\n'
+    a = K.variable_name()
+    coeffs = [QQ(c) for c in K.defining_polynomial().list()]
+    return (f'_<X> := PolynomialRing(Rationals());\n'
+            f'K<{a}> := NumberField(Polynomial(Rationals(), {coeffs}));\n'
+            f'_<x> := PolynomialRing(K);\n')
+
+
+def away_heights_general(F, pairs, p, prec, away_model=None, magma=None):
+    r'''
+    Local p-adic heights (cyclotomic character) away from p of explicit
+    divisors on the curve C : y^2 = F(x) over Q, deg F even (any genus).
+
+    ``pairs`` is a list of (P, Q, lam, mu): P = (u_P, v_P), Q = (u_Q, v_Q) are
+    Mumford representations (u monic over Q of even degree d, v^2 = F mod u,
+    no root of u a root of F) and lam, mu are rational numbers with
+    u_P(lam) u_Q(mu) != 0 and F(lam) F(mu) != 0. For each pair this returns
+
+        sum_{q != p} h_q(D_P - (d_P/2) C_lam, D_Q - (d_Q/2) C_mu),
+
+    where D_P is the effective divisor u_P(x) = 0, y = v_P(x) and C_lam is the
+    fibre of x over lam (D_P - (d_P/2) C_lam has the class of
+    D_P - (d_P/2) D_oo). These are the divisors Magma's LocalIntersectionData
+    pairs; h_q(D, E) = -(D . E)_q log_p(q).
+
+    ``away_model`` = (K, f0, 0, c) computes over the number field K instead,
+    on the model y0^2 = f0(x) of C_K with y0 = c y / 2 (so c^2 F = 4 f0), and
+    divides by [K : Q].
+
+    Magma's LocalIntersectionData only supports models with h = 0: its
+    finite_intersection uses f alone (the ideals u^2 - f(t) that locate the
+    primes of intersection, and the local intersection numbers), so with
+    h != 0 it silently drops intersections (seen on y0^2 + h0 y0 = f0 for the
+    twist of X_0(41): the fibre terms at the primes dividing u_Q(lam) were
+    missing). For curves Magma cannot handle, see away_heights_explicit.
+
+    Returns the list of sums (in Q_p) and the raw Magma data.
+    '''
+    magma = get_magma(magma)
+    p = ZZ(p)
+    R = QQ['x']
+    F = R(F)
+    if away_model is None:
+        K, f0, h0, c = QQ, F, R(0), QQ(2)
+    else:
+        K, f0, h0, c = away_model
+    S = K['x']
+    f0, h0, c = S(f0), S(h0), K(c)
+    assert c**2 * F.change_ring(K) == h0**2 + 4 * f0, 'away_model is not a model of y^2 = F'
+    if h0 != 0:
+        raise NotImplementedError("Magma's LocalIntersectionData ignores h: use a model with h = 0")
+    query = _magma_field_and_poly_ring(K)
+    query += f'C := HyperellipticCurve({f0}, {h0});\nJ := Jacobian(C);\n'
+    for idx, (P, Q, lam, mu) in enumerate(pairs):
+        pts = []
+        for u, v in (P, Q):
+            u, v = R(u), R(v)
+            assert u.is_monic() and u.degree() % 2 == 0
+            assert (v**2 - F) % u == 0, 'not a point on y^2 = F'
+            uK = u.change_ring(K)
+            v0 = ((c * v.change_ring(K) - h0) / 2) % uK
+            pts.append(f'elt<J | {uK}, {v0}, {u.degree()}>')
+        query += (f'S := LocalIntersectionData({pts[0]}, {pts[1]} : lambda := {QQ(lam)}, mu := {QQ(mu)});\n'
+                  f'for t in S do printf "%o;%o;%o;%o\\n", {idx}, '
+                  + ('t[1]' if K is QQ else 'Norm(t[1])') + ', t[2], t[3]; end for;\n')
+    out = magma(query)
+    if 'rror' in out:
+        raise RuntimeError(f'Magma failed in LocalIntersectionData:\n{out}')
+    Kp = Qp(p, prec)
+    deg = K.absolute_degree() if K is not QQ else 1
+    sums = [Kp(0) for _ in pairs]
+    raw = []
+    for line in out.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        idx, nrm, a, b = [QQ(sage_eval(o)) for o in line.split(';')]
+        raw.append((ZZ(idx), ZZ(nrm), a, b))
+        if ZZ(nrm) % p == 0:
+            continue
+        sums[ZZ(idx)] -= Kp(a * b) * Kp(nrm).log() / deg
+    return sums, raw
+
+
+def _odd_part_log(n, p, Kp):
+    r'''
+    log_p of the part of the nonzero rational n prime to 2 p.
+    '''
+    n = QQ(n)
+    return sum(e * Kp(q).log() for q, e in n.factor() if q not in (2, p))
+
+
+def _intersection_odd(P, Q):
+    r'''
+    #Z[x]/(u_P, u_Q, v_P - v_Q): its q-part has length (D_P . D_Q)_q at every
+    odd prime q where y^2 = F is smooth (u monic over Z, v over Z).
+    '''
+    (uP, vP), (uQ, vQ) = P, Q
+    R = ZZ['x']
+    uP, vP, uQ, vQ = R(uP), R(vP), R(uQ), R(vQ)
+    d = uP.degree()
+    x = R.gen()
+    rows = []
+    for g in (uQ, vP - vQ):
+        for k in range(d):
+            r = (x**k * g) % uP
+            rows.append([r[i] for i in range(d)])
+    A = matrix(ZZ, rows)
+    if A.rank() < d:
+        raise ValueError('the divisors have common support')
+    return prod(c for c in A.elementary_divisors() if c != 0)
+
+
+def _intersection_at_2(P, Q, two_model):
+    r'''
+    (D_P . D_Q) at 2, normalized so that v(2) = 1: the intersection over the
+    prime of K above 2 on the model y0^2 + h0 y0 = f0, y0 = (c y - h0(x))/2,
+    divided by e(K/Q) (= the local height at 2 over Q, when the model is smooth
+    there). Sum over pairs of geometric points of min(v(dx), v(dy0)).
+    '''
+    K, f0, h0, c = two_model
+    R = QQ['x']
+    (uP, vP), (uQ, vQ) = P, Q
+    Kx = K['x']
+    w = (Kx(R(uP)) * Kx(R(uQ)))
+    M = w.splitting_field('w') if w.degree() > 0 else K
+    if M.absolute_degree() == K.absolute_degree():
+        M = K
+    emb = K.embeddings(M)[0] if M is not K else (lambda t: t)
+    Mx = M['x']
+    h0M = Mx([emb(a) for a in Kx(h0).list()])
+    cM = emb(K(c))
+    Pr = M.primes_above(2)[0]
+    e2 = M.ideal(2).valuation(Pr)
+    def points(u, v):
+        uM = Mx(R(u)); vM = Mx(R(v))
+        pts = []
+        for r, mult in uM.roots():
+            y = vM(r)
+            pts += [(r, (cM * y - h0M(r)) / 2)] * mult
+        assert len(pts) == R(u).degree(), 'u does not split'
+        return pts
+    tot = QQ(0)
+    for x1, y1 in points(uP, vP):
+        for x2, y2 in points(uQ, vQ):
+            dx, dy = x1 - x2, y1 - y2
+            if dx == 0 and dy == 0:
+                raise ValueError('the divisors have common support')
+            vx = Infinity if dx == 0 else dx.valuation(Pr)
+            vy = Infinity if dy == 0 else dy.valuation(Pr)
+            tot += QQ(min(vx, vy)) / e2
+    return tot
+
+
+def away_heights_explicit(F, pairs, p, prec, two_model):
+    r'''
+    The same as away_heights_general, without Magma, for a curve y^2 = F(x)
+    over Q (deg F even, F integral) such that
+    - y^2 = F is smooth at every odd prime other than p, and
+    - two_model = (K, f0, h0, c) is a model y0^2 + h0 y0 = f0 of C over the
+      number field K, y0 = (c y - h0(x))/2, smooth at the primes above 2 (for
+      instance the untwisted curve, when C is a quadratic twist that becomes
+      good at 2 over K).
+    The points must have u monic over Z and v over Z. At a prime q where the
+    model is smooth the local height is -(D . E)_q log_p(q), with (D . E)_q the
+    intersection number of the closures; by the projection formula for the
+    finite map x, (D_P . C_mu)_q = v_q(u_P(mu)) and (C_lam . C_mu)_q =
+    2 v_q(lam - mu), and (D_P . D_Q)_q is computed by _intersection_odd and
+    _intersection_at_2.
+    '''
+    p = ZZ(p)
+    R = QQ['x']
+    F = R(F)
+    assert all(c in ZZ for c in F.list())
+    disc = ZZ(F.discriminant())
+    bad = [q for q in disc.prime_divisors() if q not in (2, p)]
+    if bad:
+        raise NotImplementedError(f'y^2 = F has bad reduction at {bad}')
+    K, f0, h0, c = two_model
+    Kx = K['x']
+    assert K(c)**2 * F.change_ring(K) == Kx(h0)**2 + 4 * Kx(f0), 'two_model is not a model of y^2 = F'
+    Kp = Qp(p, prec)
+    log2 = Kp(2).log()
+    sums, raw = [], []
+    for P, Q, lam, mu in pairs:
+        (uP, vP), (uQ, vQ) = [(R(u), R(v)) for u, v in (P, Q)]
+        dP, dQ = ZZ(uP.degree()), ZZ(uQ.degree())
+        lam, mu = QQ(lam), QQ(mu)
+        nPQ = _intersection_odd((uP, vP), (uQ, vQ))
+        odd = (_odd_part_log(nPQ, p, Kp) - dQ / 2 * _odd_part_log(uP(mu), p, Kp)
+               - dP / 2 * _odd_part_log(uQ(lam), p, Kp) + dP * dQ / 2 * _odd_part_log(lam - mu, p, Kp))
+        i2 = (_intersection_at_2((uP, vP), (uQ, vQ), two_model) - QQ(dQ) / 2 * uP(mu).valuation(2)
+              - QQ(dP) / 2 * uQ(lam).valuation(2) + QQ(dP * dQ) / 2 * (lam - mu).valuation(2))
+        sums.append(-odd - i2 * log2)
+        raw.append((int(nPQ), str(i2)))
+    return sums, raw
+
+
+def _divisor_of_mumford(P, L, Div, p):
+    r'''
+    The effective divisor u(x) = 0, y = v(x) over L, for u splitting over L.
+    '''
+    u, v = P
+    Qpbig = Qp(p, L.precision_cap())
+    roots = QQ['x'](u).change_ring(Qpbig).roots()
+    if sum(e for _, e in roots) != u.degree():
+        roots = QQ['x'](u).change_ring(L).roots()
+        if sum(e for _, e in roots) != u.degree():
+            raise NotImplementedError(f'{u} does not split over {L}')
+    D = Div([])
+    for r, e in roots:
+        xr = _convert_to_field(L, r)
+        D += e * Div((xr, QQ['x'](v).change_ring(L)(xr)))
+    return D
+
+
+def _fibre_divisor(F, lam, L, Div):
+    xr = L(lam)
+    t = F.change_ring(L)(xr).square_root()
+    return Div((xr, t)) + Div((xr, -t))
+
+
+def auxiliary_fibres(F, gens, p, count, start=2):
+    r'''
+    count distinct integers s, as small as possible, with F(s) a nonzero square
+    in Q_p and u(s) != 0 for every generator (u, v) in gens.
+    '''
+    ans = []
+    Kp = Qp(p, 20)
+    s = start
+    while len(ans) < count:
+        for t in (s, -s):
+            if len(ans) < count and F(t) != 0 and all(QQ['x'](P[0])(t) != 0 for P in gens) \
+                    and Kp(F(t)).is_square():
+                ans.append(t)
+        s += 1
+    return ans
+
+
+def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=None, fibres=None, two_model=None):
+    r'''
+    Cyclotomic p-adic height matrix of explicit points on J(C), C : y^2 = F(x)
+    over Q with deg F even, in any genus.
+
+    - X is the Mumford curve of F over L (MumfordCurve_from_polynomial).
+    - gens is a list of Mumford representations (u, v) of the points: u monic of
+      even degree d, splitting over Q_p, v^2 = F mod u; the point is the class of
+      D - (d/2) D_oo.
+    - away_model: see away_heights_general.
+    - fibres: 2 * len(gens) auxiliary x-values (default: auxiliary_fibres).
+    - two_model: if given, compute the heights away from p without Magma, by
+      away_heights_explicit (y^2 = F smooth at the odd primes other than p,
+      two_model smooth at 2).
+
+    Off the diagonal, h(P_i, P_j) pairs D_i - (d_i/2) C_{s_i} with
+    D_j - (d_j/2) C_{s_j}. On it, the second divisor is replaced by the image
+    of D_i under the hyperelliptic involution, (u, -v), which represents -P_i
+    and has support disjoint from D_i: h(P_i, P_i) = -h(P_i, iota P_i).
+
+    Returns the matrix and a dictionary with the local contributions.
+    '''
+    if rho is None:
+        rho = local_cyclotomic_hom
+    p = ZZ(L.residue_characteristic())
+    R = QQ['x']
+    F = R(F)
+    gens = [(R(u), R(v)) for u, v in gens]
+    rk = len(gens)
+    aux = auxiliary_fibres(F, gens, p, 2 * rk) if fibres is None else list(fibres)
+    lam, lam2 = aux[:rk], aux[rk:]
+    entries = [(i, j) for i in range(rk) for j in range(i, rk)]
+    pairs = []
+    for i, j in entries:
+        if i == j:
+            u, v = gens[i]
+            pairs.append((gens[i], (u, -v), lam[i], lam2[i]))
+        else:
+            pairs.append((gens[i], gens[j], lam[i], lam[j]))
+    prec = L.precision_cap()
+    if two_model is not None:
+        away, raw = away_heights_explicit(F, pairs, p, prec, two_model)
+    else:
+        away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
+    Div = Divisors(L.cartesian_product(L))
+    H = {}
+    info = {'auxiliary_fibres': (lam, lam2), 'away_raw': raw, 'entries': {}}
+    for (i, j), (P, Q, s, t), h_away in zip(entries, pairs, away):
+        DP = _divisor_of_mumford(P, L, Div, p) - (P[0].degree() // 2) * _fibre_divisor(F, s, L, Div)
+        DQ = _divisor_of_mumford(Q, L, Div, p) - (Q[0].degree() // 2) * _fibre_divisor(F, t, L, Div)
+        h_p = X.local_height(DP, DQ, m, rho)
+        h = h_p + h_p.parent()(h_away)
+        if i == j:
+            h = -h
+        H[i, j] = H[j, i] = h
+        info['entries'][i, j] = {'at_p': h_p, 'away': h_away}
+        verbose(f'h({i},{j}) = {h} (at p: {h_p}, away: {h_away})')
+    Hmat = matrix(H[0, 0].parent(), rk, rk, [H[i, j] for i in range(rk) for j in range(rk)])
+    return Hmat, info
+
+
 @cached_function
 def free_generators_g2(J, magma=None):
 
@@ -2727,7 +3061,7 @@ def regulator_cyclotomic(J, X, L, m, gens=None, index=1, **kwargs):
    #         htij = global_height(X, L, J(*gens[i]), J(*gens[j]), m, local_cyclotomic_hom, **kwargs)
             htij = global_height(X, L, gens[i], gens[j], m, local_cyclotomic_hom, **kwargs)
             height_matrix[i,j] = htij    
-    height_matrix = MatrixSpace(htij.parent(), 2, 2)(height_matrix)
+    height_matrix = MatrixSpace(htij.parent(), rk, rk)(height_matrix)
     print(f'{height_matrix = }')
     #assert height_matrix.is_symmetric(), 'Height matrix not symmetric, this is a bug!'
     return height_matrix.determinant()/index**2, height_matrix, gens, index

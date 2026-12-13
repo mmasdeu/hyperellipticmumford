@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from discontinuous_groups import (
     MumfordCurve_from_polynomial,
+    height_matrix_cyclotomic,
     local_cyclotomic_hom,
     regulator_cyclotomic,
 )
@@ -235,6 +236,36 @@ def run(case, bits, seed, out):
             if rank == 0:
                 regulator = 1
                 res["regulator"] = {"value": "1", "note": "rank 0"}
+            elif case.get("generators"):
+                # Explicit points (u, v) on Y^2 = F: the classes of D - (deg u/2) D_oo.
+                if res["model"]["substitution"] is not None:
+                    raise NotImplementedError("explicit generators need an even-degree model")
+                R = QQ["x"]
+                gens = [(R(u), R(v)) for u, v in case["generators"]]
+                # Heights away from p: Magma, or, with "two_model" (a model over a number
+                # field K smooth at 2), the Magma-free away_heights_explicit.
+                two_model = None
+                if case.get("two_model"):
+                    am = case["two_model"]
+                    K = NumberField(R(am["field"]), am.get("name", "a"))
+                    S = K["x"]
+                    to_K = lambda cs: S([K(sage_eval(str(c), locals={K.variable_name(): K.gen()})) for c in cs])
+                    two_model = (K, to_K(am["f0"]), to_K(am["h0"]),
+                                 K(sage_eval(str(am["c"]), locals={K.variable_name(): K.gen()})))
+                hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
+                index = ZZ(case.get("generators_index", 1))
+                regulator = hmat.determinant() / index ** 2
+                res["regulator"] = {
+                    "value": padic_record(regulator),
+                    "height_matrix": [[padic_record(c) for c in row] for row in hmat.rows()],
+                    "generators": [[str(u), str(v)] for u, v in gens],
+                    "index": int(index),
+                    "auxiliary_fibres": [[int(s) for s in l] for l in hinfo["auxiliary_fibres"]],
+                    "local_heights": {f"{i},{j}": {"at_p": padic_record(d["at_p"]), "away": padic_record(d["away"])}
+                                      for (i, j), d in hinfo["entries"].items()},
+                    "away_intersection_data": [[str(t) for t in r] for r in hinfo["away_raw"]],
+                    "away_method": "explicit (two_model)" if two_model else "Magma LocalIntersectionData",
+                }
             else:
                 reg, hmat, gens, index = regulator_cyclotomic(C.jacobian(), X, base, m, magma=magma)
                 regulator = reg

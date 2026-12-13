@@ -162,41 +162,33 @@ def schottky_fields(F, p, digits):
 
 def robust_period_matrix(X, m, max_trials=8):
     r"""
-    Schottky period matrix, entry by entry from several random base points.
+    Schottky period matrix from several random base points.
 
     The periods do not depend on the base point z1 used by
-    SchottkyGroup.period_matrix, but the precision Sage attaches to some
-    entries does: for an unlucky z1 one entry can come out with one or two
-    digits. Take each entry from the trial where it is most precise, stopping
-    once every entry has relative precision m, and record how well the trials
-    agree with each other.
+    SchottkyGroup.period_matrix, but for an unlucky z1 Sage can return some
+    entries with only one or two digits of precision, or, worse, entries that
+    are wrong beyond a few digits while still reporting full precision (seen
+    on the genus-three twist of X_0(41)). Compute at least three trials and
+    return the one that agrees best with the others (each trial is scored by
+    its second-best agreement, so it must agree with at least two others).
     """
-    trials = []
-    best = None
-    for _ in range(max_trials):
-        z1 = X.W.a_point()
-        P = X.periods(m, z1=z1)
-        trials.append(P)
-        if best is None:
-            best = copy(P)
-        else:
-            for i in range(P.nrows()):
-                for j in range(P.ncols()):
-                    if P[i, j].precision_absolute() > best[i, j].precision_absolute():
-                        best[i, j] = P[i, j]
-        if all(o.precision_relative() >= m for o in best.list()):
-            break
-    agreement = None
-    if len(trials) > 1:
-        agreement = min(
-            (P[i, j] - best[i, j]).valuation()
-            for P in trials for i in range(P.nrows()) for j in range(P.ncols()))
+    trials = [X.periods(m, z1=X.W.a_point()) for _ in range(max(3, min(max_trials, 5)))]
+
+    def agree(A, B):
+        return min((a - b).valuation() for a, b in zip(A.list(), B.list()))
+
+    scores = []
+    for k, A in enumerate(trials):
+        ags = sorted((agree(A, B) for l, B in enumerate(trials) if l != k), reverse=True)
+        scores.append(ags[1])
+    k = max(range(len(trials)), key=lambda i: scores[i])
+    best = trials[k]
     info = {
         "trials": len(trials),
         "trial_relative_precisions": [[int(o.precision_relative()) for o in P.list()] for P in trials],
         "best_relative_precisions": [int(o.precision_relative()) for o in best.list()],
-        "min_pairwise_agreement_valuation": None if agreement is None else
-            (int(agreement) if agreement in ZZ else str(agreement)),
+        "consensus_scores": [int(c) if c in ZZ else str(c) for c in scores],
+        "min_pairwise_agreement_valuation": int(scores[k]) if scores[k] in ZZ else str(scores[k]),
     }
     return best, info
 

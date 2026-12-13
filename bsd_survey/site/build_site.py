@@ -209,6 +209,21 @@ def format_padic(y, N, p):
     return " + ".join(terms + [f"O({p}^{N})"])
 
 
+def _candidate_extras():
+    """Fields of data/*candidates.json added after a case was run (e.g. unknown_factor)."""
+    out = {}
+    for name in ("candidates.json", "extra_candidates.json"):
+        path = HERE.parent / "data" / name
+        if path.exists():
+            data = json.loads(path.read_text())
+            for c in (data["candidates"] if isinstance(data, dict) else data):
+                out[c["id"]] = c
+    return out
+
+
+CANDIDATE_EXTRAS = _candidate_extras()
+
+
 def neron_view(cid, rec, row):
     """The comparison in the Neron normalization.
 
@@ -223,6 +238,24 @@ def neron_view(cid, rec, row):
         return None
     p = int(rec["case"]["p"])
     r = Fraction(row["closest_rational"])
+    unknown = rec["case"].get("unknown_factor") or CANDIDATE_EXTRAS.get(cid, {}).get("unknown_factor")
+    if r != 0 and unknown:
+        # The formula predicts r = (period ratio) * (an unknown rational, e.g.
+        # c_2 #Sha / index^2): report that rational and how well the computed
+        # ratio agrees with r.
+        rp = Fraction(per["period_ratio"]).limit_denominator(10 ** 4)
+        if abs(per["period_ratio"] / float(rp) - 1) < 1e-8:
+            xr, Nr = parse_padic(cmp["ratio"]["str"], p)
+            xl, Nl = parse_padic(cmp["leading_s"]["str"], p)
+            vr, vp_ = _vp(r, p), _vp(rp, p)
+            y = xr / r
+            N = Nr - vr
+            k = N if y == 1 else min(_vp(y - 1, p), N)
+            return {
+                "ok": True, "r": rp, "per": per, "p": p, "unknown": r / rp, "unknown_symbol": unknown,
+                "ratio": format_padic(xr / rp, Nr - vp_, p), "digits": k, "precision": N, "full": k >= N,
+                "left": format_padic(xl / rp, Nl - vp_, p),
+            }
     if r == 0 or abs(per["period_ratio"] / float(r) - 1) > 1e-8:
         return {"ok": False, "r_obs": r, "r_pred": per["period_ratio"], "per": per}
     vr = _vp(r, p)
@@ -261,6 +294,9 @@ def outcome(cid, rec, row):
         if not nv["ok"]:
             return "bad", "differs", f"ratio {nv['r_obs']} ≠ Ω_A/∏Ω_σ = {nv['r_pred']:.6g}", "mismatch"
         line = f"ratio = 1 to {nv['digits']}/{nv['precision']} digits"
+        if nv.get("unknown") is not None:
+            line = (f"ratio = {nv['unknown']} to {nv['digits']}/{nv['precision']} digits "
+                    f"(expected: {nv['unknown_symbol']}, not known)")
         if nv["full"]:
             return "ok", "agrees", line, "match"
         return "warn", "partial agreement", line, "mismatch"
@@ -327,7 +363,7 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w(f"# Exceptional-zero p-adic BSD check for {name} at p = {case['p']} (rank {rank}),")
     w(f"# {bits} bits, random seed {seed}. Run with:  sage this_file.sage")
     w("#")
-    w("# Needs SageMath (10.6 was used)" + (" and Magma" if rank else "") + ", with these on the Python path:")
+    w("# Needs SageMath (10.6 was used)" + (" and Magma" if rank and not case.get("two_model") else "") + ", with these on the Python path:")
     w(f"#   hyperellipticmumford  {REPO_URL}  (commit {code_commit[:10]})")
     w(f"#   darmonpoints          {DARMONPOINTS_URL}  (commit {dp_commit[:10]})")
     w("# e.g.")
@@ -336,7 +372,9 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w("#   (cd darmonpoints && sage -pip install -e .)")
     w("#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage")
     w("")
-    w("from discontinuous_groups import MumfordCurve_from_polynomial" + (", regulator_cyclotomic" if rank else ""))
+    explicit = bool(case.get("generators"))
+    w("from discontinuous_groups import MumfordCurve_from_polynomial"
+      + ((", height_matrix_cyclotomic" if explicit else ", regulator_cyclotomic") if rank else ""))
     if g == 2:
         w("from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,")
         w("                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)")
@@ -381,7 +419,25 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w("Q, _ = robust_period_matrix(X, m)")
     w("Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())")
     w("")
-    if rank:
+    if rank and explicit:
+        w("# Schneider's cyclotomic p-adic regulator of explicit points (u, v): the classes of")
+        w("# D - (deg u/2) D_oo, D the divisor u(x) = 0, y = v(x) on y^2 = F(x). Off the diagonal the")
+        w("# local heights pair D_i - C_{s_i} with D_j - C_{s_j} (C_s the fibre over x = s); on it,")
+        w("# D_i is paired with its image (u, -v) under the hyperelliptic involution, which")
+        w("# represents -P_i: h(P_i, P_i) = -h(P_i, iota P_i).")
+        w("R.<x> = QQ[]")
+        w(f"gens = [{', '.join(f'(R({u}), R({v}))' for u, v in case['generators'])}]")
+        am = case.get("two_model")
+        if am:
+            w(f"# Heights away from p without Magma: y^2 = F is smooth at the odd primes other than p, and")
+            w(f"# over K = Q({am.get('name', 'a')}) the model y0^2 + h0 y0 = f0, y0 = (c y - h0(x))/2, is smooth at 2.")
+            w(f"K.<{am.get('name', 'a')}> = NumberField(R({am['field']}))")
+            w(f"two_model = (K, K['x']({am['f0']}), K['x']({am['h0']}), K({am['c']}))")
+        else:
+            w("two_model = None                           # heights away from p by Magma")
+        w("H, _ = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)")
+        w(f"reg, _ = descend_to_Qp(H.determinant() / {int(case.get('generators_index', 1))}^2)")
+    elif rank:
         w("# Schneider's cyclotomic p-adic regulator (heights away from p computed by Magma)")
         w("reg, _ = descend_to_Qp(regulator_cyclotomic(C.jacobian(), X, base, m, magma=magma)[0])")
     else:
@@ -623,7 +679,12 @@ def result_block(cid, run, rec, row):
     cls, text, line, _ = outcome(cid, rec, row)
     nv = neron_view(cid, rec, row) if st in ("match", "match_up_to_rational", "mismatch") else None
     out = [f'<div class="card" id="{e(slug)}"><h3>{e(run)} <span class="badge {cls}">{e(text)}</span></h3>']
-    if nv and nv.get("ok"):
+    if nv and nv.get("unknown") is not None:
+        out.append(f'<p>With \\(L_p\\) normalized by the Néron period, the ratio of the two sides is '
+                   f'<code class="padic">{e(nv["ratio"])}</code>: the rational number {e(str(nv["unknown"]))} to '
+                   f'{nv["digits"]} of the {nv["precision"]} p-adic digits available. The formula predicts '
+                   f'{e(nv["unknown_symbol"])}, which is not known for this curve.</p>')
+    elif nv and nv.get("ok"):
         out.append(f'<p>With \\(L_p\\) normalized by the Néron period, the ratio of the two sides is '
                    f'<code class="padic">{e(nv["ratio"])}</code>: it is 1 to {nv["digits"]} of the '
                    f'{nv["precision"]} p-adic digits available.</p>')
@@ -719,8 +780,14 @@ def result_block(cid, run, rec, row):
         items = [("regulator", padic_html(reg.get("value")) if isinstance(reg.get("value"), dict) else e(str(reg.get("value"))))]
         if reg.get("height_matrix"):
             items += [("height matrix", matrix_html(reg.get("height_matrix"))),
-                      ("generators (Mumford)", "<br>".join(f"<code>{e(g)}</code>" for g in reg.get("generators", []))),
+                      ("generators (Mumford)", "<br>".join(
+                          f"<code>{e(g if isinstance(g, str) else '(' + ', '.join(map(str, g)) + ')')}</code>"
+                          for g in reg.get("generators", []))),
                       ("index", e(str(reg.get("index"))))]
+            if reg.get("auxiliary_fibres"):
+                items.append(("auxiliary fibres x = s", e(str(reg["auxiliary_fibres"]))))
+            if reg.get("away_method"):
+                items.append(("heights away from p", e(reg["away_method"])))
         out.append("<details><summary>p-adic regulator</summary>" + kv_table(items) + "</details>")
     tm = rec.get("timings", {})
     if tm:
@@ -804,10 +871,23 @@ whether \(p\) splits or is inert in \(F\). For the cubic field of \(X_0(41)\) th
 found by Newton's method on \(\theta(\text{{fixed points}})=\text{{branch points}}\). For \(X_0(41)\) the branch points
 form four twins, and so do the fixed points, with the same valuations and depths (the quotient of the
 Bruhat–Tits tree by the group is the tree spanned by the branch points); this gives the starting point
-\(b_0\approx-r_0/4\), \(a_i\approx-x_i/2\), \(b_i-a_i\approx(x_i-y_i)/4\).</li>
+\(b_0\approx-r_0/4\), \(a_i\approx-x_i/2\), \(b_i-a_i\approx(x_i-y_i)/4\). The period matrix is
+computed from five random base points and the one agreeing with the others is kept: for an unlucky base point
+Sage's period matrix can be wrong beyond a few digits while reporting full precision.</li>
 <li>\(\operatorname{{Reg}}_p\) is Schneider's cyclotomic p-adic regulator: the local term at \(p\) from theta
-functions on the Mumford curve, the others from Magma's local intersection data.</li>
-<li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB.</li>
+functions on the Mumford curve, the others from Magma's local intersection data. A point is the class of
+\(D-\tfrac{{d}}{{2}}C_s\), with \(D\) the effective divisor \(u(x)=0,\ y=v(x)\) of degree \(d\) and \(C_s\) the
+fibre over \(x=s\); a diagonal entry pairs \(D\) with its image \((u,-v)\) under the hyperelliptic involution,
+which represents \(-P\): \(h(P,P)=-h(P,\iota P)\). For the rank-3 twist of \(X_0(41)\) by \(\mathbb{{Q}}(i)\)
+Magma cannot be used: over \(\mathbb{{Q}}\) its regular model at 2 fails, and its local intersection data ignore
+\(h\) in a model \(y^2+hy=f\) (intersections are silently dropped). The heights away from \(p\) are computed
+directly instead: at odd primes \(y^2=F\) is smooth and \((D_P\cdot D_Q)_q\) is the length of
+\(\mathbb{{Z}}_q[x]/(u_P,u_Q,v_P-v_Q)\); at 2 the intersection is computed over \(\mathbb{{Q}}(i)\) on the model of
+\(X_0(41)\), which is smooth there; the fibre terms follow from the projection formula. Both local parts were
+checked on principal divisors, and the height matrix does not depend on the auxiliary fibres.</li>
+<li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB. For the rank-3 twist of \(X_0(41)\)
+only \(c_{{41}}=10\) and the torsion (\(\mathbb{{Z}}/2\)) are known, so the formula predicts that the ratio is
+\(c_2\,\#\text{{Ш}}/[J(\mathbb{{Q}}):\langle P_1,P_2,P_3\rangle]^2\), a rational number with \(c_2\mid 64\).</li>
 </ul>
 <h2>Normalization by the Néron period</h2>
 <p>Overconvergent modular symbols give the p-adic L-function \(L_p^{{\phi}}(A,s)=\prod_\sigma L_p(\phi_\sigma,s)\) of
@@ -846,7 +926,7 @@ with p &gt; 200 were computed at 53 bits.</p>
 only Sage and the functions of hyperellipticmumford (<code>discontinuous_groups.py</code> and
 <code>padic_bsd.py</code>) and <a href="{dp}">darmonpoints</a>; it names the commits to check out. It makes the
 same calls in the same order, with the same random seed, as the survey run, so it prints the published numbers.
-It needs SageMath (10.6 was used) and, in rank 2, Magma. The full record of every run, including all
+It needs SageMath (10.6 was used) and, in positive rank, Magma (except for the twist of \\(X_0(41)\\)). The full record of every run, including all
 intermediate p-adic quantities, is linked next to it; its <em>Environment</em> section records the SHA-256 of
 each code file used.</p>
 <h2>Code files of the published runs</h2>
