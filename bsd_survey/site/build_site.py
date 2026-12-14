@@ -885,9 +885,15 @@ directly instead: at odd primes \(y^2=F\) is smooth and \((D_P\cdot D_Q)_q\) is 
 \(\mathbb{{Z}}_q[x]/(u_P,u_Q,v_P-v_Q)\); at 2 the intersection is computed over \(\mathbb{{Q}}(i)\) on the model of
 \(X_0(41)\), which is smooth there; the fibre terms follow from the projection formula. Both local parts were
 checked on principal divisors, and the height matrix does not depend on the auxiliary fibres.</li>
-<li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB. For the rank-3 twist of \(X_0(41)\)
-only \(c_{{41}}=10\) and the torsion (\(\mathbb{{Z}}/2\)) are known, so the formula predicts that the ratio is
-\(c_2\,\#\text{{Ш}}/[J(\mathbb{{Q}}):\langle P_1,P_2,P_3\rangle]^2\), a rational number with \(c_2\mid 64\).</li>
+<li>Torsion, Tamagawa product and analytic Ш are taken from the LMFDB. The rank-3 twist of \(X_0(41)\) is not
+in the LMFDB. Its torsion is \(\mathbb{{Z}}/2\), \(c_{{41}}=10\) (the curve is isomorphic to \(X_0(41)\) over
+\(\mathbb{{Q}}_{{41}}\)) and \(c_2=8\). For \(c_2\), Magma's regular model at 2 (computed over \(\mathbb{{Q}}(\zeta_3)\),
+which is unramified at 2) has geometric component group \((\mathbb{{Z}}/2)^6\); Frobenius, read off from points over
+\(\mathbb{{Q}}_2(\zeta_3)\) and their conjugates, fixes a subgroup of order 8. The formula then predicts that the
+ratio is \(\#\text{{Ш}}/[J(\mathbb{{Q}}):\langle P_1,P_2,P_3\rangle]^2\). The classical BSD formula, with
+\(\prod_\sigma L'(f^\sigma,1)\) and the real regulator of the three points, gives this quotient as 1 to 30 digits,
+so \(\#\text{{Ш}}=1\) if the points generate \(J(\mathbb{{Q}})\) modulo torsion (which is not proved).
+<code>bsd_survey/periods/c2_X0-41-tw-4</code> has the scripts.</li>
 </ul>
 <h2>Normalization by the Néron period</h2>
 <p>Overconvergent modular symbols give the p-adic L-function \(L_p^{{\phi}}(A,s)=\prod_\sigma L_p(\phi_\sigma,s)\) of
