@@ -615,9 +615,10 @@ def index_page(cases, runs, dbs):
         f'<div class="stat"><div class="n">{n_curves}</div><div class="l">curves</div></div>',
         f'<div class="stat"><div class="n">{n_ok}/{n_done}</div><div class="l">finished cases where the ratio is 1 '
         f'to the working precision</div></div>',
-        f'<div class="stat"><div class="n">{n_stop}</div><div class="l">stopped (too slow for large p or in the '
-        f'rank-2 regulator)</div></div>',
     ]
+    if n_stop:
+        stats.append(f'<div class="stat"><div class="n">{n_stop}</div><div class="l">stopped (too slow for large p or in the '
+                     f'rank-2 regulator)</div></div>')
     head = ("<tr><th>Curve</th><th class='num'>g</th><th class='num'>N</th><th class='num'>p</th>"
             "<th class='num'>rank</th><th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
             "<th>Result</th><th class='num'>digits</th></tr>")
@@ -637,8 +638,7 @@ def index_page(cases, runs, dbs):
             f'<td class="num">{case["N"]}</td><td class="num">{case["p"]}</td>'
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
             f'<td class="num">{case["tamagawa_product"]}</td><td class="num">{case["analytic_sha"]}</td>'
-            f'<td data-sort="{e(text)}"><span class="badge {cls}">{e(text)}</span>{note}'
-            f'<div class="meta">{e(line)}</div></td>'
+            f'<td data-sort="{e(text)}"><span class="badge {cls}">{e(text)}</span>{note}</td>'
             f'<td class="num" data-sort="{digits or -1}">{digits}</td></tr>')
     db_links = " · ".join(f'<a href="data/{e(Path(d).name)}">{e(Path(d).name)}</a>' for d in dbs)
     body = f"""
@@ -893,7 +893,7 @@ which is unramified at 2) has geometric component group \((\mathbb{{Z}}/2)^6\); 
 ratio is \(\#\text{{Ш}}/[J(\mathbb{{Q}}):\langle P_1,P_2,P_3\rangle]^2\). The classical BSD formula, with
 \(\prod_\sigma L'(f^\sigma,1)\) and the real regulator of the three points, gives this quotient as 1 to 30 digits,
 so \(\#\text{{Ш}}=1\) if the points generate \(J(\mathbb{{Q}})\) modulo torsion (which is not proved).
-<code>bsd_survey/periods/c2_X0-41-tw-4</code> has the scripts.</li>
+The scripts are in <code>bsd_survey/tools</code>.</li>
 </ul>
 <h2>Normalization by the Néron period</h2>
 <p>Overconvergent modular symbols give the p-adic L-function \(L_p^{{\phi}}(A,s)=\prod_\sigma L_p(\phi_\sigma,s)\) of

@@ -1,0 +1,97 @@
+{
+ "id": "X0-41-tw-4_p41",
+ "eqn": [
+  [
+   8,
+   20,
+   15,
+   -8,
+   -20,
+   -10,
+   8,
+   4,
+   -1
+  ],
+  []
+ ],
+ "generators": [
+  [
+   [
+    -1,
+    -1,
+    1
+   ],
+   [
+    0,
+    -2
+   ]
+  ],
+  [
+   [
+    1,
+    -3,
+    1
+   ],
+   [
+    2,
+    -16
+   ]
+  ],
+  [
+   [
+    -2,
+    0,
+    1
+   ],
+   [
+    -2,
+    1
+   ]
+  ]
+ ],
+ "two_model": {
+  "field": [
+   1,
+   0,
+   1
+  ],
+  "name": "i",
+  "f0": [
+   -2,
+   -5,
+   -4,
+   2,
+   5,
+   2,
+   -2,
+   -1
+  ],
+  "h0": [
+   0,
+   -1,
+   0,
+   0,
+   -1
+  ],
+  "c": "i",
+  "note": "Heights away from p computed without Magma (away_heights_explicit): y^2 = -F is smooth at every odd prime other than 41, and over Q(i) the curve is X_0(41), y0 = (i y - h0(x))/2, smooth at 2. Magma's LocalIntersectionData cannot be used: over Q its regular model at 2 fails, and it ignores h (models y^2 + h y = f with h != 0 lose intersections)."
+ },
+ "real_bsd": {
+  "mobius": [
+   1,
+   1,
+   1,
+   0
+  ],
+  "lambdas": [
+   1,
+   3
+  ],
+  "mu": 5,
+  "l_value_product": "8.0965041065513939625110572034",
+  "omega": "3.0840218088154513009255398912",
+  "tamagawa_product": 80,
+  "torsion_order": 2,
+  "note": "x = (t+1)/t moves the rational point (1, 4) to infinity. l_value_product from l_derivatives.m (N = 656, r = 1); omega from bsd_survey/periods/omega_X0-41-tw-4.m."
+ }
+}
