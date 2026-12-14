@@ -878,8 +878,10 @@ found by Newton's method on \(\theta(\text{{fixed points}})=\text{{branch points
 form four twins, and so do the fixed points, with the same valuations and depths (the quotient of the
 Bruhat–Tits tree by the group is the tree spanned by the branch points); this gives the starting point
 \(b_0\approx-r_0/4\), \(a_i\approx-x_i/2\), \(b_i-a_i\approx(x_i-y_i)/4\). The period matrix is
-computed from five random base points and the one agreeing with the others is kept: for an unlucky base point
-Sage's period matrix can be wrong beyond a few digits while reporting full precision.</li>
+computed from five random base points, and the one agreeing with the others is kept: for an unlucky base point
+(close to infinity) darmonpoints' period matrix could be wrong beyond a few digits while reporting full precision.
+This was fixed in darmonpoints commit f324ed1, after which the period matrix does not depend on the base point and
+one computation suffices.</li>
 <li>\(\operatorname{{Reg}}_p\) is Schneider's cyclotomic p-adic regulator: the local term at \(p\) from theta
 functions on the Mumford curve, the others from Magma's local intersection data. A point is the class of
 \(D-\tfrac{{d}}{{2}}C_s\), with \(D\) the effective divisor \(u(x)=0,\ y=v(x)\) of degree \(d\) and \(C_s\) the

@@ -2131,31 +2131,6 @@ class MumfordCurve(SageObject):
                 ans[j+i,i] = aMb
         return ans
 
-    @cached_method
-    def consensus_periods(self, m, gens=None, trials=5):
-        r'''
-        The period matrix for gens (default: the generators of W), computed
-        from `trials` random base points z1. SchottkyGroup.period_matrix can be
-        wrong beyond a few digits for an unlucky z1 while still reporting full
-        precision (seen for the genus-3 twist of X_0(41): one z1 in four or five
-        was off at valuation 8-15 out of 40). Return the trial that agrees best
-        with the others (the second-best agreement of each trial is compared, so
-        a trial must agree with at least two others) and that agreement, the
-        valuation of the largest difference.
-        '''
-        if gens is None:
-            gens = tuple(self.W.generators())
-        Ps = [self.periods(m, gens=gens, z1=self.W.a_point()) for _ in range(trials)]
-        def agree(A, B):
-            return min((a - b).valuation() for a, b in zip(A.list(), B.list()))
-        score = []
-        for k, A in enumerate(Ps):
-            ags = sorted((agree(A, B) for l, B in enumerate(Ps) if l != k), reverse=True)
-            score.append(ags[1] if len(ags) > 1 else ags[0])
-        k = max(range(trials), key=lambda i: score[i])
-        verbose(f'consensus periods: agreements {score}', level=1)
-        return Ps[k], score[k]
-
     def half_periods(self, m, **kwargs):
         A, B, _, D = self.periods(m, **kwargs).list()
         q1 = D * B**-1
@@ -2357,11 +2332,13 @@ class MumfordCurve(SageObject):
             # D = D.apply_map(lambda x : self.iso(x))
             # E = E.apply_map(lambda x : self.iso(x))
         gens = tuple(kwargs.get('gens', self.W.generators()))
-        # Not self.periods(m, gens=gens): its single random base point can give
-        # a period matrix that is wrong beyond a few digits (see consensus_periods).
+        # The period matrix does not depend on the random base point of
+        # SchottkyGroup.period_matrix (with darmonpoints from commit f324ed1 on;
+        # before it, an unlucky base point could give a matrix that was wrong
+        # beyond a few digits while reporting full precision).
         P = kwargs.pop('period_matrix', None)
         if P is None:
-            P, _ = self.consensus_periods(m, gens=gens)
+            P = self.periods(m, gens=gens)
         mat = P.apply_map(lambda x : rho(x.lift_to_precision()))
         self.check_lambda_invertibility(m, rho, mat=mat)
         assert D.degree() == 0

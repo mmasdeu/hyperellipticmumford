@@ -160,37 +160,24 @@ def schottky_fields(F, p, digits):
 
 # -------------------------------------------------------- L-invariant
 
-def robust_period_matrix(X, m, max_trials=8):
+def robust_period_matrix(X, m):
     r"""
-    Schottky period matrix from several random base points.
+    Schottky period matrix of X to precision m, with information on it.
 
-    The periods do not depend on the base point z1 used by
-    SchottkyGroup.period_matrix, but for an unlucky z1 Sage can return some
-    entries with only one or two digits of precision, or, worse, entries that
-    are wrong beyond a few digits while still reporting full precision (seen
-    on the genus-three twist of X_0(41)). Compute at least three trials and
-    return the one that agrees best with the others (each trial is scored by
-    its second-best agreement, so it must agree with at least two others).
+    The period matrix does not depend on the base point z1 used by
+    SchottkyGroup.period_matrix. Before darmonpoints commit f324ed1 an unlucky
+    z1 (close to infinity, where the generators lose most of the absolute
+    precision) could give a matrix that was wrong beyond a few digits while
+    reporting full precision; this function then took a consensus of five base
+    points. With that fix one computation suffices.
     """
-    trials = [X.periods(m, z1=X.W.a_point()) for _ in range(max(3, min(max_trials, 5)))]
-
-    def agree(A, B):
-        return min((a - b).valuation() for a, b in zip(A.list(), B.list()))
-
-    scores = []
-    for k, A in enumerate(trials):
-        ags = sorted((agree(A, B) for l, B in enumerate(trials) if l != k), reverse=True)
-        scores.append(ags[1])
-    k = max(range(len(trials)), key=lambda i: scores[i])
-    best = trials[k]
+    P = X.periods(m)
     info = {
-        "trials": len(trials),
-        "trial_relative_precisions": [[int(o.precision_relative()) for o in P.list()] for P in trials],
-        "best_relative_precisions": [int(o.precision_relative()) for o in best.list()],
-        "consensus_scores": [int(c) if c in ZZ else str(c) for c in scores],
-        "min_pairwise_agreement_valuation": int(scores[k]) if scores[k] in ZZ else str(scores[k]),
+        "trials": 1,
+        "trial_relative_precisions": [[int(o.precision_relative()) for o in P.list()]],
+        "best_relative_precisions": [int(o.precision_relative()) for o in P.list()],
     }
-    return best, info
+    return P, info
 
 
 def L_invariant_matrix(P):
