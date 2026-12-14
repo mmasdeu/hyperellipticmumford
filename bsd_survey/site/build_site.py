@@ -547,17 +547,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const table = document.querySelector('table.list');
   if (!table) return;
   const rows = () => Array.from(table.tBodies[0].rows);
-  const q = document.getElementById('q'), rk = document.getElementById('rank'), st = document.getElementById('status');
+  const q = document.getElementById('q'), rk = document.getElementById('rank');
   function filter() {
     const s = (q.value || '').toLowerCase();
     rows().forEach(r => {
       const ok = (!s || r.textContent.toLowerCase().includes(s)) &&
-                 (!rk.value || r.dataset.rank === rk.value) &&
-                 (!st.value || r.dataset.status.split(' ').includes(st.value));
+                 (!rk.value || r.dataset.rank === rk.value);
       r.style.display = ok ? '' : 'none';
     });
   }
-  [q, rk, st].forEach(el => el && el.addEventListener('input', filter));
+  [q, rk].forEach(el => el && el.addEventListener('input', filter));
   table.querySelectorAll('th').forEach((th, i) => th.addEventListener('click', () => {
     const asc = !th.classList.contains('sorted-asc');
     table.querySelectorAll('th').forEach(h => h.classList.remove('sorted-asc', 'sorted-desc'));
@@ -666,9 +665,6 @@ See <a href="about.html">Method</a>.</p></div>
 <div class="filters">
 <input id="q" type="search" placeholder="Filter by label, p…" size="28">
 <select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option><option value="3">rank 3</option></select>
-<select id="status"><option value="">any result</option><option value="match">agrees</option>
-<option value="mismatch">partial agreement or differs</option><option value="timeout">stopped</option>
-<option value="running">in progress</option></select>
 </div>
 <table class="list"><thead>{head}</thead><tbody>
 {''.join(body_rows)}
