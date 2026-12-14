@@ -610,6 +610,13 @@ def index_page(cases, runs, dbs):
     n_ok = sum(1 for (_, o) in outs.values() if o[1] == "agrees")
     n_done = sum(1 for (_, o) in outs.values() if o[1] in ("agrees", "partial agreement", "differs"))
     n_stop = sum(1 for (_, o) in outs.values() if o[1] == "stopped")
+    n_g2 = sum(1 for c in cases.values() if c["case"].get("genus", 2) == 2)
+    g3 = [c["case"] for c in cases.values() if c["case"].get("genus", 2) == 3]
+    n_g3 = len(g3)
+    G3_NAMES = {"X0-41_p41": "X<sub>0</sub>(41)", "X0-95w19_p5": "X<sub>0</sub>(95)/w<sub>19</sub>",
+                "X0-41-tw-4_p41": "the rank-3 quadratic twist of X<sub>0</sub>(41) by \\(\\mathbb{Q}(i)\\)"}
+    g3_list = [G3_NAMES.get(c["id"], e(c.get("label") or c["id"])) for c in sorted(g3, key=lambda c: c["N"])]
+    g3_names = ", ".join(g3_list[:-1]) + (" and " if len(g3_list) > 1 else "") + (g3_list[-1] if g3_list else "")
     stats = [
         f'<div class="stat"><div class="n">{n_cases}</div><div class="l">test cases (curve, p)</div></div>',
         f'<div class="stat"><div class="n">{n_curves}</div><div class="l">curves</div></div>',
@@ -633,7 +640,9 @@ def index_page(cases, runs, dbs):
         name = case.get("label") or case.get("source", case["id"]).split(",")[0]
         body_rows.append(
             f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}">'
-            f'<td><a href="curves/{e(key)}.html#p{case["p"]}">{e(name)}</a></td>'
+            f'<td><a href="curves/{e(key)}.html#p{case["p"]}">{e(name)}</a>'
+            + (f' <a class="meta" href="{e(case["lmfdb_url"])}" title="LMFDB page of the curve">LMFDB</a>'
+               if case.get("lmfdb_url") else "") + '</td>'
             f'<td class="num">{case.get("genus", 2)}</td>'
             f'<td class="num">{case["N"]}</td><td class="num">{case["p"]}</td>'
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
@@ -643,10 +652,10 @@ def index_page(cases, runs, dbs):
     db_links = " · ".join(f'<a href="data/{e(Path(d).name)}">{e(Path(d).name)}</a>' for d in dbs)
     body = f"""
 <h1>Exceptional-zero p-adic BSD for hyperelliptic Jacobians</h1>
-<p class="lead">Numerical checks of the p-adic Birch–Swinnerton-Dyer formula for Jacobians of
-genus-two curves of GL<sub>2</sub>-type, and of the genus-three modular curve X<sub>0</sub>(41), at primes of
-split purely toric reduction, computed with Schottky uniformization (the L-invariant and the p-adic heights) and
-overconvergent modular symbols (the p-adic L-function), at 200 bits of precision.</p>
+<p class="lead">Numerical checks of the p-adic Birch–Swinnerton-Dyer formula for Jacobians of hyperelliptic
+curves of GL<sub>2</sub>-type, at primes of split purely toric reduction: {n_g2} cases of genus two and {n_g3} of
+genus three ({g3_names}). They are computed with Schottky uniformization (the L-invariant and the p-adic heights)
+and overconvergent modular symbols (the p-adic L-function), at 200 bits of precision.</p>
 <div class="card formula">{FORMULA}
 <p class="muted" style="margin:0">Here \\(r\\) is the Mordell–Weil rank, \\(g\\) the genus, and \\(L_p(A,s)\\) is
 normalized by the Néron real period \\(\\Omega_A\\): it is computed from modular symbols and rescaled by
@@ -656,7 +665,7 @@ See <a href="about.html">Method</a>.</p></div>
 <div class="cards">{''.join(stats)}</div>
 <div class="filters">
 <input id="q" type="search" placeholder="Filter by label, p…" size="28">
-<select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option></select>
+<select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option><option value="3">rank 3</option></select>
 <select id="status"><option value="">any result</option><option value="match">agrees</option>
 <option value="mismatch">partial agreement or differs</option><option value="timeout">stopped</option>
 <option value="running">in progress</option></select>
@@ -838,6 +847,7 @@ def curve_page(key, cases, runs):
     body = f"""
 <p class="muted"><a href="../index.html">← all cases</a></p>
 <h1>{e(name)}</h1>
+{f'<p><a href="{e(url)}">LMFDB page of {e(name)}</a></p>' if url else ''}
 <div class="card">{info}</div>
 {''.join(sections)}
 """
