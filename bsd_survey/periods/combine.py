@@ -32,7 +32,8 @@ def parse_omega(path):
     i = 0
     while i < len(toks):
         t = toks[i]
-        if re.fullmatch(r"\d+\.[a-z]+\.\d+\.\d+", t) or t.startswith("819") or t.startswith("X0-"):
+        if (re.fullmatch(r"\d+\.[a-z]+\.\d+\.\d+", t) or re.fullmatch(r"N\d+-\d+", t)
+                or t.startswith("819") or t.startswith("X0-")):
             out[t] = {
                 "Omega_A": toks[i + 1],
                 "components_JR": int(toks[i + 2]),

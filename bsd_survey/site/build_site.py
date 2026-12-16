@@ -212,7 +212,7 @@ def format_padic(y, N, p):
 def _candidate_extras():
     """Fields of data/*candidates.json added after a case was run (e.g. unknown_factor)."""
     out = {}
-    for name in ("candidates.json", "extra_candidates.json"):
+    for name in ("candidates.json", "extra_candidates.json", "g2db_candidates.json"):
         path = HERE.parent / "data" / name
         if path.exists():
             data = json.loads(path.read_text())

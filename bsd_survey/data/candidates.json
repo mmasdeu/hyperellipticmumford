@@ -1479,7 +1479,33 @@
     -2,
     1
    ],
-   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/638401/a/638401/1"
+   "lmfdb_url": "https://www.lmfdb.org/Genus2Curve/Q/638401/a/638401/1",
+   "generators": [
+    [
+     [
+      2,
+      1,
+      1
+     ],
+     [
+      1,
+      -8
+     ]
+    ],
+    [
+     [
+      "28/13",
+      "-37/13",
+      1
+     ],
+     [
+      "-121/169",
+      "-134/169"
+     ]
+    ]
+   ],
+   "generators_index": 4,
+   "generators_note": "Mordell-Weil generators from Magma's MordellWeilGroupGenus2 (as used in the p = 47 run), given explicitly: the search of global_height for a multiple whose u splits over Q_17 does not end for the first generator (u = x^2 + x + 2, of discriminant -7, a non-square mod 17)."
   },
   {
    "id": "638401.a.638401.1_p47",

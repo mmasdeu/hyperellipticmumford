@@ -22,7 +22,7 @@ mkdir -p cases "$RESULTS" "$RESULTS/logs"
 python3 - <<'EOF'
 import json, pathlib
 cases = []
-for name in ("data/candidates.json", "data/extra_candidates.json"):
+for name in ("data/candidates.json", "data/extra_candidates.json", "data/g2db_candidates.json"):
     path = pathlib.Path(name)
     if path.exists():
         cases += json.loads(path.read_text())["candidates"]

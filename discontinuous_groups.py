@@ -2788,11 +2788,20 @@ def _divisor_of_mumford(P, L, Div, p):
     '''
     u, v = P
     Qpbig = Qp(p, L.precision_cap())
-    roots = QQ['x'](u).change_ring(Qpbig).roots()
-    if sum(e for _, e in roots) != u.degree():
-        roots = QQ['x'](u).change_ring(L).roots()
-        if sum(e for _, e in roots) != u.degree():
-            raise NotImplementedError(f'{u} does not split over {L}')
+    # Factor over Q first: rational roots are then exact, also when repeated (e.g.
+    # u = (x - 1/2)^2), and only irreducible factors are passed to the p-adic root
+    # finder, which fails on polynomials with repeated or very close roots.
+    roots = []
+    for g, mult in QQ['x'](u).factor():
+        if g.degree() == 1:
+            roots.append((-g[0] / g[1], mult))
+            continue
+        rg = g.change_ring(Qpbig).roots()
+        if sum(e for _, e in rg) != g.degree():
+            rg = g.change_ring(L).roots()
+            if sum(e for _, e in rg) != g.degree():
+                raise NotImplementedError(f'{u} does not split over {L}')
+        roots.extend((r, e * mult) for r, e in rg)
     D = Div([])
     for r, e in roots:
         xr = _convert_to_field(L, r)

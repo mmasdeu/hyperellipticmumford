@@ -238,7 +238,9 @@ def run(case, bits, seed, out):
                 res["regulator"] = {"value": "1", "note": "rank 0"}
             elif case.get("generators"):
                 # Explicit points (u, v) on Y^2 = F: the classes of D - (deg u/2) D_oo.
-                if res["model"]["substitution"] is not None:
+                # They are on the original model, unless the case says they are on the
+                # model y^2 = F of the run (generators_on_model_F, as import_g2db.sage does).
+                if res["model"]["substitution"] is not None and not case.get("generators_on_model_F"):
                     raise NotImplementedError("explicit generators need an even-degree model")
                 R = QQ["x"]
                 gens = [(R(u), R(v)) for u, v in case["generators"]]
