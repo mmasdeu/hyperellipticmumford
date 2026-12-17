@@ -14,6 +14,7 @@ from sage.misc.mrange import cartesian_product_iterator
 from sage.structure.sage_object import SageObject
 from sage.misc.cachefunc import cached_method, cached_function
 from sage.rings.infinity import Infinity
+from sage.rings.number_field.number_field import NumberField
 from sage.rings.padics.factory import Qq
 from sage.rings.polynomial.polynomial_ring import polygen
 from sage.schemes.hyperelliptic_curves.constructor import HyperellipticCurve
@@ -2649,17 +2650,32 @@ def away_heights_general(F, pairs, p, prec, away_model=None, magma=None):
         query += (f'S := LocalIntersectionData({pts[0]}, {pts[1]} : lambda := {QQ(lam)}, mu := {QQ(mu)});\n'
                   f'for t in S do printf "%o;%o;%o;%o\\n", {idx}, '
                   + ('t[1]' if K is QQ else 'Norm(t[1])') + ', t[2], t[3]; end for;\n')
-    out = magma(query)
-    if 'rror' in out:
-        raise RuntimeError(f'Magma failed in LocalIntersectionData:\n{out}')
+    # The output is framed by markers, with a line count, and parsed only in
+    # between: after other Magma use in the same session (the Schottky and
+    # period steps) the Sage interface was seen to drop the first output line,
+    # silently losing a local term (N145-3 at p = 5: 3 log_p(3) in h(P1, P1)).
+    query = ('print "<<BEGIN>>";\n_nlines := 0;\n'
+             + query.replace('end for;\n', '_nlines +:= 1; end for;\n')
+             + 'printf "<<END %o>>\\n", _nlines;\n')
+    for attempt in range(3):
+        out = magma(query)
+        if 'rror' in out:
+            raise RuntimeError(f'Magma failed in LocalIntersectionData:\n{out}')
+        lines = [l.strip() for l in out.splitlines()]
+        if '<<BEGIN>>' not in lines or not any(l.startswith('<<END ') for l in lines):
+            continue
+        b = lines.index('<<BEGIN>>')
+        e = max(i for i, l in enumerate(lines) if l.startswith('<<END '))
+        body = [l for l in lines[b + 1:e] if l]
+        if len(body) == int(lines[e][6:-2]):
+            break
+    else:
+        raise RuntimeError(f'incomplete output from Magma LocalIntersectionData:\n{out}')
     Kp = Qp(p, prec)
     deg = K.absolute_degree() if K is not QQ else 1
     sums = [Kp(0) for _ in pairs]
     raw = []
-    for line in out.splitlines():
-        line = line.strip()
-        if not line:
-            continue
+    for line in body:
         idx, nrm, a, b = [QQ(sage_eval(o)) for o in line.split(';')]
         raw.append((ZZ(idx), ZZ(nrm), a, b))
         if ZZ(nrm) % p == 0:
@@ -2782,6 +2798,150 @@ def away_heights_explicit(F, pairs, p, prec, two_model):
     return sums, raw
 
 
+def _sextic_discriminant(F):
+    r'''
+    Discriminant of F as a binary form of degree 6 (deg F = 5 or 6).
+    '''
+    F = QQ['x'](F)
+    if F.degree() == 6:
+        return F.discriminant()
+    assert F.degree() == 5
+    return F.leading_coefficient()**2 * F.discriminant()
+
+
+def _local_intersection_smooth(q, P, Q, good_model):
+    r'''
+    (D_P . D_Q)_q on the model y0^2 + h0 y0 = f0 over Z, assumed smooth at q,
+    for points (u, v) on y^2 = F with F = (4 f0 + h0^2) / c^2, y0 = (c y - h0)/2.
+
+    Sum over pairs of geometric points (over a prime of the splitting field
+    above q, normalized so that v(q) = 1) of the intersection of their
+    closures: min(v(dx), v(dy0)) in the affine chart, min(v(dx'), v(dy0')) in
+    the chart x' = 1/x, y0' = y0 / x^3 at infinity, and 0 when the points
+    reduce into different charts.
+    '''
+    f0, h0, c = good_model
+    R = QQ['x']
+    f0, h0 = R(f0), R(h0)
+    (uP, vP), (uQ, vQ) = [(R(u), R(v)) for u, v in (P, Q)]
+    w = uP * uQ
+    M = w.splitting_field('w')
+    if M.absolute_degree() == 1:
+        M = QQ
+    Mx = M['x']
+    Pr = M.primes_above(q)[0] if M is not QQ else None
+    eq = M.ideal(q).valuation(Pr) if M is not QQ else 1
+    val = (lambda t: Infinity if t == 0 else (t.valuation(Pr) if M is not QQ else QQ(t).valuation(q)))
+    def points(u, v):
+        pts = []
+        for r, mult in Mx(u).roots():
+            y0 = (QQ(c) * Mx(v)(r) - Mx(h0)(r)) / 2
+            pts += [(r, y0)] * mult
+        assert len(pts) == u.degree(), 'u does not split'
+        return pts
+    tot = QQ(0)
+    for x1, y1 in points(uP, vP):
+        for x2, y2 in points(uQ, vQ):
+            if x1 == x2 and y1 == y2:
+                raise ValueError('the divisors have common support')
+            a1, a2 = val(x1) >= 0, val(x2) >= 0
+            if a1 and a2:
+                t = min(val(x1 - x2), val(y1 - y2))
+            elif not a1 and not a2:
+                t = min(val(1 / x1 - 1 / x2), val(y1 / x1**3 - y2 / x2**3))
+            else:
+                t = 0
+            tot += QQ(t) / eq
+    return tot
+
+
+def _fibre_intersection_smooth(q, P, mu):
+    r'''
+    (D_P . C_mu)_q on a model smooth at q, mu a q-integral rational number:
+    sum over the geometric points of D_P with q-integral x of v(x - mu).
+    '''
+    R = QQ['x']
+    u = R(P[0])
+    tot = QQ(0)
+    for g, e in u.factor():
+        if g.degree() == 1:
+            r = -g[0]
+            if r.valuation(q) >= 0:
+                tot += e * QQ(r - mu).valuation(q)
+            continue
+        M = NumberField(g, 'r')
+        r = M.gen()
+        # a closed point of degree e_P f_P above each prime P: sum of the
+        # normalized valuations over its geometric points = f_P v_P(r - mu)
+        for Pr in M.primes_above(q):
+            if r.valuation(Pr) >= 0:
+                tot += e * Pr.residue_class_degree() * QQ((r - mu).valuation(Pr))
+    return tot
+
+
+def away_heights_by_prime(F, pairs, p, prec, good_model, magma=None):
+    r'''
+    Heights away from p as in away_heights_general, prime by prime:
+
+    - at the primes q != p of good reduction of C, explicitly on good_model =
+      (f0, h0, c), a model y0^2 + h0 y0 = f0 of C over Z with
+      F = (4 f0 + h0^2) / c^2 (y0 = (c y - h0)/2), smooth at every such q;
+    - at the primes of bad reduction, Magma's LocalIntersectionData on y^2 = F.
+
+    Magma's local data at primes where y^2 = F is singular but C has good
+    reduction (always 2, and the primes where F is not minimal) was found to
+    depend on the model (N145-3 at p = 5: the substitution x -> 1/x changes the
+    terms at 2 and 3), which made the regulator wrong.
+
+    The explicit local term at q is
+        (D_P . D_Q) - d_Q/2 (D_P . C_mu) - d_P/2 (D_Q . C_lam) + d_P d_Q/2 v_q(lam - mu)
+    for integral lam, mu, and the height is minus it times log_p(q).
+    Returns the sums and a list of (index, q, local term, source).
+    '''
+    p = ZZ(p)
+    R = QQ['x']
+    F = R(F)
+    f0, h0, c = good_model
+    f0, h0 = R(f0), R(h0)
+    assert QQ(c)**2 * F == 4 * f0 + h0**2, 'good_model is not a model of y^2 = F'
+    D = ZZ(_sextic_discriminant(4 * f0 + h0**2) / 2**12)
+    bad = set(D.prime_divisors())
+    _, mraw = away_heights_general(F, pairs, p, prec, magma=magma)
+    Kp = Qp(p, prec)
+    sums = [Kp(0) for _ in pairs]
+    raw = []
+    for idx, q, a, b in mraw:
+        if q in bad and q != p:
+            sums[idx] -= Kp(a * b) * Kp(q).log()
+            raw.append((int(idx), int(q), str(a * b), 'magma'))
+    for idx, (P, Q, lam, mu) in enumerate(pairs):
+        (uP, vP), (uQ, vQ) = [(R(u), R(v)) for u, v in (P, Q)]
+        lam, mu = QQ(lam), QQ(mu)
+        assert lam in ZZ and mu in ZZ
+        dP, dQ = ZZ(uP.degree()), ZZ(uQ.degree())
+        # primes where some term can be nonzero
+        cand = set()
+        for n in [uP.resultant(uQ), uP.reverse().resultant(uQ.reverse()), uP(mu), uQ(lam), lam - mu]:
+            n = QQ(n)
+            if n != 0:
+                cand |= set(n.numerator().prime_divisors())
+        for g in (uP, vP, uQ, vQ):
+            for t in g.list():
+                cand |= set(QQ(t).denominator().prime_divisors())
+        cand |= set(ZZ(q) for i, q, a, b in mraw if i == idx)
+        for q in sorted(cand):
+            if q == p or q in bad:
+                continue
+            t = (_local_intersection_smooth(q, (uP, vP), (uQ, vQ), (f0, h0, c))
+                 - dQ / 2 * _fibre_intersection_smooth(q, (uP, vP), mu)
+                 - dP / 2 * _fibre_intersection_smooth(q, (uQ, vQ), lam)
+                 + dP * dQ / 2 * (lam - mu).valuation(q))
+            if t != 0:
+                sums[idx] -= Kp(t) * Kp(q).log()
+                raw.append((int(idx), int(q), str(t), 'explicit'))
+    return sums, raw
+
+
 def _divisor_of_mumford(P, L, Div, p):
     r'''
     The effective divisor u(x) = 0, y = v(x) over L, for u splitting over L.
@@ -2832,7 +2992,8 @@ def auxiliary_fibres(F, gens, p, count, start=2):
     return ans
 
 
-def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=None, fibres=None, two_model=None):
+def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=None, fibres=None, two_model=None,
+                             good_model=None):
     r'''
     Cyclotomic p-adic height matrix of explicit points on J(C), C : y^2 = F(x)
     over Q with deg F even, in any genus.
@@ -2846,6 +3007,8 @@ def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=
     - two_model: if given, compute the heights away from p without Magma, by
       away_heights_explicit (y^2 = F smooth at the odd primes other than p,
       two_model smooth at 2).
+    - good_model: if given, (f0, h0, c) as in away_heights_by_prime: explicit
+      local heights at the primes of good reduction, Magma only at the bad ones.
 
     Off the diagonal, h(P_i, P_j) pairs D_i - (d_i/2) C_{s_i} with
     D_j - (d_j/2) C_{s_j}. On it, the second divisor is replaced by the image
@@ -2874,6 +3037,8 @@ def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=
     prec = L.precision_cap()
     if two_model is not None:
         away, raw = away_heights_explicit(F, pairs, p, prec, two_model)
+    elif good_model is not None:
+        away, raw = away_heights_by_prime(F, pairs, p, prec, good_model, magma=magma)
     else:
         away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
     Div = Divisors(L.cartesian_product(L))
