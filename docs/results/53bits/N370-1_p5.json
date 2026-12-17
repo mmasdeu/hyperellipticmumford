@@ -1,0 +1,311 @@
+{
+ "id": "N370-1_p5",
+ "case": {
+  "id": "N370-1_p5",
+  "label": "N370-1",
+  "source": "genus2curves.txt (curve 714): conductor 370^2, discriminant 158290625000000, hash 1095718408060675696; not in the LMFDB snapshot",
+  "p": 5,
+  "N": 370,
+  "conductor": 136900,
+  "genus": 2,
+  "eqn": [
+   [
+    0,
+    10,
+    -3,
+    17,
+    -22,
+    5,
+    1
+   ],
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 2,
+  "mw_rank_proved": true,
+  "analytic_rank": 2,
+  "analytic_rank_proved": false,
+  "torsion_order": 2,
+  "tamagawa_product": 208,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "2": [
+    1,
+    2,
+    1
+   ],
+   "5": [
+    1,
+    -2,
+    1
+   ],
+   "37": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "2": 4,
+   "5": 26,
+   "37": 2
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 1000,
+   "200": 36500
+  },
+  "run_200": false,
+  "generators": [
+   [
+    [
+     "2/3",
+     "-7/3",
+     "1"
+    ],
+    [
+     "22/9",
+     "34/9"
+    ]
+   ],
+   [
+    [
+     "5",
+     "-7",
+     "1"
+    ],
+    [
+     "-75",
+     "100"
+    ]
+   ]
+  ],
+  "generators_index": 2,
+  "generators_on_model_F": true,
+  "generators_note": "Magma MordellWeilGroupGenus2 on the model y^2 = F of the run (first multiple of each generator without points at infinity)"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 23,
+  "ramification_index": 4,
+  "m": 92,
+  "L_series_moments": 23,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
+ },
+ "started": "2026-12-16T15:53:55+00:00",
+ "timings": {
+  "model": 0.97,
+  "modular_symbols": 32.47,
+  "L_series": 501.42,
+  "schottky": 233.04,
+  "regulator": 154.13
+ },
+ "status": "error",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "8d0316e8929a04df620265bafbd61577b7f9a59741a173b6704ad61b35779ef1",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   0,
+   40,
+   -11,
+   70,
+   -87,
+   20,
+   4
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   0,
+   40,
+   -11,
+   70,
+   -87,
+   20,
+   4
+  ],
+  "roots_over_Qp2": 4,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 60 for Gamma_0(370) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2 + 2*x + 1"
+ },
+ "L_series": {
+  "aux_prime_q": 3,
+  "working_moments": 26,
+  "coefficient_field": "x^2 + 6*x - 3",
+  "alpha_trace": "-6",
+  "alpha_norm": "-3",
+  "phi_first_value": "0",
+  "La_coefficients": [
+   {
+    "str": "O(5^22)",
+    "valuation": null,
+    "precision_absolute": 22,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(5^21)",
+    "valuation": null,
+    "precision_absolute": 21,
+    "precision_relative": 0
+   },
+   {
+    "str": "1 + 2*5^2 + 5^3 + 5^5 + 2*5^6 + 4*5^7 + 5^8 + 2*5^10 + 5^11 + 2*5^12 + 5^13 + 2*5^14 + 5^15 + 4*5^16 + 4*5^17 + 3*5^18 + O(5^19)",
+    "valuation": 0,
+    "precision_absolute": 19,
+    "precision_relative": 19
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(5^23)",
+    "valuation": null,
+    "precision_absolute": 23,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(5^21)",
+    "valuation": null,
+    "precision_absolute": 21,
+    "precision_relative": 0
+   },
+   {
+    "str": "2 + 5^3 + 2*5^5 + 4*5^6 + 4*5^7 + 3*5^8 + 3*5^9 + 3*5^10 + 5^11 + 4*5^12 + 3*5^14 + 3*5^16 + 5^17 + 2*5^18 + O(5^19)",
+    "valuation": 0,
+    "precision_absolute": 19,
+    "precision_relative": 19
+   }
+  ],
+  "leading_T": {
+   "str": "2 + 4*5^2 + 2*5^3 + 2*5^4 + 4*5^6 + 2*5^8 + 2*5^10 + 3*5^11 + 5^12 + 3*5^13 + 3*5^14 + 3*5^16 + 2*5^17 + 3*5^18 + O(5^19)",
+   "valuation": 0,
+   "precision_absolute": 19,
+   "precision_relative": 19
+  },
+  "lower_coefficients_vanish": true
+ },
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "4*v^40 + 3*v^44 + 2*v^48 + 4*v^52 + 3*v^60 + 4*v^64 + v^68 + v^72 + 3*v^80 + v^88 + v^92 + v^96 + v^100 + 3*v^104 + v^108 + 3*v^112 + 4*v^120 + 2*v^124 + O(v^132)",
+     "valuation": 40,
+     "precision_absolute": 132,
+     "precision_relative": 92
+    },
+    {
+     "str": "v^32 + v^36 + 2*v^40 + v^44 + 3*v^48 + 2*v^52 + v^56 + 2*v^60 + 2*v^64 + 3*v^68 + 4*v^72 + 3*v^76 + 4*v^80 + 2*v^84 + v^88 + 4*v^96 + 4*v^100 + 2*v^104 + 3*v^108 + 2*v^112 + v^116 + 4*v^120 + O(v^124)",
+     "valuation": 32,
+     "precision_absolute": 124,
+     "precision_relative": 92
+    }
+   ],
+   [
+    {
+     "str": "v^32 + v^36 + 2*v^40 + v^44 + 3*v^48 + 2*v^52 + v^56 + 2*v^60 + 2*v^64 + 3*v^68 + 4*v^72 + 3*v^76 + 4*v^80 + 2*v^84 + v^88 + 4*v^96 + 4*v^100 + 2*v^104 + 3*v^108 + 2*v^112 + v^116 + 4*v^120 + O(v^124)",
+     "valuation": 32,
+     "precision_absolute": 124,
+     "precision_relative": 92
+    },
+    {
+     "str": "2*v^36 + v^40 + v^44 + v^48 + v^52 + v^56 + v^60 + 2*v^64 + 4*v^68 + 3*v^72 + 4*v^76 + 2*v^80 + 4*v^84 + 4*v^88 + 3*v^100 + 2*v^104 + 2*v^108 + 2*v^112 + 3*v^116 + 4*v^120 + 4*v^124 + O(v^128)",
+     "valuation": 36,
+     "precision_absolute": 128,
+     "precision_relative": 92
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     92,
+     92,
+     92,
+     92
+    ]
+   ],
+   "best_relative_precisions": [
+    92,
+    92,
+    92,
+    92
+   ]
+  },
+  "matrix": [
+   [
+    {
+     "str": "4*v^4 + 3*v^8 + v^12 + 2*v^20 + 3*v^28 + 2*v^32 + 4*v^36 + 3*v^40 + 3*v^44 + 2*v^48 + 4*v^56 + v^60 + 2*v^64 + 3*v^68 + v^72 + v^76 + 4*v^80 + 3*v^84 + 2*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    },
+    {
+     "str": "v^4 + 2*v^8 + 3*v^12 + 3*v^16 + 4*v^20 + 3*v^24 + v^28 + 2*v^36 + 2*v^40 + 2*v^44 + v^48 + 2*v^52 + 3*v^56 + 4*v^60 + 4*v^68 + 3*v^76 + 2*v^80 + 4*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    }
+   ],
+   [
+    {
+     "str": "v^4 + v^12 + 4*v^16 + 3*v^20 + 2*v^24 + 2*v^28 + 3*v^32 + 4*v^48 + 3*v^52 + 4*v^56 + 3*v^60 + 4*v^64 + 2*v^68 + 4*v^72 + v^76 + 3*v^80 + v^84 + 4*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    },
+    {
+     "str": "2*v^4 + 3*v^8 + 4*v^12 + 3*v^16 + 3*v^20 + 2*v^24 + v^32 + 2*v^40 + 3*v^44 + 4*v^48 + v^52 + 2*v^56 + v^60 + 3*v^72 + v^76 + 3*v^80 + 2*v^84 + 4*v^88 + O(v^92)",
+     "valuation": 4,
+     "precision_absolute": 92,
+     "precision_relative": 88
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "2*v^8 + 4*v^20 + 4*v^24 + 4*v^28 + 2*v^32 + v^36 + 3*v^40 + 2*v^44 + 2*v^48 + 2*v^52 + 4*v^60 + v^64 + 4*v^68 + 2*v^72 + 2*v^76 + v^80 + 2*v^84 + 2*v^88 + 4*v^92 + O(v^96)",
+   "valuation": 8,
+   "precision_absolute": 96,
+   "precision_relative": 88
+  }
+ },
+ "error_stage": "regulator",
+ "error": "ValueError: element has no inverse",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2885, in height_matrix_cyclotomic\n    h_p = X.local_height(DP, DQ, m, rho)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2330, in local_height\n    new_data = [(n, self.iso(E._ptdict[hP])) for hP, n in E._data.items()]\n                    ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 1152, in iso\n    ans = ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))\n           ~~~~~~~~~~~~~~~~^^~~~~~~~~~~~~~~~~~~~~~~~~~~\n  File \"sage/structure/element.pyx\", line 1728, in sage.structure.element.Element.__truediv__ (build/cythonized/sage/structure/element.c:21224)\n    return (<Element>left)._div_(right)\n  File \"sage/rings/padics/CR_template.pxi\", line 520, in sage.rings.padics.relative_ramified_CR.CRElement._div_ (build/cythonized/sage/rings/padics/relative_ramified_CR.c:29670)\n    cdivunit(ans.unit, self.unit, right.unit, ans.relprec, ans.prime_pow)\n  File \"./sage/libs/linkages/padics/Polynomial_ram.pxi\", line 268, in sage.rings.padics.relative_ramified_CR.cdivunit (build/cythonized/sage/rings/padics/relative_ramified_CR.c:15267)\n    binv = prime_pow.invert(b, prec)\n  File \"sage/rings/padics/pow_computer_relative.pyx\", line 254, in sage.rings.padics.pow_computer_relative.PowComputer_relative_eis.invert (build/cythonized/sage/rings/padics/pow_computer_relative.cpp:8241)\n    raise ValueError(\"element has no inverse\")\nValueError: element has no inverse\n",
+ "finished": "2026-12-16T16:09:17+00:00"
+}

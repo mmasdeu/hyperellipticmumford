@@ -34,12 +34,40 @@ STATUS_TEXT = {
     "error": ("bad", "error"),
     "skipped": ("muted", "skipped"),
     "inconclusive": ("warn", "inconclusive"),
+    "unreliable": ("muted", "unreliable at 2"),
 }
+
+
+def unreliable_at_2(rec, row=None):
+    """True for a rank >= 2 mismatch on a genus-2 curve with bad reduction at 2 whose away
+    heights come from Magma's LocalIntersectionData and were not verified against the
+    Kummer-surface heights (comparison.kummer_check, bsd_survey/tools/kummer_check_away.sage):
+    Magma's local terms at 2 were found to be wrong in some cases. Mismatches whose ratio is a
+    small rational once the last two digits are dropped are a precision effect and keep
+    their partial-agreement verdict."""
+    case = rec.get("case", {})
+    method = (rec.get("regulator") or {}).get("away_method")
+    if not (rec.get("status") == "mismatch" and case.get("mw_rank", 0) >= 2
+            and case.get("N", 1) % 2 == 0 and method in (None, "Magma LocalIntersectionData")
+            and "kummer_check" not in (rec.get("comparison") or {})):
+        return False
+    d, n = (row or {}).get("closest_rational_digits"), (row or {}).get("ratio_precision")
+    return d is None or n is None or d < n - 2
+
 
 e = html.escape
 
 
 # ----------------------------------------------------------------- helpers
+
+def case_source(case):
+    """Where a test curve comes from: "Sutherland" (genus2curves.txt), "LMFDB" or "other"."""
+    if str(case.get("source", "")).startswith("genus2curves.txt"):
+        return "Sutherland"
+    if case.get("lmfdb_url") or "." in str(case.get("label") or ""):
+        return "LMFDB"
+    return "other"
+
 
 def curve_key(case):
     return case.get("label") or case["id"].rsplit("_p", 1)[0]
@@ -287,6 +315,9 @@ def primary(c):
 def outcome(cid, rec, row):
     """(badge class, badge text, one-line summary, filter key) for a result."""
     st = rec.get("status")
+    if unreliable_at_2(rec, row):
+        return ("muted", "unreliable at 2",
+                "local heights at 2 from Magma are not trusted (bad reduction at 2); no verdict", "unreliable")
     if st in ("match", "match_up_to_rational", "mismatch"):
         nv = neron_view(cid, rec, row)
         if nv is None:
@@ -547,16 +578,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const table = document.querySelector('table.list');
   if (!table) return;
   const rows = () => Array.from(table.tBodies[0].rows);
-  const q = document.getElementById('q'), rk = document.getElementById('rank');
+  const q = document.getElementById('q'), rk = document.getElementById('rank'), src = document.getElementById('src');
   function filter() {
     const s = (q.value || '').toLowerCase();
     rows().forEach(r => {
-      const ok = (!s || r.textContent.toLowerCase().includes(s)) &&
-                 (!rk.value || r.dataset.rank === rk.value);
+      const ok = (!s || r.textContent.toLowerCase().includes(s) || r.dataset.source.toLowerCase().includes(s)) &&
+                 (!rk.value || r.dataset.rank === rk.value) &&
+                 (!src || !src.value || r.dataset.source === src.value);
       r.style.display = ok ? '' : 'none';
     });
   }
-  [q, rk].forEach(el => el && el.addEventListener('input', filter));
+  [q, rk, src].forEach(el => el && el.addEventListener('input', filter));
   table.querySelectorAll('th').forEach((th, i) => th.addEventListener('click', () => {
     const asc = !th.classList.contains('sorted-asc');
     table.querySelectorAll('th').forEach(h => h.classList.remove('sorted-asc', 'sorted-desc'));
@@ -622,6 +654,10 @@ def index_page(cases, runs, dbs):
         f'<div class="stat"><div class="n">{n_ok}/{n_done}</div><div class="l">finished cases where the ratio is 1 '
         f'to the working precision</div></div>',
     ]
+    n_unrel = sum(1 for (_, o) in outs.values() if o[3] == "unreliable")
+    if n_unrel:
+        stats.append(f'<div class="stat"><div class="n">{n_unrel}</div><div class="l">rank-2 cases with bad reduction at 2 '
+                     f'and no verdict: Magma\u2019s local heights at 2 are not trusted</div></div>')
     if n_stop:
         stats.append(f'<div class="stat"><div class="n">{n_stop}</div><div class="l">stopped (too slow for large p or in the '
                      f'rank-2 regulator)</div></div>')
@@ -638,7 +674,7 @@ def index_page(cases, runs, dbs):
         digits = f'{nv["digits"]}' if nv and nv.get("ok") else ""
         name = case.get("label") or case.get("source", case["id"]).split(",")[0]
         body_rows.append(
-            f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}">'
+            f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}" data-source="{case_source(case)}">'
             f'<td><a href="curves/{e(key)}.html#p{case["p"]}">{e(name)}</a>'
             + (f' <a class="meta" href="{e(case["lmfdb_url"])}" title="LMFDB page of the curve">LMFDB</a>'
                if case.get("lmfdb_url") else "") + '</td>'
@@ -663,8 +699,9 @@ normalized by the Néron real period \\(\\Omega_A\\): it is computed from modula
 See <a href="about.html">Method</a>.</p></div>
 <div class="cards">{''.join(stats)}</div>
 <div class="filters">
-<input id="q" type="search" placeholder="Filter by label, p…" size="28">
+<input id="q" type="search" placeholder="Filter by label, p, source…" size="28">
 <select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option><option value="3">rank 3</option></select>
+<select id="src"><option value="">all sources</option><option value="LMFDB">LMFDB</option><option value="Sutherland">Sutherland (genus2curves.txt)</option><option value="other">other</option></select>
 </div>
 <table class="list"><thead>{head}</thead><tbody>
 {''.join(body_rows)}

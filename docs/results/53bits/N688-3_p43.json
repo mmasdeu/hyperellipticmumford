@@ -1,0 +1,299 @@
+{
+ "id": "N688-3_p43",
+ "case": {
+  "id": "N688-3_p43",
+  "label": "N688-3",
+  "source": "genus2curves.txt (curve 1113): conductor 688^2, discriminant 72226562500000000000000, hash 982649938159740702; not in the LMFDB snapshot",
+  "p": 43,
+  "N": 688,
+  "conductor": 473344,
+  "genus": 2,
+  "eqn": [
+   [
+    -5,
+    10,
+    105,
+    10,
+    -115,
+    190,
+    235
+   ],
+   []
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 2,
+  "mw_rank_proved": true,
+  "analytic_rank": 2,
+  "analytic_rank_proved": false,
+  "torsion_order": 1,
+  "tamagawa_product": 1,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha c_2",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "2": [
+    1
+   ],
+   "43": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "2": null,
+   "43": 1
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi; unknown at 2. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 1121,
+   "200": 23100
+  },
+  "run_200": false,
+  "generators": [
+   [
+    [
+     "-1/3",
+     "-1/3",
+     "1"
+    ],
+    [
+     "25/9",
+     "100/9"
+    ]
+   ],
+   [
+    [
+     "-2",
+     "-2",
+     "1"
+    ],
+    [
+     "75",
+     "100"
+    ]
+   ]
+  ],
+  "generators_index": 1,
+  "generators_on_model_F": true,
+  "generators_note": "Magma MordellWeilGroupGenus2 on the model y^2 = F of the run (first multiple of each generator without points at infinity)"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 10,
+  "ramification_index": 4,
+  "m": 40,
+  "L_series_moments": 10,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
+ },
+ "started": "2026-12-17T07:37:30+00:00",
+ "timings": {
+  "model": 1.02,
+  "modular_symbols": 142.34,
+  "L_series": 946.19,
+  "schottky": 72.34,
+  "regulator": 0.87
+ },
+ "status": "error",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   -5,
+   10,
+   105,
+   10,
+   -115,
+   190,
+   235
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   -5,
+   10,
+   105,
+   10,
+   -115,
+   190,
+   235
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 92 for Gamma_0(688) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2"
+ },
+ "L_series": {
+  "aux_prime_q": 3,
+  "working_moments": 11,
+  "coefficient_field": "x^2 - 4*x + 2",
+  "alpha_trace": "4",
+  "alpha_norm": "2",
+  "phi_first_value": "0",
+  "La_coefficients": [
+   {
+    "str": "O(43^10)",
+    "valuation": null,
+    "precision_absolute": 10,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(43^9)",
+    "valuation": null,
+    "precision_absolute": 9,
+    "precision_relative": 0
+   },
+   {
+    "str": "14 + 40*43 + 38*43^2 + 4*43^3 + 15*43^4 + 33*43^5 + 43^6 + 29*43^7 + O(43^8)",
+    "valuation": 0,
+    "precision_absolute": 8,
+    "precision_relative": 8
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(43^10)",
+    "valuation": null,
+    "precision_absolute": 10,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(43^9)",
+    "valuation": null,
+    "precision_absolute": 9,
+    "precision_relative": 0
+   },
+   {
+    "str": "7 + 34*43 + 7*43^2 + 25*43^3 + 36*43^4 + 38*43^5 + 29*43^6 + 8*43^7 + O(43^8)",
+    "valuation": 0,
+    "precision_absolute": 8,
+    "precision_relative": 8
+   }
+  ],
+  "leading_T": {
+   "str": "41 + 37*43 + 17*43^2 + 30*43^3 + 26*43^4 + 35*43^5 + 4*43^6 + 24*43^7 + O(43^8)",
+   "valuation": 0,
+   "precision_absolute": 8,
+   "precision_relative": 8
+  },
+  "lower_coefficients_vanish": true
+ },
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "38*v^4 + 20*v^8 + 17*v^12 + 4*v^16 + 37*v^20 + 19*v^24 + 39*v^28 + 26*v^32 + 4*v^36 + 35*v^40 + O(v^44)",
+     "valuation": 4,
+     "precision_absolute": 44,
+     "precision_relative": 40
+    },
+    {
+     "str": "10 + 17*v^4 + 15*v^8 + 15*v^12 + 29*v^16 + 5*v^20 + 41*v^24 + 10*v^28 + 4*v^32 + 22*v^36 + O(v^40)",
+     "valuation": 0,
+     "precision_absolute": 40,
+     "precision_relative": 40
+    }
+   ],
+   [
+    {
+     "str": "10 + 17*v^4 + 15*v^8 + 15*v^12 + 29*v^16 + 5*v^20 + 41*v^24 + 10*v^28 + 4*v^32 + 22*v^36 + O(v^40)",
+     "valuation": 0,
+     "precision_absolute": 40,
+     "precision_relative": 40
+    },
+    {
+     "str": "16*v^4 + 40*v^8 + 8*v^12 + 42*v^16 + 18*v^20 + 20*v^24 + 27*v^28 + 9*v^32 + 18*v^36 + 19*v^40 + O(v^44)",
+     "valuation": 4,
+     "precision_absolute": 44,
+     "precision_relative": 40
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     40,
+     40,
+     40,
+     40
+    ]
+   ],
+   "best_relative_precisions": [
+    40,
+    40,
+    40,
+    40
+   ]
+  },
+  "matrix": [
+   [
+    {
+     "str": "21*v^4 + 6*v^8 + 29*v^12 + 31*v^16 + 29*v^20 + 25*v^24 + 28*v^28 + 26*v^32 + 5*v^36 + O(v^40)",
+     "valuation": 4,
+     "precision_absolute": 40,
+     "precision_relative": 36
+    },
+    {
+     "str": "30*v^4 + 31*v^8 + 28*v^16 + 34*v^24 + 16*v^28 + 24*v^32 + 7*v^36 + O(v^40)",
+     "valuation": 4,
+     "precision_absolute": 40,
+     "precision_relative": 36
+    }
+   ],
+   [
+    {
+     "str": "30*v^4 + 31*v^8 + 28*v^16 + 34*v^24 + 16*v^28 + 24*v^32 + 7*v^36 + O(v^40)",
+     "valuation": 4,
+     "precision_absolute": 40,
+     "precision_relative": 36
+    },
+    {
+     "str": "38*v^4 + 24*v^8 + 28*v^12 + v^16 + 27*v^20 + 7*v^24 + 15*v^28 + 30*v^32 + 18*v^36 + O(v^40)",
+     "valuation": 4,
+     "precision_absolute": 40,
+     "precision_relative": 36
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "27*v^8 + 36*v^12 + 40*v^16 + 19*v^20 + 25*v^24 + 4*v^28 + 35*v^32 + 3*v^36 + 22*v^40 + O(v^44)",
+   "valuation": 8,
+   "precision_absolute": 44,
+   "precision_relative": 36
+  }
+ },
+ "error_stage": "regulator",
+ "error": "RuntimeError: Error evaluating Magma code.\nIN:print \"<<BEGIN>>\";\n_nlines := 0;\n_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(235*x^6 + 190*x^5 - 115*x^4 + 10*x^3 + 105*x^2 + 10*x - 5, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2>, elt<J | x^2 - 1/3*x - 1/3, -100/9*x - 25/9, 2> : lambda := 2, mu := -4);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2>, elt<J | x^2 - 2*x - 2, 100*x + 75, 2> : lambda := 2, mu := 4);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 - 2*x - 2, 100*x + 75, 2>, elt<J | x^2 - 2*x - 2, -100*x - 75, 2> : lambda := 4, mu := 5);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; _nlines +:= 1; end for;\nprintf \"<<END %o>>\\n\", _nlines;\nOUT:<<BEGIN>>\nWARNING: Extending the base field to Number Field with defining polynomial x^4 + x + 1 over the Rational Field\n\nLocalIntersectionData(\nP: (x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2),\nQ: (x^2 - 1/3*x - 1/3, -100/9*x - 25/9, 2)\n)\nfinite_intersection(\nP: (x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2),\nQ: (x^2 - 1/3*x - 1/3, -100/9*x - 25/9, 2),\nC: Hyperelliptic Curve defined by y^2 = 235*x^6 + 190*x^5 - 115...,\nlambda: 2,\nmu: -4,\npot_irreg_primes: [ 2, 5, 43 ],\nlocal_prec: 50\n)\nint_with_special_fiber(\nL: [ $.1^2 + (375299968947541 + O(2^50))*$.1 + 375299968947541 ...,\nM: Model of arithmetic surface over Maximal Equation Order with...,\nF: (235 + O(2^50))*$.1^6 + (95*2 + O(2^51))*$.1^5 - (115 + O(2^...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nreduction_points(\nL: [ $.1 + 521485131741554*L.1^3 - 125762456916739*L.1^2 + 1237...,\nM: Model of arithmetic surface over Maximal Equation Order with...,\nF: (235 + O(2^50))*$.1^6 + (95*2 + O(2^51))*$.1^5 - (115 + O(2^...,\nip: Mapping from: FldNum: K to FldPad:",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 3043, in height_matrix_cyclotomic\n    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2661, in away_heights_general\n    out = magma(query)\n          ^^^^^^^^^^^^\n  File \"/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py\", line 554, in eval\n    raise RuntimeError(\"Error evaluating Magma code.\\nIN:%s\\nOUT:%s\" % (x, ans))\nRuntimeError: Error evaluating Magma code.\nIN:print \"<<BEGIN>>\";\n_nlines := 0;\n_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(235*x^6 + 190*x^5 - 115*x^4 + 10*x^3 + 105*x^2 + 10*x - 5, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2>, elt<J | x^2 - 1/3*x - 1/3, -100/9*x - 25/9, 2> : lambda := 2, mu := -4);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2>, elt<J | x^2 - 2*x - 2, 100*x + 75, 2> : lambda := 2, mu := 4);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 - 2*x - 2, 100*x + 75, 2>, elt<J | x^2 - 2*x - 2, -100*x - 75, 2> : lambda := 4, mu := 5);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; _nlines +:= 1; end for;\nprintf \"<<END %o>>\\n\", _nlines;\nOUT:<<BEGIN>>\nWARNING: Extending the base field to Number Field with defining polynomial x^4 + x + 1 over the Rational Field\n\nLocalIntersectionData(\nP: (x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2),\nQ: (x^2 - 1/3*x - 1/3, -100/9*x - 25/9, 2)\n)\nfinite_intersection(\nP: (x^2 - 1/3*x - 1/3, 100/9*x + 25/9, 2),\nQ: (x^2 - 1/3*x - 1/3, -100/9*x - 25/9, 2),\nC: Hyperelliptic Curve defined by y^2 = 235*x^6 + 190*x^5 - 115...,\nlambda: 2,\nmu: -4,\npot_irreg_primes: [ 2, 5, 43 ],\nlocal_prec: 50\n)\nint_with_special_fiber(\nL: [ $.1^2 + (375299968947541 + O(2^50))*$.1 + 375299968947541 ...,\nM: Model of arithmetic surface over Maximal Equation Order with...,\nF: (235 + O(2^50))*$.1^6 + (95*2 + O(2^51))*$.1^5 - (115 + O(2^...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nreduction_points(\nL: [ $.1 + 521485131741554*L.1^3 - 125762456916739*L.1^2 + 1237...,\nM: Model of arithmetic surface over Maximal Equation Order with...,\nF: (235 + O(2^50))*$.1^6 + (95*2 + O(2^51))*$.1^5 - (115 + O(2^...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nmy_point_on_regular_model(\nx1: -521485131741554*L.1^3 + 125762456916739*L.1^2 - 12372796437...,\ny1: -102229712535112*L.1^3 - 41289248557364*L.1^2 - 749255211483...,\nM: Model of arithmetic surface over Maximal Equation Order with...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...,\noriginal: true,\nFF: (235 + O(2^50))*$.1^6 + (95*2 + O(2^51))*$.1^5 - (115 + O(2^...\n)\nPointOnRegularModel(\nmodel: Model of arithmetic surface over Maximal Equation Order with...,\npt: (1678*L.1^3 + 4867*L.1^2 + 3013*L.1 - 1472 + O(2^14) : 440*L...\n)\nextend_res(\nres: Mapping from: Maximal Equation Order with defining polynomia...,\nK: K,\nL: Unramified extension defined by the polynomial x^4 + x + 1 +...,\nPL: 0,\n_L:  Composition of Mapping from: FldNum: K to FldPad: L given b...\n)\nIn file \"/usr/share/magma/package/Geometry/Crv/RegModel/interface.m\", line 420, column 7:\n>>       assert exists(a){a: a in auts | a(gl) eq gl1};\n         ^\nRuntime error in assert: Assertion failed\n",
+ "finished": "2026-12-17T07:56:53+00:00"
+}

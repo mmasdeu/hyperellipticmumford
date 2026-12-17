@@ -1,0 +1,182 @@
+{
+ "id": "N154-4_p11",
+ "case": {
+  "id": "N154-4_p11",
+  "label": "N154-4",
+  "source": "genus2curves.txt (curve 978): conductor 154^2, discriminant 2519580515685646336, hash 1436848246279983210; not in the LMFDB snapshot",
+  "p": 11,
+  "N": 154,
+  "conductor": 23716,
+  "genus": 2,
+  "eqn": [
+   [
+    -48,
+    40,
+    -39,
+    34,
+    -48,
+    -13,
+    -1
+   ],
+   [
+    0,
+    0,
+    1,
+    1
+   ]
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 0,
+  "mw_rank_proved": false,
+  "analytic_rank": 0,
+  "analytic_rank_proved": false,
+  "torsion_order": 2,
+  "tamagawa_product": 20,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "2": [
+    1,
+    -2,
+    1
+   ],
+   "7": [
+    1,
+    -2,
+    1
+   ],
+   "11": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "2": 1,
+   "7": 1,
+   "11": 20
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 256,
+   "200": 6350
+  },
+  "run_200": true
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 16,
+  "ramification_index": 1,
+  "m": 16,
+  "L_series_moments": 16,
+  "vanishing_order_per_factor": 1,
+  "total_vanishing_order": 2
+ },
+ "started": "2026-12-16T11:41:03+00:00",
+ "timings": {
+  "model": 0.83,
+  "modular_symbols": 3.46,
+  "L_series": 134.7
+ },
+ "status": "timeout",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "8d0316e8929a04df620265bafbd61577b7f9a59741a173b6704ad61b35779ef1",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   -192,
+   160,
+   -156,
+   136,
+   -191,
+   -50,
+   -3
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   -192,
+   160,
+   -156,
+   136,
+   -191,
+   -50,
+   -3
+  ],
+  "roots_over_Qp2": 6,
+  "field": "base Q_{p^2}, Cp = Q_{p^2}(sqrt(-p))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 28 for Gamma_0(154) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   5,
+   13,
+   17,
+   19
+  ],
+  "hecke_polynomial_T2": "x^2 - 2*x + 1"
+ },
+ "L_series": {
+  "aux_prime_q": 3,
+  "working_moments": 18,
+  "coefficient_field": "x^2 - 6*x - 11",
+  "alpha_trace": "6",
+  "alpha_norm": "-11",
+  "phi_first_value": "1",
+  "La_coefficients": [
+   {
+    "str": "O(11^16)",
+    "valuation": null,
+    "precision_absolute": 16,
+    "precision_relative": 0
+   },
+   {
+    "str": "9 + 2*11^2 + 5*11^3 + 7*11^4 + 4*11^5 + 11^6 + 10*11^7 + 6*11^8 + 4*11^9 + 8*11^10 + 5*11^11 + 10*11^13 + O(11^14)",
+    "valuation": 0,
+    "precision_absolute": 14,
+    "precision_relative": 14
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(11^16)",
+    "valuation": null,
+    "precision_absolute": 16,
+    "precision_relative": 0
+   },
+   {
+    "str": "6 + 11 + 6*11^2 + 3*11^3 + 4*11^4 + 4*11^5 + 2*11^6 + 6*11^7 + 2*11^8 + 6*11^9 + 7*11^10 + 4*11^11 + 4*11^12 + 9*11^13 + O(11^14)",
+    "valuation": 0,
+    "precision_absolute": 14,
+    "precision_relative": 14
+   }
+  ],
+  "leading_T": {
+   "str": "9 + 10*11 + 6*11^2 + 2*11^3 + 7*11^4 + 5*11^6 + 6*11^7 + 11^8 + 4*11^9 + 4*11^10 + 3*11^11 + 11^12 + 5*11^13 + O(11^14)",
+   "valuation": 0,
+   "precision_absolute": 14,
+   "precision_relative": 14
+  },
+  "lower_coefficients_vanish": true
+ },
+ "reason": "killed after 8h"
+}

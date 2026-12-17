@@ -12,16 +12,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const table = document.querySelector('table.list');
   if (!table) return;
   const rows = () => Array.from(table.tBodies[0].rows);
-  const q = document.getElementById('q'), rk = document.getElementById('rank');
+  const q = document.getElementById('q'), rk = document.getElementById('rank'), src = document.getElementById('src');
   function filter() {
     const s = (q.value || '').toLowerCase();
     rows().forEach(r => {
-      const ok = (!s || r.textContent.toLowerCase().includes(s)) &&
-                 (!rk.value || r.dataset.rank === rk.value);
+      const ok = (!s || r.textContent.toLowerCase().includes(s) || r.dataset.source.toLowerCase().includes(s)) &&
+                 (!rk.value || r.dataset.rank === rk.value) &&
+                 (!src || !src.value || r.dataset.source === src.value);
       r.style.display = ok ? '' : 'none';
     });
   }
-  [q, rk].forEach(el => el && el.addEventListener('input', filter));
+  [q, rk, src].forEach(el => el && el.addEventListener('input', filter));
   table.querySelectorAll('th').forEach((th, i) => th.addEventListener('click', () => {
     const asc = !th.classList.contains('sorted-asc');
     table.querySelectorAll('th').forEach(h => h.classList.remove('sorted-asc', 'sorted-desc'));

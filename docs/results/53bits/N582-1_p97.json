@@ -1,0 +1,497 @@
+{
+ "id": "N582-1_p97",
+ "case": {
+  "id": "N582-1_p97",
+  "label": "N582-1",
+  "source": "genus2curves.txt (curve 698): conductor 582^2, discriminant 103686809059584, hash 522781952832448282; not in the LMFDB snapshot",
+  "p": 97,
+  "N": 582,
+  "conductor": 338724,
+  "genus": 2,
+  "eqn": [
+   [
+    4,
+    -18,
+    9,
+    28,
+    -9,
+    -6
+   ],
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 2,
+  "mw_rank_proved": true,
+  "analytic_rank": 2,
+  "analytic_rank_proved": false,
+  "torsion_order": 4,
+  "tamagawa_product": 304,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "2": [
+    1,
+    2,
+    1
+   ],
+   "3": [
+    1,
+    -2,
+    1
+   ],
+   "97": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "2": 4,
+   "3": 76,
+   "97": 1
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 1371,
+   "200": 22054
+  },
+  "run_200": false,
+  "generators": [
+   [
+    [
+     "1",
+     "-2",
+     "1"
+    ],
+    [
+     "5",
+     "-11"
+    ]
+   ],
+   [
+    [
+     "5/4",
+     "-51/20",
+     "1"
+    ],
+    [
+     "-6",
+     "186/25"
+    ]
+   ]
+  ],
+  "generators_index": 6,
+  "generators_on_model_F": true,
+  "generators_note": "Magma MordellWeilGroupGenus2 on the model y^2 = F of the run (first multiple of each generator without points at infinity)"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 9,
+  "ramification_index": 4,
+  "m": 36,
+  "L_series_moments": 9,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
+ },
+ "started": "2026-12-17T02:51:15+00:00",
+ "timings": {
+  "model": 1.08,
+  "modular_symbols": 118.82,
+  "L_series": 1988.35,
+  "schottky": 359.29,
+  "regulator": 108.22,
+  "comparison": 0
+ },
+ "status": "match_up_to_rational",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   16,
+   -72,
+   37,
+   114,
+   -35,
+   -24
+  ],
+  "substitution": "x -> 0 + 1/x, y -> y/x^3",
+  "content_square_removed": 1,
+  "F": [
+   0,
+   -24,
+   -35,
+   114,
+   37,
+   -72,
+   16
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 102 for Gamma_0(582) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   5,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2 + 2*x + 1"
+ },
+ "L_series": {
+  "aux_prime_q": 5,
+  "working_moments": 10,
+  "coefficient_field": "x^2 + 10*x + 20",
+  "alpha_trace": "-10",
+  "alpha_norm": "20",
+  "phi_first_value": "0",
+  "La_coefficients": [
+   {
+    "str": "O(97^9)",
+    "valuation": null,
+    "precision_absolute": 9,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(97^8)",
+    "valuation": null,
+    "precision_absolute": 8,
+    "precision_relative": 0
+   },
+   {
+    "str": "45 + 63*97 + 36*97^2 + 89*97^3 + 33*97^4 + 72*97^5 + 48*97^6 + O(97^7)",
+    "valuation": 0,
+    "precision_absolute": 7,
+    "precision_relative": 7
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(97^9)",
+    "valuation": null,
+    "precision_absolute": 9,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(97^8)",
+    "valuation": null,
+    "precision_absolute": 8,
+    "precision_relative": 0
+   },
+   {
+    "str": "57 + 7*97 + 38*97^2 + 34*97^3 + 43*97^4 + 12*97^5 + 7*97^6 + O(97^7)",
+    "valuation": 0,
+    "precision_absolute": 7,
+    "precision_relative": 7
+   }
+  ],
+  "leading_T": {
+   "str": "33 + 68*97 + 49*97^2 + 28*97^3 + 61*97^4 + 68*97^5 + 88*97^6 + O(97^7)",
+   "valuation": 0,
+   "precision_absolute": 7,
+   "precision_relative": 7
+  },
+  "lower_coefficients_vanish": true
+ },
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "50*v^4 + 57*v^8 + 11*v^12 + 21*v^16 + 5*v^20 + 38*v^24 + 77*v^28 + 78*v^32 + 55*v^36 + O(v^40)",
+     "valuation": 4,
+     "precision_absolute": 40,
+     "precision_relative": 36
+    },
+    {
+     "str": "88 + 50*v^4 + 83*v^8 + 69*v^12 + 18*v^16 + 91*v^20 + 60*v^24 + 50*v^28 + 29*v^32 + O(v^36)",
+     "valuation": 0,
+     "precision_absolute": 36,
+     "precision_relative": 36
+    }
+   ],
+   [
+    {
+     "str": "88 + 50*v^4 + 83*v^8 + 69*v^12 + 18*v^16 + 91*v^20 + 60*v^24 + 50*v^28 + 29*v^32 + O(v^36)",
+     "valuation": 0,
+     "precision_absolute": 36,
+     "precision_relative": 36
+    },
+    {
+     "str": "16*v^4 + 81*v^8 + 70*v^12 + 36*v^16 + 5*v^20 + 47*v^24 + 82*v^28 + 39*v^32 + 55*v^36 + O(v^40)",
+     "valuation": 4,
+     "precision_absolute": 40,
+     "precision_relative": 36
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     36,
+     36,
+     36,
+     36
+    ]
+   ],
+   "best_relative_precisions": [
+    36,
+    36,
+    36,
+    36
+   ]
+  },
+  "matrix": [
+   [
+    {
+     "str": "20*v^4 + 60*v^8 + 45*v^12 + 3*v^16 + 22*v^20 + 29*v^24 + 71*v^28 + 36*v^32 + O(v^36)",
+     "valuation": 4,
+     "precision_absolute": 36,
+     "precision_relative": 32
+    },
+    {
+     "str": "84*v^4 + 37*v^8 + 61*v^12 + 65*v^16 + 56*v^20 + 63*v^24 + 6*v^28 + 23*v^32 + O(v^36)",
+     "valuation": 4,
+     "precision_absolute": 36,
+     "precision_relative": 32
+    }
+   ],
+   [
+    {
+     "str": "84*v^4 + 37*v^8 + 61*v^12 + 65*v^16 + 56*v^20 + 63*v^24 + 6*v^28 + 23*v^32 + O(v^36)",
+     "valuation": 4,
+     "precision_absolute": 36,
+     "precision_relative": 32
+    },
+    {
+     "str": "33*v^4 + 24*v^8 + 81*v^12 + 36*v^16 + 64*v^20 + 64*v^24 + 66*v^28 + 13*v^32 + O(v^36)",
+     "valuation": 4,
+     "precision_absolute": 36,
+     "precision_relative": 32
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "6*v^8 + 93*v^12 + 48*v^16 + 31*v^20 + 24*v^24 + 75*v^28 + 74*v^32 + 6*v^36 + O(v^40)",
+   "valuation": 8,
+   "precision_absolute": 40,
+   "precision_relative": 32
+  }
+ },
+ "regulator": {
+  "value": {
+   "str": "58*97^2 + 89*97^3 + 52*97^4 + 82*97^5 + 34*97^6 + 68*97^7 + 8*97^8 + 6*97^9 + 37*97^10 + 21*97^11 + 96*97^12 + 70*97^13 + 74*97^14 + 54*97^15 + 83*97^16 + 25*97^17 + 50*97^18 + 92*97^19 + 19*97^20 + 78*97^21 + 86*97^22 + O(97^23)",
+   "valuation": 2,
+   "precision_absolute": 23,
+   "precision_relative": 21
+  },
+  "height_matrix": [
+   [
+    {
+     "str": "5*97 + 57*97^2 + 73*97^3 + 65*97^4 + 4*97^5 + 89*97^6 + 49*97^7 + 57*97^8 + 9*97^9 + 83*97^10 + 11*97^11 + 26*97^12 + 28*97^13 + 74*97^14 + 9*97^15 + 37*97^16 + 20*97^17 + 23*97^18 + 12*97^19 + 71*97^20 + 12*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    },
+    {
+     "str": "87*97 + 47*97^2 + 49*97^3 + 23*97^4 + 28*97^5 + 20*97^6 + 9*97^7 + 22*97^8 + 47*97^9 + 77*97^10 + 16*97^11 + 27*97^12 + 86*97^13 + 51*97^14 + 12*97^15 + 93*97^16 + 44*97^17 + 8*97^18 + 68*97^19 + 32*97^20 + 42*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    }
+   ],
+   [
+    {
+     "str": "87*97 + 47*97^2 + 49*97^3 + 23*97^4 + 28*97^5 + 20*97^6 + 9*97^7 + 22*97^8 + 47*97^9 + 77*97^10 + 16*97^11 + 27*97^12 + 86*97^13 + 51*97^14 + 12*97^15 + 93*97^16 + 44*97^17 + 8*97^18 + 68*97^19 + 32*97^20 + 42*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    },
+    {
+     "str": "69*97 + 54*97^2 + 21*97^3 + 86*97^4 + 52*97^5 + 12*97^6 + 29*97^7 + 41*97^8 + 88*97^9 + 78*97^10 + 62*97^11 + 19*97^12 + 14*97^13 + 53*97^14 + 25*97^15 + 70*97^16 + 32*97^17 + 69*97^18 + 29*97^19 + 12*97^20 + 14*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    }
+   ]
+  ],
+  "generators": [
+   [
+    "x^2 - 2*x + 1",
+    "-11*x + 5"
+   ],
+   [
+    "x^2 - 51/20*x + 5/4",
+    "186/25*x - 6"
+   ]
+  ],
+  "index": 6,
+  "auxiliary_fibres": [
+   [
+    2,
+    -2
+   ],
+   [
+    3,
+    -3
+   ]
+  ],
+  "local_heights": {
+   "0,0": {
+    "at_p": {
+     "str": "22*97 + 76*97^2 + 52*97^3 + 90*97^4 + 43*97^5 + 60*97^6 + 82*97^7 + 56*97^8 + 87*97^9 + 81*97^10 + 54*97^11 + 84*97^12 + 65*97^13 + 77*97^14 + 84*97^16 + 40*97^17 + 80*97^18 + 45*97^19 + 70*97^20 + 68*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    },
+    "away": {
+     "str": "70*97 + 60*97^2 + 67*97^3 + 37*97^4 + 48*97^5 + 44*97^6 + 61*97^7 + 79*97^8 + 96*97^9 + 28*97^10 + 30*97^11 + 83*97^12 + 2*97^13 + 42*97^14 + 86*97^15 + 72*97^16 + 35*97^17 + 90*97^18 + 38*97^19 + 52*97^20 + 15*97^21 + 82*97^22 + 59*97^23 + 33*97^24 + 25*97^25 + 40*97^26 + 74*97^27 + 86*97^28 + 73*97^29 + 63*97^30 + 31*97^31 + 27*97^32 + 34*97^33 + 46*97^34 + 59*97^35 + 50*97^36 + 79*97^37 + 8*97^38 + 82*97^39 + 18*97^40 + 75*97^41 + 71*97^42 + 46*97^43 + 34*97^44 + 36*97^45 + 95*97^46 + 44*97^47 + 71*97^48 + 57*97^49 + 70*97^50 + 78*97^51 + 29*97^52 + 88*97^53 + 20*97^54 + 2*97^55 + 63*97^56 + 93*97^57 + 21*97^58 + 42*97^59 + 29*97^60 + 10*97^61 + 8*97^62 + 37*97^63 + 43*97^64 + 6*97^65 + 19*97^66 + 62*97^67 + 62*97^68 + 22*97^69 + 69*97^70 + 82*97^71 + 75*97^72 + 81*97^73 + 81*97^74 + 20*97^75 + 36*97^76 + 67*97^77 + 15*97^78 + 19*97^79 + 27*97^80 + 96*97^81 + 26*97^82 + 14*97^83 + 84*97^84 + 40*97^85 + 66*97^86 + 49*97^87 + O(97^88)",
+     "valuation": 1,
+     "precision_absolute": 88,
+     "precision_relative": 87
+    }
+   },
+   "0,1": {
+    "at_p": {
+     "str": "64*97 + 30*97^2 + 25*97^3 + 49*97^4 + 35*97^5 + 29*97^6 + 5*97^7 + 10*97^8 + 4*97^9 + 81*97^10 + 18*97^11 + 28*97^12 + 64*97^13 + 10*97^14 + 36*97^15 + 21*97^16 + 58*97^17 + 52*97^18 + 27*97^19 + 40*97^20 + 47*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    },
+    "away": {
+     "str": "23*97 + 17*97^2 + 24*97^3 + 71*97^4 + 89*97^5 + 87*97^6 + 3*97^7 + 12*97^8 + 43*97^9 + 93*97^10 + 94*97^11 + 95*97^12 + 21*97^13 + 41*97^14 + 73*97^15 + 71*97^16 + 83*97^17 + 52*97^18 + 40*97^19 + 89*97^20 + 91*97^21 + 55*97^22 + 53*97^23 + 9*97^24 + 66*97^25 + 30*97^26 + 35*97^27 + 82*97^28 + 13*97^29 + 10*97^30 + 43*97^31 + 51*97^32 + 81*97^33 + 3*97^34 + 65*97^35 + 72*97^36 + 18*97^37 + 37*97^38 + 63*97^39 + 8*97^40 + 12*97^41 + 59*97^42 + 53*97^43 + 76*97^44 + 37*97^45 + 70*97^46 + 21*97^47 + 41*97^48 + 29*97^49 + 41*97^50 + 54*97^51 + 39*97^52 + 69*97^53 + 38*97^54 + 24*97^55 + 13*97^56 + 61*97^57 + 61*97^58 + 75*97^59 + 40*97^60 + 8*97^61 + 74*97^62 + 67*97^63 + 68*97^64 + 69*97^65 + 69*97^66 + 69*97^67 + 72*97^68 + 96*97^69 + 31*97^70 + 15*97^71 + 46*97^72 + 86*97^73 + 77*97^74 + 10*97^75 + 2*97^76 + 29*97^77 + 93*97^78 + 82*97^79 + 63*97^80 + 97^81 + 79*97^82 + 11*97^83 + 36*97^84 + 51*97^85 + 17*97^86 + 21*97^87 + O(97^88)",
+     "valuation": 1,
+     "precision_absolute": 88,
+     "precision_relative": 87
+    }
+   },
+   "1,1": {
+    "at_p": {
+     "str": "29*97 + 31*97^2 + 17*97^3 + 68*97^4 + 69*97^5 + 84*97^6 + 74*97^7 + 96*97^8 + 70*97^9 + 95*97^10 + 10*97^11 + 62*97^12 + 17*97^13 + 70*97^14 + 14*97^15 + 18*97^16 + 41*97^17 + 90*97^18 + 37*97^19 + 77*97^20 + 15*97^21 + O(97^22)",
+     "valuation": 1,
+     "precision_absolute": 22,
+     "precision_relative": 21
+    },
+    "away": {
+     "str": "96*97 + 10*97^2 + 58*97^3 + 39*97^4 + 71*97^5 + 96*97^6 + 89*97^7 + 55*97^8 + 34*97^9 + 19*97^10 + 23*97^11 + 15*97^12 + 65*97^13 + 70*97^14 + 56*97^15 + 8*97^16 + 23*97^17 + 34*97^18 + 29*97^19 + 7*97^20 + 67*97^21 + 92*97^22 + 79*97^23 + 79*97^24 + 68*97^25 + 53*97^26 + 50*97^27 + 22*97^28 + 6*97^29 + 71*97^30 + 32*97^31 + 74*97^32 + 4*97^33 + 4*97^34 + 23*97^35 + 2*97^36 + 6*97^37 + 57*97^38 + 61*97^39 + 21*97^40 + 10*97^41 + 37*97^42 + 2*97^43 + 5*97^44 + 40*97^45 + 46*97^46 + 87*97^47 + 55*97^48 + 50*97^49 + 73*97^50 + 83*97^51 + 22*97^52 + 96*97^53 + 24*97^54 + 65*97^55 + 2*97^56 + 5*97^57 + 31*97^58 + 33*97^59 + 35*97^60 + 15*97^61 + 2*97^62 + 86*97^63 + 92*97^64 + 33*97^65 + 94*97^66 + 47*97^67 + 32*97^68 + 8*97^69 + 81*97^70 + 58*97^71 + 92*97^72 + 72*97^73 + 88*97^74 + 26*97^75 + 61*97^76 + 56*97^77 + 79*97^78 + 74*97^79 + 49*97^80 + 61*97^81 + 51*97^82 + 2*97^83 + 12*97^84 + 38*97^85 + 80*97^86 + 44*97^87 + O(97^88)",
+     "valuation": 1,
+     "precision_absolute": 88,
+     "precision_relative": 87
+    }
+   }
+  },
+  "away_intersection_data": [
+   [
+    "0",
+    "2",
+    "0",
+    "1"
+   ],
+   [
+    "0",
+    "3",
+    "-4/19",
+    "1"
+   ],
+   [
+    "1",
+    "2",
+    "5",
+    "1"
+   ],
+   [
+    "1",
+    "3",
+    "-46/19",
+    "1"
+   ],
+   [
+    "2",
+    "2",
+    "13/2",
+    "1"
+   ],
+   [
+    "2",
+    "3",
+    "-51/38",
+    "1"
+   ],
+   [
+    "2",
+    "5",
+    "1",
+    "1"
+   ],
+   [
+    "2",
+    "23",
+    "-1",
+    "1"
+   ],
+   [
+    "2",
+    "179",
+    "-1",
+    "1"
+   ]
+  ],
+  "away_method": "Magma LocalIntersectionData"
+ },
+ "comparison": {
+  "leading_s": {
+   "str": "33*97^4 + 2*97^5 + 55*97^6 + 39*97^7 + 13*97^8 + 56*97^9 + 41*97^10 + O(97^11)",
+   "valuation": 4,
+   "precision_absolute": 11,
+   "precision_relative": 7
+  },
+  "arithmetic": {
+   "str": "16*97^4 + 72*97^5 + 34*97^6 + 14*97^7 + 45*97^8 + 34*97^9 + 62*97^10 + 76*97^11 + O(97^12)",
+   "valuation": 4,
+   "precision_absolute": 12,
+   "precision_relative": 8
+  },
+  "ratio": {
+   "str": "93 + 96*97 + 96*97^2 + 96*97^3 + 96*97^4 + 96*97^5 + 96*97^6 + O(97^7)",
+   "valuation": 0,
+   "precision_absolute": 7,
+   "precision_relative": 7
+  },
+  "L_invariant_descent_defect": 40,
+  "regulator_descent_defect": 23,
+  "ratio_rational": "-4",
+  "orientation_sign": 1,
+  "kummer_check": {
+   "date": "2026-12-17",
+   "corrections": [],
+   "note": "Magma's local terms agree with the Kummer-surface heights"
+  }
+ },
+ "agreement_digits": 7,
+ "finished": "2026-12-17T03:34:11+00:00"
+}
