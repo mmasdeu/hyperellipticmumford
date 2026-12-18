@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N855-7 — p-adic BSD</title>
+<link rel="stylesheet" href="../style.css">
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script src="../site.js"></script>
+</head><body>
+<header class="site"><div class="wrap"><a class="home" href="../index.html">p-adic BSD for hyperelliptic Jacobians</a>
+<nav><a href="../index.html">Cases</a><a href="../about.html">Method</a>
+<a href="https://github.com/mmasdeu/hyperellipticmumford">Code</a></nav></div></header>
+<main class="wrap">
+
+<p class="muted"><a href="../index.html">← all cases</a></p>
+<h1>N855-7</h1>
+
+<div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 = 30x^{6} + 90x^{5} + 33x^{4} - 21x^{2} + 3\)</td></tr><tr><th>LMFDB</th><td>genus2curves.txt (curve 1015): conductor 855^2, discriminant 17199993649102848000, hash 2119514514033891418; not in the LMFDB snapshot</td></tr><tr><th>conductor</th><td>731025 = 855²</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>newform level N</th><td>855</td></tr><tr><th>End⁰ over Q</th><td>None</td></tr><tr><th>Mordell–Weil rank</th><td>2 (proved)</td></tr><tr><th>analytic rank</th><td>2</td></tr><tr><th>torsion</th><td>2</td></tr><tr><th>Tamagawa product</th><td>2</td></tr><tr><th>analytic Ш</th><td>1</td></tr><tr><th>root number</th><td>None</td></tr><tr><th>Sato–Tate group</th><td>G_{3,3}</td></tr></table></div>
+<h2 id="p19">p = 19</h2><p class="muted">Computed at 53 bits only.</p><div class="card" id="N855-7_p19_53bits"><h3>53 bits <span class="badge bad">error</span></h3>
+<p class="muted">RuntimeError: Error evaluating Magma code.
+IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
+_nlines := 0;
+_&lt;X&gt; := PolynomialRing(Rationals());
+K := Rationals();
+_&lt;x&gt; := PolynomialRing(K);
+C := HyperellipticCurve(30*x^6 + 90*x^5 + 33*x^4 - 21*x^2 + 3, 0);
+J := Jacobian(C);
+S := LocalIntersectionData(elt&lt;J | x^2 + 3*x - 1, 24*x - 6, 2&gt;, elt&lt;J | x^2 + 3*x - 1, -24*x + 6, 2&gt; : lambda := -3, mu := 6);
+for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
+S := LocalIntersectionData(elt&lt;J | x^2 + 3*x - 1, 24*x - 6, 2&gt;, elt&lt;J | x^2 + x + 1, 6*x, 2&gt; : lambda := -3, mu := -5);
+for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
+S := LocalIntersectionData(elt&lt;J | x^2 + x + 1, 6*x, 2&gt;, elt&lt;J | x^2 + x + 1, -6*x, 2&gt; : lambda := -5, mu := 7);
+for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
+printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
+OUT:&lt;&lt;BEGIN&gt;&gt;
+WARNING: Extending the base field to Number Field with defining polynomial x^2 + x + 1 over the Rational Field
+Runtime error: Fibre blowups over number fields not yet implemented</p>
+<details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-N855-7_p19_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/N855-7_p19.json">Full result (JSON)</a></div><pre id="script-N855-7_p19_53bits" class="script"># Exceptional-zero p-adic BSD check for N855-7 at p = 19 (rank 2),
+# 53 bits, random seed 0. Run with:  sage this_file.sage
+#
+# Needs SageMath (10.6 was used) and Magma, with these on the Python path:
+#   hyperellipticmumford  https://github.com/mmasdeu/hyperellipticmumford  (commit aaea701)
+#   darmonpoints          https://github.com/mmasdeu/darmonpoints  (commit cdefe6fa58)
+# e.g.
+#   git clone https://github.com/mmasdeu/hyperellipticmumford.git &amp;&amp; git -C hyperellipticmumford checkout aaea701
+#   git clone https://github.com/mmasdeu/darmonpoints.git &amp;&amp; git -C darmonpoints checkout cdefe6fa58
+#   (cd darmonpoints &amp;&amp; sage -pip install -e .)
+#   PYTHONPATH=$PWD/hyperellipticmumford sage this_file.sage
+
+from discontinuous_groups import MumfordCurve_from_polynomial, height_matrix_cyclotomic
+from padic_bsd import (sextic_model, schottky_fields, newform_space, padic_L_leading_coefficient,
+                       robust_period_matrix, L_invariant_matrix, descend_to_Qp)
+
+set_random_seed(0)
+magma.eval(&quot;SetSeed(0);&quot;)
+
+# The curve y^2 + h(x) y = f(x) (LMFDB N855-7); coefficients from the constant term up
+f = [3, 0, -21, 0, 33, 90, 30]
+h = []
+p, N = 19, 855             # p || N, split purely toric reduction
+rank, tamagawa, sha, torsion = 2, 2, 1, 2
+bits = 53
+
+k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
+
+# Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
+F, _ = sextic_model(f, h)
+C = HyperellipticCurve(F)
+fields = schottky_fields(F, p, digits)
+base, Cp = fields[&#x27;base&#x27;], fields[&#x27;Cp&#x27;]
+m = fields[&#x27;e&#x27;] * digits                   # precision in units of the base uniformizer
+
+# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
+space, _ = newform_space(C, N, p)
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+
+# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
+X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
+X.initialize_groups(m)
+Q, _ = robust_period_matrix(X, m)
+Lambda, _ = descend_to_Qp(L_invariant_matrix(Q).determinant())
+
+# Schneider&#x27;s cyclotomic p-adic regulator of explicit points (u, v): the classes of
+# D - (deg u/2) D_oo, D the divisor u(x) = 0, y = v(x) on y^2 = F(x). Off the diagonal the
+# local heights pair D_i - C_{s_i} with D_j - C_{s_j} (C_s the fibre over x = s); on it,
+# D_i is paired with its image (u, -v) under the hyperelliptic involution, which
+# represents -P_i: h(P_i, P_i) = -h(P_i, iota P_i).
+R.&lt;x&gt; = QQ[]
+gens = [(R([&#x27;-1&#x27;, &#x27;3&#x27;, &#x27;1&#x27;]), R([&#x27;-6&#x27;, &#x27;24&#x27;])), (R([&#x27;1&#x27;, &#x27;1&#x27;, &#x27;1&#x27;]), R([&#x27;0&#x27;, &#x27;6&#x27;]))]
+two_model = None                           # heights away from p by Magma
+H, _ = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
+reg, _ = descend_to_Qp(H.determinant() / 1^2)
+
+# Both sides of the formula, in Q_p
+K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
+left = K(lead_T) * K(1 + p).log()^(2*k)
+right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
+
+print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
+print(&quot;ratio =&quot;, left / right)
+</pre></details>
+<details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(30x^{6} + 90x^{5} + 33x^{4} - 21x^{2} + 3\)</td></tr><tr><th>change of variables</th><td>none</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
+<details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>53</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>p_adic_digits</th><td>13</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>52</td></tr><tr><th>L_series_moments</th><td>13</td></tr><tr><th>vanishing_order_per_factor</th><td>2</td></tr><tr><th>total_vanishing_order</th><td>4</td></tr></table></details>
+<details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 124 for Gamma_0(855) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2 - 3</code></td></tr><tr><th>Frobenius primes used</th><td>[7, 11, 13, 17, 23]</td></tr><tr><th>coefficient field</th><td><code>x^2 - 3</code></td></tr><tr><th>Tr α, N α</th><td>0, -3</td></tr><tr><th>auxiliary prime q</th><td>2</td></tr><tr><th>working moments</th><td>14</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(19^13)</code> <span class="meta">(abs. prec. 13)</span><br>T^1: <code class="padic">O(19^12)</code> <span class="meta">(abs. prec. 12)</span><br>T^2: <code class="padic">3 + 9*19 + 17*19^2 + 5*19^3 + 17*19^4 + 3*19^5 + 7*19^6 + 5*19^8 + 12*19^9 + 3*19^10 + O(19^11)</code> <span class="meta">(val 0, abs. prec. 11)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(19^13)</code> <span class="meta">(abs. prec. 13)</span><br>T^1: <code class="padic">O(19^12)</code> <span class="meta">(abs. prec. 12)</span><br>T^2: <code class="padic">15 + 15*19^2 + 3*19^3 + 8*19^4 + 11*19^5 + 17*19^6 + 9*19^7 + 5*19^8 + 6*19^9 + 11*19^10 + O(19^11)</code> <span class="meta">(val 0, abs. prec. 11)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">18 + 18*19 + 11*19^2 + 4*19^3 + 17*19^4 + 2*19^5 + 13*19^6 + 2*19^7 + 12*19^8 + 8*19^9 + 9*19^10 + O(19^11)</code> <span class="meta">(val 0, abs. prec. 11)</span></td></tr></table></details>
+<details><summary>Schottky periods and L-invariant</summary><table class="kv"><tr><th>period matrix Q</th><td><table class="matrix"><tr><td><code class="padic">13*v^4 + 10*v^8 + 13*v^12 + 8*v^16 + 10*v^20 + 13*v^24 + 11*v^28 + 11*v^32 + 5*v^36 + 18*v^40 + 2*v^44 + 13*v^48 + 10*v^52 + O(v^56)</code> <span class="meta">(val 4, abs. prec. 56)</span></td><td><code class="padic">17 + 8*v^4 + 8*v^8 + 13*v^12 + 18*v^16 + 12*v^20 + 4*v^24 + 16*v^28 + 2*v^32 + 11*v^36 + 15*v^40 + 16*v^44 + v^48 + O(v^52)</code> <span class="meta">(val 0, abs. prec. 52)</span></td></tr><tr><td><code class="padic">17 + 8*v^4 + 8*v^8 + 13*v^12 + 18*v^16 + 12*v^20 + 4*v^24 + 16*v^28 + 2*v^32 + 11*v^36 + 15*v^40 + 16*v^44 + v^48 + O(v^52)</code> <span class="meta">(val 0, abs. prec. 52)</span></td><td><code class="padic">9*v^8 + 17*v^12 + 4*v^16 + 9*v^20 + 7*v^24 + 10*v^28 + 9*v^32 + 12*v^36 + 11*v^40 + 3*v^44 + 4*v^48 + 11*v^52 + 11*v^56 + O(v^60)</code> <span class="meta">(val 8, abs. prec. 60)</span></td></tr></table></td></tr><tr><th>base-point trials</th><td>1 (relative precisions [[52, 52, 52, 52]])</td></tr><tr><th>log Q · (ord Q)⁻¹</th><td><table class="matrix"><tr><td><code class="padic">10*v^4 + 6*v^8 + 9*v^12 + 4*v^16 + 16*v^20 + 18*v^24 + 5*v^28 + 4*v^32 + 13*v^36 + 7*v^40 + 4*v^44 + 15*v^48 + O(v^52)</code> <span class="meta">(val 4, abs. prec. 52)</span></td><td><code class="padic">14*v^4 + 17*v^8 + 16*v^12 + 10*v^16 + 17*v^20 + 16*v^28 + 4*v^32 + 5*v^36 + 4*v^40 + 14*v^44 + 3*v^48 + O(v^52)</code> <span class="meta">(val 4, abs. prec. 52)</span></td></tr><tr><td><code class="padic">9*v^4 + 14*v^8 + 12*v^12 + 14*v^20 + 18*v^24 + 14*v^28 + 7*v^32 + 10*v^36 + 8*v^40 + 9*v^44 + 5*v^48 + O(v^52)</code> <span class="meta">(val 4, abs. prec. 52)</span></td><td><code class="padic">v^4 + 11*v^8 + 17*v^12 + 5*v^16 + 2*v^20 + 10*v^28 + 17*v^32 + 4*v^36 + 18*v^40 + 15*v^44 + 11*v^48 + O(v^52)</code> <span class="meta">(val 4, abs. prec. 52)</span></td></tr></table></td></tr><tr><th>L-invariant (determinant)</th><td><code class="padic">17*v^8 + 2*v^12 + 11*v^16 + 13*v^24 + 6*v^28 + 3*v^32 + 5*v^36 + 3*v^40 + 3*v^44 + 15*v^48 + 9*v^52 + O(v^56)</code> <span class="meta">(val 8, abs. prec. 56)</span></td></tr></table></details>
+<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.1 s</td></tr><tr><th>modular_symbols</th><td>5 min 48 s</td></tr><tr><th>L_series</th><td>17 min 34 s</td></tr><tr><th>schottky</th><td>1 min 35 s</td></tr><tr><th>regulator</th><td>0.7 s</td></tr><tr><th>total</th><td>24 min 59 s</td></tr></table></details>
+<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac</code></td></tr><tr><th>started</th><td>2026-12-18T00:54:12+00:00</td></tr><tr><th>finished</th><td>2026-12-18T01:19:11+00:00</td></tr></table></details>
+<details><summary>Traceback</summary><pre>Traceback (most recent call last):
+  File &quot;/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py&quot;, line 262, in run
+    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 3043, in height_matrix_cyclotomic
+    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 2661, in away_heights_general
+    out = magma(query)
+          ^^^^^^^^^^^^
+  File &quot;/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py&quot;, line 554, in eval
+    raise RuntimeError(&quot;Error evaluating Magma code.\nIN:%s\nOUT:%s&quot; % (x, ans))
+RuntimeError: Error evaluating Magma code.
+IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
+_nlines := 0;
+_&lt;X&gt; := PolynomialRing(Rationals());
+K := Rationals();
+_&lt;x&gt; := PolynomialRing(K);
+C := HyperellipticCurve(30*x^6 + 90*x^5 + 33*x^4 - 21*x^2 + 3, 0);
+J := Jacobian(C);
+S := LocalIntersectionData(elt&lt;J | x^2 + 3*x - 1, 24*x - 6, 2&gt;, elt&lt;J | x^2 + 3*x - 1, -24*x + 6, 2&gt; : lambda := -3, mu := 6);
+for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
+S := LocalIntersectionData(elt&lt;J | x^2 + 3*x - 1, 24*x - 6, 2&gt;, elt&lt;J | x^2 + x + 1, 6*x, 2&gt; : lambda := -3, mu := -5);
+for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
+S := LocalIntersectionData(elt&lt;J | x^2 + x + 1, 6*x, 2&gt;, elt&lt;J | x^2 + x + 1, -6*x, 2&gt; : lambda := -5, mu := 7);
+for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
+printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
+OUT:&lt;&lt;BEGIN&gt;&gt;
+WARNING: Extending the base field to Number Field with defining polynomial x^2 + x + 1 over the Rational Field
+Runtime error: Fibre blowups over number fields not yet implemented
+</pre></details>
+</div>
+
+<footer>Generated 2026-12-18 08:20 UTC from the survey databases.
+Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
+</main></body></html>

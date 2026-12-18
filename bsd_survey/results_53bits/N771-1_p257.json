@@ -1,0 +1,216 @@
+{
+ "id": "N771-1_p257",
+ "case": {
+  "id": "N771-1_p257",
+  "label": "N771-1",
+  "source": "genus2curves.txt (curve 538): conductor 771^2, discriminant 2843192875329, hash 1160532125644031759; not in the LMFDB snapshot",
+  "p": 257,
+  "N": 771,
+  "conductor": 594441,
+  "genus": 2,
+  "eqn": [
+   [
+    1,
+    -12,
+    20,
+    43,
+    -6,
+    -23,
+    -5
+   ],
+   [
+    1,
+    0,
+    1,
+    1
+   ]
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 2,
+  "mw_rank_proved": true,
+  "analytic_rank": 2,
+  "analytic_rank_proved": false,
+  "torsion_order": 1,
+  "tamagawa_product": 64,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "3": [
+    1,
+    -2,
+    1
+   ],
+   "257": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "3": 64,
+   "257": 1
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 16422,
+   "200": 107843
+  },
+  "run_200": false,
+  "generators": [
+   [
+    [
+     "1/5",
+     "12/5",
+     "1"
+    ],
+    [
+     "-108/25",
+     "-351/25"
+    ]
+   ],
+   [
+    [
+     "-1",
+     "3",
+     "1"
+    ],
+    [
+     "3",
+     "-15"
+    ]
+   ]
+  ],
+  "generators_index": 1,
+  "generators_on_model_F": true,
+  "generators_note": "Magma MordellWeilGroupGenus2 on the model y^2 = F of the run (first multiple of each generator without points at infinity)"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 7,
+  "ramification_index": 4,
+  "m": 28,
+  "L_series_moments": 7,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
+ },
+ "started": "2026-12-17T17:02:58+00:00",
+ "timings": {
+  "model": 1.26,
+  "modular_symbols": 35.82,
+  "L_series": 5511.57
+ },
+ "status": "timeout",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   5,
+   -48,
+   82,
+   174,
+   -23,
+   -90,
+   -19
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   5,
+   -48,
+   82,
+   174,
+   -23,
+   -90,
+   -19
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 88 for Gamma_0(771) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   5,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2 - x - 1"
+ },
+ "L_series": {
+  "aux_prime_q": 2,
+  "working_moments": 8,
+  "coefficient_field": "x^2 - x - 1",
+  "alpha_trace": "1",
+  "alpha_norm": "-1",
+  "phi_first_value": "0",
+  "La_coefficients": [
+   {
+    "str": "O(257^7)",
+    "valuation": null,
+    "precision_absolute": 7,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(257^6)",
+    "valuation": null,
+    "precision_absolute": 6,
+    "precision_relative": 0
+   },
+   {
+    "str": "138 + 110*257 + 52*257^2 + 115*257^3 + 232*257^4 + O(257^5)",
+    "valuation": 0,
+    "precision_absolute": 5,
+    "precision_relative": 5
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(257^7)",
+    "valuation": null,
+    "precision_absolute": 7,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(257^6)",
+    "valuation": null,
+    "precision_absolute": 6,
+    "precision_relative": 0
+   },
+   {
+    "str": "102 + 39*257 + 225*257^2 + 115*257^3 + 19*257^4 + O(257^5)",
+    "valuation": 0,
+    "precision_absolute": 5,
+    "precision_relative": 5
+   }
+  ],
+  "leading_T": {
+   "str": "100 + 30*257 + 38*257^2 + 85*257^3 + 124*257^4 + O(257^5)",
+   "valuation": 0,
+   "precision_absolute": 5,
+   "precision_relative": 5
+  },
+  "lower_coefficients_vanish": true
+ },
+ "reason": "killed after 8h"
+}

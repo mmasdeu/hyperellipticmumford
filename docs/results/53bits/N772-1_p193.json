@@ -1,0 +1,299 @@
+{
+ "id": "N772-1_p193",
+ "case": {
+  "id": "N772-1_p193",
+  "label": "N772-1",
+  "source": "genus2curves.txt (curve 162): conductor 772^2, discriminant 610287616, hash 1858518000470414786; not in the LMFDB snapshot",
+  "p": 193,
+  "N": 772,
+  "conductor": 595984,
+  "genus": 2,
+  "eqn": [
+   [
+    -1,
+    2,
+    4,
+    4,
+    5,
+    2,
+    1
+   ],
+   []
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 2,
+  "mw_rank_proved": true,
+  "analytic_rank": 2,
+  "analytic_rank_proved": false,
+  "torsion_order": 1,
+  "tamagawa_product": 1,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha c_2",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "2": [
+    1
+   ],
+   "193": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "2": null,
+   "193": 1
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi; unknown at 2. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 6566,
+   "200": 54105
+  },
+  "run_200": false,
+  "generators": [
+   [
+    [
+     "137/44",
+     "3/2",
+     "1"
+    ],
+    [
+     "105/88",
+     "4/11"
+    ]
+   ],
+   [
+    [
+     "5/2",
+     "1/2",
+     "1"
+    ],
+    [
+     "-7/4",
+     "-5/4"
+    ]
+   ]
+  ],
+  "generators_index": 8,
+  "generators_on_model_F": true,
+  "generators_note": "Magma MordellWeilGroupGenus2 on the model y^2 = F of the run (first multiple of each generator without points at infinity)"
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 7,
+  "ramification_index": 4,
+  "m": 28,
+  "L_series_moments": 7,
+  "vanishing_order_per_factor": 2,
+  "total_vanishing_order": 4
+ },
+ "started": "2026-12-17T17:16:26+00:00",
+ "timings": {
+  "model": 1.47,
+  "modular_symbols": 55.35,
+  "L_series": 4437.05,
+  "schottky": 10148.36,
+  "regulator": 1.05
+ },
+ "status": "error",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   -1,
+   2,
+   4,
+   4,
+   5,
+   2,
+   1
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   -1,
+   2,
+   4,
+   4,
+   5,
+   2,
+   1
+  ],
+  "roots_over_Qp2": 2,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 100 for Gamma_0(772) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   3,
+   5,
+   7,
+   11,
+   13
+  ],
+  "hecke_polynomial_T2": "x^2"
+ },
+ "L_series": {
+  "aux_prime_q": 3,
+  "working_moments": 8,
+  "coefficient_field": "x^2 - 5",
+  "alpha_trace": "0",
+  "alpha_norm": "-5",
+  "phi_first_value": "0",
+  "La_coefficients": [
+   {
+    "str": "O(193^7)",
+    "valuation": null,
+    "precision_absolute": 7,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(193^6)",
+    "valuation": null,
+    "precision_absolute": 6,
+    "precision_relative": 0
+   },
+   {
+    "str": "184 + 14*193 + 148*193^2 + 101*193^3 + 117*193^4 + O(193^5)",
+    "valuation": 0,
+    "precision_absolute": 5,
+    "precision_relative": 5
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(193^7)",
+    "valuation": null,
+    "precision_absolute": 7,
+    "precision_relative": 0
+   },
+   {
+    "str": "O(193^6)",
+    "valuation": null,
+    "precision_absolute": 6,
+    "precision_relative": 0
+   },
+   {
+    "str": "110 + 90*193 + 176*193^2 + 180*193^3 + 50*193^4 + O(193^5)",
+    "valuation": 0,
+    "precision_absolute": 5,
+    "precision_relative": 5
+   }
+  ],
+  "leading_T": {
+   "str": "183 + 4*193 + 142*193^2 + 113*193^3 + 175*193^4 + O(193^5)",
+   "valuation": 0,
+   "precision_absolute": 5,
+   "precision_relative": 5
+  },
+  "lower_coefficients_vanish": true
+ },
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "13*v^4 + 161*v^8 + 4*v^12 + 175*v^16 + 87*v^20 + 85*v^24 + 124*v^28 + O(v^32)",
+     "valuation": 4,
+     "precision_absolute": 32,
+     "precision_relative": 28
+    },
+    {
+     "str": "126 + 50*v^4 + 113*v^8 + 104*v^12 + 76*v^16 + 123*v^20 + 6*v^24 + O(v^28)",
+     "valuation": 0,
+     "precision_absolute": 28,
+     "precision_relative": 28
+    }
+   ],
+   [
+    {
+     "str": "126 + 50*v^4 + 113*v^8 + 104*v^12 + 76*v^16 + 123*v^20 + 6*v^24 + O(v^28)",
+     "valuation": 0,
+     "precision_absolute": 28,
+     "precision_relative": 28
+    },
+    {
+     "str": "164*v^4 + 176*v^8 + 57*v^12 + 50*v^16 + 29*v^20 + 77*v^24 + 128*v^28 + O(v^32)",
+     "valuation": 4,
+     "precision_absolute": 32,
+     "precision_relative": 28
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     28,
+     28,
+     28,
+     28
+    ]
+   ],
+   "best_relative_precisions": [
+    28,
+    28,
+    28,
+    28
+   ]
+  },
+  "matrix": [
+   [
+    {
+     "str": "83*v^4 + 24*v^8 + 66*v^12 + 88*v^20 + 162*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    },
+    {
+     "str": "48*v^4 + 88*v^8 + 172*v^12 + 153*v^16 + 17*v^20 + 158*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    }
+   ],
+   [
+    {
+     "str": "48*v^4 + 88*v^8 + 172*v^12 + 153*v^16 + 17*v^20 + 158*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    },
+    {
+     "str": "35*v^4 + 129*v^8 + 88*v^12 + 41*v^16 + 72*v^20 + 4*v^24 + O(v^28)",
+     "valuation": 4,
+     "precision_absolute": 28,
+     "precision_relative": 24
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "22*v^8 + 8*v^12 + 18*v^16 + 9*v^20 + 131*v^24 + 44*v^28 + O(v^32)",
+   "valuation": 8,
+   "precision_absolute": 32,
+   "precision_relative": 24
+  }
+ },
+ "error_stage": "regulator",
+ "error": "RuntimeError: Error evaluating Magma code.\nIN:print \"<<BEGIN>>\";\n_nlines := 0;\n_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(x^6 + 2*x^5 + 5*x^4 + 4*x^3 + 4*x^2 + 2*x - 1, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2>, elt<J | x^2 + 3/2*x + 137/44, -4/11*x - 105/88, 2> : lambda := -2, mu := 4);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2>, elt<J | x^2 + 1/2*x + 5/2, -5/4*x - 7/4, 2> : lambda := -2, mu := 3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 + 1/2*x + 5/2, -5/4*x - 7/4, 2>, elt<J | x^2 + 1/2*x + 5/2, 5/4*x + 7/4, 2> : lambda := 3, mu := -6);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; _nlines +:= 1; end for;\nprintf \"<<END %o>>\\n\", _nlines;\nOUT:<<BEGIN>>\n\nLocalIntersectionData(\nP: (x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2),\nQ: (x^2 + 3/2*x + 137/44, -4/11*x - 105/88, 2)\n)\nfinite_intersection(\nP: (x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2),\nQ: (x^2 + 3/2*x + 137/44, -4/11*x - 105/88, 2),\nC: C,\nlambda: -2,\nmu: 4,\npot_irreg_primes: [ 2, 193 ],\nlocal_prec: 50\n)\nhorizontal_intersection(\nL1: [ $.1 + 2 + O(2^51) ],\nL2: [ $.1 - 2^2 + O(2^52) ],\nF: $.1^6 + (2 + O(2^51))*$.1^5 + (5 + O(2^50))*$.1^4 + (2^2 + O...,\nM: Model of arithmetic surface over Integer Ring, regular at pr...,\nC: C,\nip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,\nexp: 1\n)\nhave_nonsingular_p_intersection(\nL1: [ $.1 + 2 + O(2^50) ],\nL2: [ $.1 - 2^2 + O(2^50) ],\nF: $.1^6 + (2 + O(2^51))*$.1^5 + (5 + O(2^50))*$.1^4 + (2^2 + O...,\nM: Model of arithmetic surface over Integer Ring, regular at pr...,\nC: C,\nip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,\nramified: false,\nforce_ground_field: false,\nexp: 1\n)\nsingular_intersection(\nL1: [ $.1 + 2 + O(2^50",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 3043, in height_matrix_cyclotomic\n    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2661, in away_heights_general\n    out = magma(query)\n          ^^^^^^^^^^^^\n  File \"/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py\", line 554, in eval\n    raise RuntimeError(\"Error evaluating Magma code.\\nIN:%s\\nOUT:%s\" % (x, ans))\nRuntimeError: Error evaluating Magma code.\nIN:print \"<<BEGIN>>\";\n_nlines := 0;\n_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(x^6 + 2*x^5 + 5*x^4 + 4*x^3 + 4*x^2 + 2*x - 1, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2>, elt<J | x^2 + 3/2*x + 137/44, -4/11*x - 105/88, 2> : lambda := -2, mu := 4);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2>, elt<J | x^2 + 1/2*x + 5/2, -5/4*x - 7/4, 2> : lambda := -2, mu := 3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 + 1/2*x + 5/2, -5/4*x - 7/4, 2>, elt<J | x^2 + 1/2*x + 5/2, 5/4*x + 7/4, 2> : lambda := 3, mu := -6);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; _nlines +:= 1; end for;\nprintf \"<<END %o>>\\n\", _nlines;\nOUT:<<BEGIN>>\n\nLocalIntersectionData(\nP: (x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2),\nQ: (x^2 + 3/2*x + 137/44, -4/11*x - 105/88, 2)\n)\nfinite_intersection(\nP: (x^2 + 3/2*x + 137/44, 4/11*x + 105/88, 2),\nQ: (x^2 + 3/2*x + 137/44, -4/11*x - 105/88, 2),\nC: C,\nlambda: -2,\nmu: 4,\npot_irreg_primes: [ 2, 193 ],\nlocal_prec: 50\n)\nhorizontal_intersection(\nL1: [ $.1 + 2 + O(2^51) ],\nL2: [ $.1 - 2^2 + O(2^52) ],\nF: $.1^6 + (2 + O(2^51))*$.1^5 + (5 + O(2^50))*$.1^4 + (2^2 + O...,\nM: Model of arithmetic surface over Integer Ring, regular at pr...,\nC: C,\nip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,\nexp: 1\n)\nhave_nonsingular_p_intersection(\nL1: [ $.1 + 2 + O(2^50) ],\nL2: [ $.1 - 2^2 + O(2^50) ],\nF: $.1^6 + (2 + O(2^51))*$.1^5 + (5 + O(2^50))*$.1^4 + (2^2 + O...,\nM: Model of arithmetic surface over Integer Ring, regular at pr...,\nC: C,\nip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,\nramified: false,\nforce_ground_field: false,\nexp: 1\n)\nsingular_intersection(\nL1: [ $.1 + 2 + O(2^50) ],\nL2: [ $.1 - 2^2 + O(2^50) ],\nM: Model of arithmetic surface over Integer Ring, regular at pr...,\nip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,\nindex: <1, 3>\n)\ndivisor_on_regular_model(\nB: [ $.1 + 2 + O(2^50) ],\nM: Model of arithmetic surface over Integer Ring, regular at pr...,\nip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,\nidx: <1, 3>,\nPK13: Polynomial ring of rank 3 over pAdicField(2, 50)\n)\nIn file \"/usr/share/magma/package/Geometry/CrvHyp/height.m\", line 1244, column 3:\n>>   assert K1 eq Codomain(ip); // sanity check^M\n     ^\nRuntime error in assert: Assertion failed\n",
+ "finished": "2026-12-17T21:20:30+00:00"
+}
