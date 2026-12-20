@@ -476,10 +476,7 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w(f"rank, tamagawa, sha, torsion = {rank}, {case['tamagawa_product']}, {case['analytic_sha']}, {case['torsion_order']}")
     w(f"bits = {bits}")
     w("")
-    if g != 2:
-        w(f"g = {g}                                      # genus = dimension of J = degree of the Hecke field")
-    w("k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k" if g == 2 else
-      "k = rank // g + 1                          # each L_p(f^sigma, s) vanishes to order k")
+    w(f"g = {g}                                      # genus = dimension of J = degree of the Hecke field")
     w("digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits")
     w("")
     w(f"# Model y^2 = F(x) with deg F = {2 * g + 2}, and the p-adic fields of the Schottky uniformization")
@@ -491,8 +488,9 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w("")
     w("# Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1")
     w("space, _ = newform_space(C, N, p)")
-    w("lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)" if g == 2 else
-      "lead_T, _, phi, _ = padic_L_leading_coefficient_general(space, p, digits, k, N)")
+    w("# L_p(A, s) = prod_sigma L_p(f^sigma, s) vanishes to order r + g: each factor to order r/g + 1")
+    w("lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, rank // g + 1, N)" if g == 2 else
+      "lead_T, _, phi, _ = padic_L_leading_coefficient_general(space, p, digits, rank // g + 1, N)")
     w("")
     w("# L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q")
     w("X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)")
@@ -527,10 +525,10 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
     w("# Both sides of the formula, in Q_p")
     w("K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))")
     if g == 2:
-        w("left = K(lead_T) * K(1 + p).log()^(2*k)")
+        w("left = K(lead_T) * K(1 + p).log()^(rank + g)")
     else:
         w("# (-1)^g: Pollack-Stevens orientation of the symbol (see the Method page; it is 1 in genus two)")
-        w("left = (-1)^g * K(lead_T) * K(1 + p).log()^(g*k)")
+        w("left = (-1)^g * K(lead_T) * K(1 + p).log()^(rank + g)")
     w("right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2")
     w("")
     if period_ratio is not None:
@@ -538,7 +536,7 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
         w("# the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)")
         w(f"r = QQ({str(period_ratio)!r})")
         w("left = left / r")
-    w('print("lim L_p(A,s)/s^(gk) =", left)' if g != 2 else 'print("lim L_p(A,s)/s^(2k) =", left)')
+    w('print("lim L_p(A,s)/s^(r+g) =", left)')
     w('print("L-inv * Reg * #Sha * prod c / #tors^2 =", right)')
     w('print("ratio =", left / right)')
     if not rank:
@@ -659,9 +657,9 @@ MATHJAX = ('<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]]}};</scri
            '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>')
 
 FORMULA = r"""\[
-\lim_{s\to 0}\frac{L_p(A,s)}{s^{gk}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
+\lim_{s\to 0}\frac{L_p(A,s)}{s^{r+g}} \;=\; \mathcal{L}_p(A)\cdot\operatorname{Reg}_p(A/\mathbb{Q})\cdot
 \frac{\#\text{Ш}(A/\mathbb{Q})\cdot\prod_{\ell\mid N}c_\ell}{\#A(\mathbb{Q})_{\mathrm{tors}}^{2}},
-\qquad k = \tfrac{r}{g}+1,\ g = \dim A.
+\qquad g = \dim A,\ r = \operatorname{rank}A(\mathbb{Q}).
 \]"""
 
 
@@ -799,7 +797,7 @@ def result_block(cid, run, rec, row):
     if cmp:
         if nv and nv.get("ok"):
             items = [
-                ("left side \\(\\lim L_p(A,s)/s^{gk}\\)", f'<code class="padic">{e(nv["left"])}</code>'),
+                ("left side \\(\\lim L_p(A,s)/s^{r+g}\\)", f'<code class="padic">{e(nv["left"])}</code>'),
                 ("right side", padic_html(cmp.get("arithmetic"))),
                 ("ratio", f'<code class="padic">{e(nv["ratio"])}</code>'),
             ]

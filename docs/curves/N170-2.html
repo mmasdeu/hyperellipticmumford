@@ -42,7 +42,7 @@ p, N = 5, 170             # p || N, split purely toric reduction
 rank, tamagawa, sha, torsion = 0, 512, 1, 16
 bits = 200
 
-k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+g = 2                                      # genus = dimension of J = degree of the Hecke field
 digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
 
 # Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
@@ -54,7 +54,8 @@ m = fields[&#x27;e&#x27;] * digits                   # precision in units of the
 
 # Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
 space, _ = newform_space(C, N, p)
-lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+# L_p(A, s) = prod_sigma L_p(f^sigma, s) vanishes to order r + g: each factor to order r/g + 1
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, rank // g + 1, N)
 
 # L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
 X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
@@ -66,14 +67,14 @@ reg = 1                                    # rank 0
 
 # Both sides of the formula, in Q_p
 K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
-left = K(lead_T) * K(1 + p).log()^(2*k)
+left = K(lead_T) * K(1 + p).log()^(rank + g)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
 
 # Neron normalization: divide by Omega_A / prod_sigma Omega_sigma, the Neron real period over
 # the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)
 r = QQ(&#x27;1/2&#x27;)
 left = left / r
-print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;lim L_p(A,s)/s^(r+g) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
 
@@ -85,7 +86,7 @@ print(&quot;exceptional-zero ratio =&quot;, left * r / (K(Lambda) * lalg))
 #   ratio = 1 + O(5^84)
 #   exceptional-zero ratio = 1 + O(5^84)
 </pre></details>
-<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{gk}\)</th><td><code class="padic">5^2 + 5^3 + 5^6 + 4*5^7 + 5^9 + 4*5^10 + 4*5^11 + 5^12 + 5^13 + 3*5^16 + 4*5^17 + 3*5^18 + 4*5^19 + 2*5^20 + 5^21 + 4*5^22 + 3*5^23 + 4*5^25 + 5^26 + 3*5^27 + 2*5^28 + 3*5^29 + 5^30 + 5^31 + 5^32 + 3*5^33 + 2*5^34 + 2*5^35 + 2*5^37 + 5^40 + 4*5^41 + 3*5^42 + 2*5^43 + 5^45 + 5^46 + 3*5^47 + 2*5^49 + 4*5^50 + 5^51 + 4*5^52 + 3*5^53 + 4*5^54 + 2*5^55 + 2*5^57 + 3*5^58 + 5^59 + 3*5^61 + 4*5^62 + 5^64 + 3*5^65 + 2*5^67 + 5^69 + 4*5^70 + 5^71 + 3*5^72 + 3*5^73 + 4*5^75 + 5^76 + 3*5^77 + 4*5^78 + 4*5^79 + 2*5^80 + 5^82 + 2*5^83 + 2*5^84 + 3*5^85 + O(5^86)</code></td></tr><tr><th>right side</th><td><code class="padic">5^2 + 5^3 + 5^6 + 4*5^7 + 5^9 + 4*5^10 + 4*5^11 + 5^12 + 5^13 + 3*5^16 + 4*5^17 + 3*5^18 + 4*5^19 + 2*5^20 + 5^21 + 4*5^22 + 3*5^23 + 4*5^25 + 5^26 + 3*5^27 + 2*5^28 + 3*5^29 + 5^30 + 5^31 + 5^32 + 3*5^33 + 2*5^34 + 2*5^35 + 2*5^37 + 5^40 + 4*5^41 + 3*5^42 + 2*5^43 + 5^45 + 5^46 + 3*5^47 + 2*5^49 + 4*5^50 + 5^51 + 4*5^52 + 3*5^53 + 4*5^54 + 2*5^55 + 2*5^57 + 3*5^58 + 5^59 + 3*5^61 + 4*5^62 + 5^64 + 3*5^65 + 2*5^67 + 5^69 + 4*5^70 + 5^71 + 3*5^72 + 3*5^73 + 4*5^75 + 5^76 + 3*5^77 + 4*5^78 + 4*5^79 + 2*5^80 + 5^82 + 2*5^83 + 2*5^84 + 3*5^85 + 5^86 + 4*5^87 + O(5^88)</code> <span class="meta">(val 2, abs. prec. 88)</span></td></tr><tr><th>ratio</th><td><code class="padic">1 + O(5^84)</code></td></tr><tr><th>exceptional-zero check</th><td><code class="padic">1 + O(5^84)</code> <span class="meta">(val 0, abs. prec. 84)</span> <span class="meta">(\([s^g]L^{\phi}_p = \mathcal{L}_p\cdot N(\phi(\{\infty\}-\{0\})))\), independent of periods)</span></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 352, regulator None</td></tr></table>
+<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{r+g}\)</th><td><code class="padic">5^2 + 5^3 + 5^6 + 4*5^7 + 5^9 + 4*5^10 + 4*5^11 + 5^12 + 5^13 + 3*5^16 + 4*5^17 + 3*5^18 + 4*5^19 + 2*5^20 + 5^21 + 4*5^22 + 3*5^23 + 4*5^25 + 5^26 + 3*5^27 + 2*5^28 + 3*5^29 + 5^30 + 5^31 + 5^32 + 3*5^33 + 2*5^34 + 2*5^35 + 2*5^37 + 5^40 + 4*5^41 + 3*5^42 + 2*5^43 + 5^45 + 5^46 + 3*5^47 + 2*5^49 + 4*5^50 + 5^51 + 4*5^52 + 3*5^53 + 4*5^54 + 2*5^55 + 2*5^57 + 3*5^58 + 5^59 + 3*5^61 + 4*5^62 + 5^64 + 3*5^65 + 2*5^67 + 5^69 + 4*5^70 + 5^71 + 3*5^72 + 3*5^73 + 4*5^75 + 5^76 + 3*5^77 + 4*5^78 + 4*5^79 + 2*5^80 + 5^82 + 2*5^83 + 2*5^84 + 3*5^85 + O(5^86)</code></td></tr><tr><th>right side</th><td><code class="padic">5^2 + 5^3 + 5^6 + 4*5^7 + 5^9 + 4*5^10 + 4*5^11 + 5^12 + 5^13 + 3*5^16 + 4*5^17 + 3*5^18 + 4*5^19 + 2*5^20 + 5^21 + 4*5^22 + 3*5^23 + 4*5^25 + 5^26 + 3*5^27 + 2*5^28 + 3*5^29 + 5^30 + 5^31 + 5^32 + 3*5^33 + 2*5^34 + 2*5^35 + 2*5^37 + 5^40 + 4*5^41 + 3*5^42 + 2*5^43 + 5^45 + 5^46 + 3*5^47 + 2*5^49 + 4*5^50 + 5^51 + 4*5^52 + 3*5^53 + 4*5^54 + 2*5^55 + 2*5^57 + 3*5^58 + 5^59 + 3*5^61 + 4*5^62 + 5^64 + 3*5^65 + 2*5^67 + 5^69 + 4*5^70 + 5^71 + 3*5^72 + 3*5^73 + 4*5^75 + 5^76 + 3*5^77 + 4*5^78 + 4*5^79 + 2*5^80 + 5^82 + 2*5^83 + 2*5^84 + 3*5^85 + 5^86 + 4*5^87 + O(5^88)</code> <span class="meta">(val 2, abs. prec. 88)</span></td></tr><tr><th>ratio</th><td><code class="padic">1 + O(5^84)</code></td></tr><tr><th>exceptional-zero check</th><td><code class="padic">1 + O(5^84)</code> <span class="meta">(val 0, abs. prec. 84)</span> <span class="meta">(\([s^g]L^{\phi}_p = \mathcal{L}_p\cdot N(\phi(\{\infty\}-\{0\})))\), independent of periods)</span></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 352, regulator None</td></tr></table>
 <details><summary>Normalization by periods</summary><table class="kv"><tr><th>Néron real period Ω_A</th><td><code>1.32085933079916510638</code> <span class="meta">(2 component(s) of J(ℝ))</span></td></tr><tr><th>periods of the modular symbol Ω_σ</th><td><code>1.97119183386354272282</code><br><code>1.34016315216797170816</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>0.5</code> = 1/2</td></tr><tr><th>left side in the modular-symbol normalization</th><td><code class="padic">3*5^2 + 3*5^6 + 4*5^7 + 2*5^8 + 2*5^10 + 2*5^11 + 3*5^12 + 4*5^16 + 4*5^17 + 5^18 + 2*5^19 + 5^20 + 3*5^21 + 4*5^22 + 5^23 + 2*5^25 + 3*5^26 + 5^27 + 5^28 + 4*5^29 + 3*5^31 + 4*5^33 + 3*5^34 + 3*5^35 + 2*5^36 + 3*5^37 + 2*5^38 + 2*5^39 + 2*5^41 + 4*5^42 + 3*5^43 + 2*5^44 + 3*5^46 + 5^47 + 5^49 + 2*5^50 + 3*5^51 + 4*5^52 + 5^53 + 2*5^54 + 5^55 + 5^57 + 4*5^58 + 4*5^61 + 4*5^62 + 2*5^63 + 4*5^65 + 2*5^66 + 3*5^67 + 2*5^68 + 2*5^70 + 3*5^71 + 5^72 + 4*5^73 + 2*5^74 + 4*5^75 + 4*5^77 + 4*5^78 + 4*5^79 + 3*5^80 + 2*5^81 + 5^83 + 5^84 + 4*5^85 + O(5^86)</code> <span class="meta">(val 2, abs. prec. 86)</span></td></tr><tr><th>ratio in the modular-symbol normalization</th><td><code class="padic">3 + 2*5 + 2*5^2 + 2*5^3 + 2*5^4 + 2*5^5 + 2*5^6 + 2*5^7 + 2*5^8 + 2*5^9 + 2*5^10 + 2*5^11 + 2*5^12 + 2*5^13 + 2*5^14 + 2*5^15 + 2*5^16 + 2*5^17 + 2*5^18 + 2*5^19 + 2*5^20 + 2*5^21 + 2*5^22 + 2*5^23 + 2*5^24 + 2*5^25 + 2*5^26 + 2*5^27 + 2*5^28 + 2*5^29 + 2*5^30 + 2*5^31 + 2*5^32 + 2*5^33 + 2*5^34 + 2*5^35 + 2*5^36 + 2*5^37 + 2*5^38 + 2*5^39 + 2*5^40 + 2*5^41 + 2*5^42 + 2*5^43 + 2*5^44 + 2*5^45 + 2*5^46 + 2*5^47 + 2*5^48 + 2*5^49 + 2*5^50 + 2*5^51 + 2*5^52 + 2*5^53 + 2*5^54 + 2*5^55 + 2*5^56 + 2*5^57 + 2*5^58 + 2*5^59 + 2*5^60 + 2*5^61 + 2*5^62 + 2*5^63 + 2*5^64 + 2*5^65 + 2*5^66 + 2*5^67 + 2*5^68 + 2*5^69 + 2*5^70 + 2*5^71 + 2*5^72 + 2*5^73 + 2*5^74 + 2*5^75 + 2*5^76 + 2*5^77 + 2*5^78 + 2*5^79 + 2*5^80 + 2*5^81 + 2*5^82 + 2*5^83 + O(5^84)</code> <span class="meta">(val 0, abs. prec. 84)</span></td></tr></table></details>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(-24x^{6} + 16x^{5} + 73x^{4} + 2x^{3} - 71x^{2} - 40x\)</td></tr><tr><th>change of variables</th><td>x -&gt; 1 + 1/x, y -&gt; y/x^3</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>200</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>p_adic_digits</th><td>87</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>348</td></tr><tr><th>L_series_moments</th><td>87</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
@@ -121,7 +122,7 @@ p, N = 17, 170             # p || N, split purely toric reduction
 rank, tamagawa, sha, torsion = 0, 512, 1, 16
 bits = 200
 
-k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+g = 2                                      # genus = dimension of J = degree of the Hecke field
 digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
 
 # Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
@@ -133,7 +134,8 @@ m = fields[&#x27;e&#x27;] * digits                   # precision in units of the
 
 # Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
 space, _ = newform_space(C, N, p)
-lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+# L_p(A, s) = prod_sigma L_p(f^sigma, s) vanishes to order r + g: each factor to order r/g + 1
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, rank // g + 1, N)
 
 # L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
 X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
@@ -145,14 +147,14 @@ reg = 1                                    # rank 0
 
 # Both sides of the formula, in Q_p
 K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
-left = K(lead_T) * K(1 + p).log()^(2*k)
+left = K(lead_T) * K(1 + p).log()^(rank + g)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
 
 # Neron normalization: divide by Omega_A / prod_sigma Omega_sigma, the Neron real period over
 # the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)
 r = QQ(&#x27;1/2&#x27;)
 left = left / r
-print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;lim L_p(A,s)/s^(r+g) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
 
@@ -164,7 +166,7 @@ print(&quot;exceptional-zero ratio =&quot;, left * r / (K(Lambda) * lalg))
 #   ratio = 1 + O(17^47)
 #   exceptional-zero ratio = 1 + O(17^47)
 </pre></details>
-<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{gk}\)</th><td><code class="padic">4*17^2 + 12*17^3 + 7*17^4 + 15*17^5 + 7*17^6 + 13*17^7 + 5*17^8 + 10*17^9 + 17^11 + 15*17^12 + 5*17^13 + 13*17^14 + 2*17^15 + 7*17^17 + 9*17^18 + 8*17^19 + 17^20 + 12*17^21 + 17^22 + 4*17^23 + 6*17^24 + 15*17^25 + 11*17^26 + 8*17^27 + 14*17^28 + 11*17^29 + 16*17^30 + 6*17^31 + 13*17^32 + 6*17^33 + 10*17^34 + 13*17^36 + 9*17^37 + 13*17^38 + 16*17^40 + 3*17^41 + 17^42 + 8*17^43 + 5*17^44 + 12*17^46 + 16*17^47 + 13*17^48 + O(17^49)</code></td></tr><tr><th>right side</th><td><code class="padic">4*17^2 + 12*17^3 + 7*17^4 + 15*17^5 + 7*17^6 + 13*17^7 + 5*17^8 + 10*17^9 + 17^11 + 15*17^12 + 5*17^13 + 13*17^14 + 2*17^15 + 7*17^17 + 9*17^18 + 8*17^19 + 17^20 + 12*17^21 + 17^22 + 4*17^23 + 6*17^24 + 15*17^25 + 11*17^26 + 8*17^27 + 14*17^28 + 11*17^29 + 16*17^30 + 6*17^31 + 13*17^32 + 6*17^33 + 10*17^34 + 13*17^36 + 9*17^37 + 13*17^38 + 16*17^40 + 3*17^41 + 17^42 + 8*17^43 + 5*17^44 + 12*17^46 + 16*17^47 + 13*17^48 + 8*17^49 + O(17^50)</code> <span class="meta">(val 2, abs. prec. 50)</span></td></tr><tr><th>ratio</th><td><code class="padic">1 + O(17^47)</code></td></tr><tr><th>exceptional-zero check</th><td><code class="padic">1 + O(17^47)</code> <span class="meta">(val 0, abs. prec. 47)</span> <span class="meta">(\([s^g]L^{\phi}_p = \mathcal{L}_p\cdot N(\phi(\{\infty\}-\{0\})))\), independent of periods)</span></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 200, regulator None</td></tr></table>
+<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{r+g}\)</th><td><code class="padic">4*17^2 + 12*17^3 + 7*17^4 + 15*17^5 + 7*17^6 + 13*17^7 + 5*17^8 + 10*17^9 + 17^11 + 15*17^12 + 5*17^13 + 13*17^14 + 2*17^15 + 7*17^17 + 9*17^18 + 8*17^19 + 17^20 + 12*17^21 + 17^22 + 4*17^23 + 6*17^24 + 15*17^25 + 11*17^26 + 8*17^27 + 14*17^28 + 11*17^29 + 16*17^30 + 6*17^31 + 13*17^32 + 6*17^33 + 10*17^34 + 13*17^36 + 9*17^37 + 13*17^38 + 16*17^40 + 3*17^41 + 17^42 + 8*17^43 + 5*17^44 + 12*17^46 + 16*17^47 + 13*17^48 + O(17^49)</code></td></tr><tr><th>right side</th><td><code class="padic">4*17^2 + 12*17^3 + 7*17^4 + 15*17^5 + 7*17^6 + 13*17^7 + 5*17^8 + 10*17^9 + 17^11 + 15*17^12 + 5*17^13 + 13*17^14 + 2*17^15 + 7*17^17 + 9*17^18 + 8*17^19 + 17^20 + 12*17^21 + 17^22 + 4*17^23 + 6*17^24 + 15*17^25 + 11*17^26 + 8*17^27 + 14*17^28 + 11*17^29 + 16*17^30 + 6*17^31 + 13*17^32 + 6*17^33 + 10*17^34 + 13*17^36 + 9*17^37 + 13*17^38 + 16*17^40 + 3*17^41 + 17^42 + 8*17^43 + 5*17^44 + 12*17^46 + 16*17^47 + 13*17^48 + 8*17^49 + O(17^50)</code> <span class="meta">(val 2, abs. prec. 50)</span></td></tr><tr><th>ratio</th><td><code class="padic">1 + O(17^47)</code></td></tr><tr><th>exceptional-zero check</th><td><code class="padic">1 + O(17^47)</code> <span class="meta">(val 0, abs. prec. 47)</span> <span class="meta">(\([s^g]L^{\phi}_p = \mathcal{L}_p\cdot N(\phi(\{\infty\}-\{0\})))\), independent of periods)</span></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 200, regulator None</td></tr></table>
 <details><summary>Normalization by periods</summary><table class="kv"><tr><th>Néron real period Ω_A</th><td><code>1.32085933079916510638</code> <span class="meta">(2 component(s) of J(ℝ))</span></td></tr><tr><th>periods of the modular symbol Ω_σ</th><td><code>1.34016315216797170816</code><br><code>1.97119183386354272282</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>0.5</code> = 1/2</td></tr><tr><th>left side in the modular-symbol normalization</th><td><code class="padic">2*17^2 + 6*17^3 + 12*17^4 + 7*17^5 + 12*17^6 + 6*17^7 + 11*17^8 + 13*17^9 + 8*17^10 + 16*17^12 + 2*17^13 + 15*17^14 + 9*17^15 + 8*17^16 + 3*17^17 + 13*17^18 + 12*17^19 + 6*17^21 + 9*17^22 + 10*17^23 + 11*17^24 + 7*17^25 + 14*17^26 + 12*17^27 + 15*17^28 + 5*17^29 + 8*17^30 + 3*17^31 + 15*17^32 + 11*17^33 + 13*17^34 + 8*17^35 + 6*17^36 + 13*17^37 + 6*17^38 + 8*17^40 + 10*17^41 + 4*17^43 + 11*17^44 + 8*17^45 + 14*17^46 + 16*17^47 + 6*17^48 + O(17^49)</code> <span class="meta">(val 2, abs. prec. 49)</span></td></tr><tr><th>ratio in the modular-symbol normalization</th><td><code class="padic">9 + 8*17 + 8*17^2 + 8*17^3 + 8*17^4 + 8*17^5 + 8*17^6 + 8*17^7 + 8*17^8 + 8*17^9 + 8*17^10 + 8*17^11 + 8*17^12 + 8*17^13 + 8*17^14 + 8*17^15 + 8*17^16 + 8*17^17 + 8*17^18 + 8*17^19 + 8*17^20 + 8*17^21 + 8*17^22 + 8*17^23 + 8*17^24 + 8*17^25 + 8*17^26 + 8*17^27 + 8*17^28 + 8*17^29 + 8*17^30 + 8*17^31 + 8*17^32 + 8*17^33 + 8*17^34 + 8*17^35 + 8*17^36 + 8*17^37 + 8*17^38 + 8*17^39 + 8*17^40 + 8*17^41 + 8*17^42 + 8*17^43 + 8*17^44 + 8*17^45 + 8*17^46 + O(17^47)</code> <span class="meta">(val 0, abs. prec. 47)</span></td></tr></table></details>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(-24x^{6} + 16x^{5} + 73x^{4} + 2x^{3} - 71x^{2} - 40x\)</td></tr><tr><th>change of variables</th><td>x -&gt; 1 + 1/x, y -&gt; y/x^3</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>4</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>200</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>p_adic_digits</th><td>49</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>196</td></tr><tr><th>L_series_moments</th><td>49</td></tr><tr><th>vanishing_order_per_factor</th><td>1</td></tr><tr><th>total_vanishing_order</th><td>2</td></tr></table></details>
@@ -175,6 +177,6 @@ print(&quot;exceptional-zero ratio =&quot;, left * r / (K(Lambda) * lalg))
 <details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>git_commit</th><td><code>a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac</code></td></tr><tr><th>started</th><td>2026-12-17T22:01:31+00:00</td></tr><tr><th>finished</th><td>2026-12-18T00:03:36+00:00</td></tr></table></details>
 </div><p class="muted">Other runs: <a href="../results/53bits/N170-2_p17.json">53 bits run (JSON)</a></p>
 
-<footer>Generated 2026-12-20 09:53 UTC from the survey databases.
+<footer>Generated 2026-12-20 10:07 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

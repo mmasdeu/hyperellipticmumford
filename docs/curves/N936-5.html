@@ -43,7 +43,7 @@ p, N = 13, 936             # p || N, split purely toric reduction
 rank, tamagawa, sha, torsion = 2, 1, 1, 2
 bits = 53
 
-k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+g = 2                                      # genus = dimension of J = degree of the Hecke field
 digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
 
 # Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
@@ -55,7 +55,8 @@ m = fields[&#x27;e&#x27;] * digits                   # precision in units of the
 
 # Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
 space, _ = newform_space(C, N, p)
-lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+# L_p(A, s) = prod_sigma L_p(f^sigma, s) vanishes to order r + g: each factor to order r/g + 1
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, rank // g + 1, N)
 
 # L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
 X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
@@ -76,10 +77,10 @@ reg, _ = descend_to_Qp(H.determinant() / 2^2)
 
 # Both sides of the formula, in Q_p
 K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
-left = K(lead_T) * K(1 + p).log()^(2*k)
+left = K(lead_T) * K(1 + p).log()^(rank + g)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
 
-print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;lim L_p(A,s)/s^(r+g) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
 
@@ -97,6 +98,6 @@ print(&quot;ratio =&quot;, left / right)
 <details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac</code></td></tr><tr><th>started</th><td>2026-12-18T05:56:48+00:00</td></tr><tr><th>finished</th><td>2026-12-18T07:06:42+00:00</td></tr></table></details>
 </div>
 
-<footer>Generated 2026-12-20 09:53 UTC from the survey databases.
+<footer>Generated 2026-12-20 10:07 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

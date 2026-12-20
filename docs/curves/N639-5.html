@@ -85,7 +85,7 @@ p, N = 71, 639             # p || N, split purely toric reduction
 rank, tamagawa, sha, torsion = 2, 1, 1, 1
 bits = 53
 
-k = rank // 2 + 1                          # each L_p(f^sigma, s) vanishes to order k
+g = 2                                      # genus = dimension of J = degree of the Hecke field
 digits = ZZ(ceil(bits / RR(p).log(2)))     # p-adic digits
 
 # Model y^2 = F(x) with deg F = 6, and the p-adic fields of the Schottky uniformization
@@ -97,7 +97,8 @@ m = fields[&#x27;e&#x27;] * digits                   # precision in units of the
 
 # Analytic side: leading coefficient of prod_sigma L_p(f^sigma, T), T = (1+p)^s - 1
 space, _ = newform_space(C, N, p)
-lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, k, N)
+# L_p(A, s) = prod_sigma L_p(f^sigma, s) vanishes to order r + g: each factor to order r/g + 1
+lead_T, _, _, phi, _ = padic_L_leading_coefficient(space, p, digits, rank // g + 1, N)
 
 # L-invariant det(log Q * (ord Q)^-1) of the Schottky period matrix Q
 X = MumfordCurve_from_polynomial(F.change_ring(base), base=base, Cp=Cp, ncpus=1)
@@ -118,10 +119,10 @@ reg, _ = descend_to_Qp(H.determinant() / 2^2)
 
 # Both sides of the formula, in Q_p
 K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
-left = K(lead_T) * K(1 + p).log()^(2*k)
+left = K(lead_T) * K(1 + p).log()^(rank + g)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
 
-print(&quot;lim L_p(A,s)/s^(2k) =&quot;, left)
+print(&quot;lim L_p(A,s)/s^(r+g) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
 </pre></details>
@@ -218,6 +219,6 @@ Runtime error in assert: Assertion failed
 </pre></details>
 </div>
 
-<footer>Generated 2026-12-20 09:53 UTC from the survey databases.
+<footer>Generated 2026-12-20 10:07 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>
