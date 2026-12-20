@@ -1,0 +1,180 @@
+{
+ "id": "N846-2_p47",
+ "case": {
+  "id": "N846-2_p47",
+  "label": "N846-2",
+  "source": "genus2curves.txt (curve 1064): conductor 846^2, discriminant 413553097362396953088, hash 1639499120853109829; not in the LMFDB snapshot",
+  "p": 47,
+  "N": 846,
+  "conductor": 715716,
+  "genus": 2,
+  "eqn": [
+   [
+    -9,
+    27,
+    89,
+    -287,
+    143,
+    -27,
+    3
+   ],
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  "st_group": "G_{3,3}",
+  "mw_rank": 0,
+  "mw_rank_proved": false,
+  "analytic_rank": 0,
+  "analytic_rank_proved": false,
+  "torsion_order": 6,
+  "tamagawa_product": 90,
+  "analytic_sha": 1,
+  "unknown_factor": "#Sha c_3",
+  "bad_lfactor_p": [
+   1,
+   -2,
+   1
+  ],
+  "bad_lfactors": {
+   "2": [
+    1,
+    -2,
+    1
+   ],
+   "3": [
+    1
+   ],
+   "47": [
+    1,
+    -2,
+    1
+   ]
+  },
+  "tamagawa_numbers": {
+   "2": 15,
+   "3": null,
+   "47": 6
+  },
+  "bsd_note": "Not in the LMFDB. Torsion from Magma's TorsionSubgroup. Tamagawa numbers from the geometric component group of Magma's regular model: #Phi for split toric reduction, #Phi[2] for non-split toric reduction, 1 for additive reduction with trivial Phi; unknown at 3. Analytic Sha is not known, so the formula predicts the unknown factor.",
+  "estimated_seconds": {
+   "53": 985,
+   "200": 22050
+  },
+  "run_200": false
+ },
+ "parameters": {
+  "bits": 53,
+  "seed": 0,
+  "genus": 2,
+  "p_adic_digits": 10,
+  "ramification_index": 4,
+  "m": 40,
+  "L_series_moments": 10,
+  "vanishing_order_per_factor": 1,
+  "total_vanishing_order": 2
+ },
+ "started": "2026-12-18T00:20:46+00:00",
+ "timings": {
+  "model": 1.01,
+  "modular_symbols": 695.47,
+  "L_series": 2277.83
+ },
+ "status": "timeout",
+ "environment": {
+  "hostname": "a09",
+  "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
+  "python": "3.12.11",
+  "files_sha256": {
+   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
+   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
+   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+  },
+  "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
+  "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
+  "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
+  "magma_version": "2.27.7"
+ },
+ "model": {
+  "F_from_lmfdb": [
+   -36,
+   108,
+   357,
+   -1146,
+   573,
+   -108,
+   12
+  ],
+  "substitution": null,
+  "content_square_removed": 1,
+  "F": [
+   -36,
+   108,
+   357,
+   -1146,
+   573,
+   -108,
+   12
+  ],
+  "roots_over_Qp2": 4,
+  "roots_over_Qp2_sqrt_minus_p": 6,
+  "field": "base = Cp = Q_{p^2}((-p)^(1/4))"
+ },
+ "modular_symbols": {
+  "space": "Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 148 for Gamma_0(846) of weight 2 with sign 1 over Rational Field",
+  "frobenius_primes_used": [
+   5,
+   7,
+   11,
+   13,
+   17
+  ],
+  "hecke_polynomial_T2": "x^2 - 2*x + 1"
+ },
+ "L_series": {
+  "aux_prime_q": 5,
+  "working_moments": 11,
+  "coefficient_field": "x^2 - 2*x - 5",
+  "alpha_trace": "2",
+  "alpha_norm": "-5",
+  "phi_first_value": "1",
+  "La_coefficients": [
+   {
+    "str": "O(47^10)",
+    "valuation": null,
+    "precision_absolute": 10,
+    "precision_relative": 0
+   },
+   {
+    "str": "17 + 12*47 + 23*47^2 + 19*47^3 + 43*47^4 + 9*47^5 + 44*47^6 + 20*47^7 + 4*47^8 + O(47^9)",
+    "valuation": 0,
+    "precision_absolute": 9,
+    "precision_relative": 9
+   }
+  ],
+  "Lb_coefficients": [
+   {
+    "str": "O(47^10)",
+    "valuation": null,
+    "precision_absolute": 10,
+    "precision_relative": 0
+   },
+   {
+    "str": "39 + 36*47 + 16*47^2 + 24*47^3 + 6*47^4 + 18*47^5 + 26*47^6 + 38*47^7 + 18*47^8 + O(47^9)",
+    "valuation": 0,
+    "precision_absolute": 9,
+    "precision_relative": 9
+   }
+  ],
+  "leading_T": {
+   "str": "26 + 9*47 + 44*47^2 + 3*47^3 + 24*47^4 + 30*47^5 + 6*47^6 + 6*47^7 + 10*47^8 + O(47^9)",
+   "valuation": 0,
+   "precision_absolute": 9,
+   "precision_relative": 9
+  },
+  "lower_coefficients_vanish": true
+ },
+ "reason": "killed after 8h"
+}

@@ -312,6 +312,37 @@ def primary(c):
     return run, recs[run], rows.get(run)
 
 
+ERROR_KINDS = [
+    # (substring of the error text or traceback, short label, explanation)
+    ("must have disjoint support", "Magma: common support",
+     "Magma's LocalIntersectionData needs generators with disjoint support"),
+    ("Fibre blowups over number fields", "Magma: regular model",
+     "Magma cannot build the regular model (fibre blowups over number fields not implemented)"),
+    ("RegModel/interface.m", "Magma: regular model",
+     "assertion failed inside Magma's regular-model code"),
+    ("Codomain(ip)", "Magma: regular model",
+     "assertion failed in Magma's local intersection data on the regular model"),
+    ("does not lie in scheme", "Magma: regular model",
+     "a point does not lie on Magma's regular model"),
+    ("Error evaluating Magma code", "Magma: other", "error inside Magma"),
+    ("lift_x_to_Omega", "lifting",
+     "the lifting of points to the Schottky domain gave up (candidate set grew)"),
+    ("has no inverse", "p-adic division",
+     "Sage cannot invert a unit in the ramified extension"),
+    ("not a scalar multiple", "L-series", "the modular symbol is not a scalar multiple of the expected one"),
+]
+
+
+def error_kind(rec):
+    """(short label, explanation) for a result with status error."""
+    text = (rec.get("error") or "") + (rec.get("traceback") or "")
+    for key, label, why in ERROR_KINDS:
+        if key in text:
+            return label, why
+    stage = rec.get("error_stage")
+    return (f"other ({stage})" if stage else "other"), (rec.get("error") or "")[:120]
+
+
 def outcome(cid, rec, row):
     """(badge class, badge text, one-line summary, filter key) for a result."""
     st = rec.get("status")
@@ -335,6 +366,9 @@ def outcome(cid, rec, row):
         return "muted", "stopped", (rec.get("reason") or "")[:90], "timeout"
     if st == "running":
         return "pending", "in progress", "", "running"
+    if st == "error":
+        label, why = error_kind(rec)
+        return "bad", f"error: {label}", why, "error"
     return "bad", st or "—", (rec.get("reason") or rec.get("error") or "")[:90], st or ""
 
 
