@@ -103,6 +103,14 @@ precision is 1-2 digits too optimistic).
   `LocalIntersectionData` at 2. For N1022-1 the terms at 2 are (3,0,-2) on y^2 = F,
   (9,0,-2) after x -> 1/x and (3,0,0) after x -> x/(x+1). The Kummer heights give (0,0,-2).
 
+## Reduction types
+
+`tools/reduction_types.sage` classifies each genus-2 (curve, p) as type (a), (b) or (c) of
+mumford.tex (theta graph, two loops, dumbbell) and writes `data/reduction_types.json`; the
+site shows it in the table, on the curve pages and as a filter. Currently 391 (a), 1058 (b),
+43 (c), none unclassified. Rerun it when cases are added (about 10 min). Not checked
+independently, for example against the Tamagawa numbers (they need the edge lengths).
+
 ## Batches running
 
 - tmux `g2run53`: 53 bits, 20 jobs, into `~/g2db/results_53bits`.

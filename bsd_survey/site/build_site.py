@@ -23,6 +23,12 @@ REPO_URL = "https://github.com/mmasdeu/hyperellipticmumford"
 CODE_COMMIT = "HEAD"
 PERIODS = {}   # case id -> entry of periods/periods.json["cases"]
 NERON = {}     # curve -> entry of periods/periods.json["curves"]
+TYPES = {}     # case id -> {"type": "a"|"b"|"c"|None, ...} from data/reduction_types.json
+TYPE_TEXT = {
+    "a": "two projective lines meeting transversally in 3 points (theta graph)",
+    "b": "a genus-0 curve with two nodes (two loops on one vertex)",
+    "c": "two genus-0 curves with one node each, meeting in a smooth point (dumbbell)",
+}
 DARMONPOINTS_URL = "https://github.com/mmasdeu/darmonpoints"
 
 STATUS_TEXT = {
@@ -67,6 +73,16 @@ def case_source(case):
     if case.get("lmfdb_url") or "." in str(case.get("label") or ""):
         return "LMFDB"
     return "other"
+
+
+def reduction_type(case):
+    """"a", "b" or "c": the stable-reduction type of the genus-2 curve at p (see about.html); "" if unknown."""
+    return (TYPES.get(case["id"]) or {}).get("type") or ""
+
+
+def type_label(case):
+    t = reduction_type(case)
+    return f"({t})" if t else "–"
 
 
 def curve_key(case):
@@ -612,17 +628,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const table = document.querySelector('table.list');
   if (!table) return;
   const rows = () => Array.from(table.tBodies[0].rows);
-  const q = document.getElementById('q'), rk = document.getElementById('rank'), src = document.getElementById('src');
+  const q = document.getElementById('q'), rk = document.getElementById('rank'), src = document.getElementById('src'), rtype = document.getElementById('rtype');
   function filter() {
     const s = (q.value || '').toLowerCase();
     rows().forEach(r => {
       const ok = (!s || r.textContent.toLowerCase().includes(s) || r.dataset.source.toLowerCase().includes(s)) &&
                  (!rk.value || r.dataset.rank === rk.value) &&
-                 (!src || !src.value || r.dataset.source === src.value);
+                 (!src || !src.value || r.dataset.source === src.value) &&
+                 (!rtype || !rtype.value || r.dataset.type === rtype.value);
       r.style.display = ok ? '' : 'none';
     });
   }
-  [q, rk, src].forEach(el => el && el.addEventListener('input', filter));
+  [q, rk, src, rtype].forEach(el => el && el.addEventListener('input', filter));
   table.querySelectorAll('th').forEach((th, i) => th.addEventListener('click', () => {
     const asc = !th.classList.contains('sorted-asc');
     table.querySelectorAll('th').forEach(h => h.classList.remove('sorted-asc', 'sorted-desc'));
@@ -696,6 +713,7 @@ def index_page(cases, runs, dbs):
         stats.append(f'<div class="stat"><div class="n">{n_stop}</div><div class="l">stopped (too slow for large p or in the '
                      f'rank-2 regulator)</div></div>')
     head = ("<tr><th>Curve</th><th class='num'>g</th><th class='num'>N</th><th class='num'>p</th>"
+            "<th title='stable reduction type at p, see Method'>Type</th>"
             "<th class='num'>rank</th><th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
             "<th>Result</th><th class='num'>digits</th></tr>")
     body_rows = []
@@ -708,12 +726,13 @@ def index_page(cases, runs, dbs):
         digits = f'{nv["digits"]}' if nv and nv.get("ok") else ""
         name = case.get("label") or case.get("source", case["id"]).split(",")[0]
         body_rows.append(
-            f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}" data-source="{case_source(case)}">'
+            f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}" data-source="{case_source(case)}" data-type="{reduction_type(case) or "none"}">'
             f'<td><a href="curves/{e(key)}.html#p{case["p"]}">{e(name)}</a>'
             + (f' <a class="meta" href="{e(case["lmfdb_url"])}" title="LMFDB page of the curve">LMFDB</a>'
                if case.get("lmfdb_url") else "") + '</td>'
             f'<td class="num">{case.get("genus", 2)}</td>'
             f'<td class="num">{case["N"]}</td><td class="num">{case["p"]}</td>'
+            f'<td title="{e(TYPE_TEXT.get(reduction_type(case), ""))}">{type_label(case)}</td>'
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
             f'<td class="num">{case["tamagawa_product"]}</td><td class="num">{case["analytic_sha"]}</td>'
             f'<td data-sort="{e(text)}"><span class="badge {cls}">{e(text)}</span>{note}</td>'
@@ -736,6 +755,7 @@ See <a href="about.html">Method</a>.</p></div>
 <input id="q" type="search" placeholder="Filter by label, p, source…" size="28">
 <select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option><option value="3">rank 3</option></select>
 <select id="src"><option value="">all sources</option><option value="LMFDB">LMFDB</option><option value="Sutherland">Sutherland (genus2curves.txt)</option><option value="other">other</option></select>
+<select id="rtype" title="stable reduction type at p"><option value="">all types</option><option value="a">type (a)</option><option value="b">type (b)</option><option value="c">type (c)</option><option value="none">no type (genus 3)</option></select>
 </div>
 <table class="list"><thead>{head}</thead><tbody>
 {''.join(body_rows)}
@@ -900,6 +920,10 @@ def curve_page(key, cases, runs):
         ("root number", e(str(first.get("root_number")))),
         ("Sato–Tate group", e(str(first.get("st_group")))),
     ])
+    types_at = ", ".join(f"p = {c['case']['p']}: ({reduction_type(c['case'])})"
+                         for c in sorted(cases.values(), key=lambda c: c["case"]["p"]) if reduction_type(c["case"]))
+    if types_at:
+        info = info.replace("</table>", f'<tr><th>stable reduction type</th><td>{types_at}</td></tr></table>', 1)
     sections = []
     for cid, c in sorted(cases.items(), key=lambda kv: kv[1]["case"]["p"]):
         p = c["case"]["p"]
@@ -910,7 +934,12 @@ def curve_page(key, cases, runs):
             note = f'<p class="muted">Computed at {e(run)} only.</p>'
         links = "".join(f' <a href="../results/{e(r.replace(" ", ""))}/{e(cid)}.json">{e(r)} run (JSON)</a>' for r in others)
         extra = f'<p class="muted">Other runs:{links}</p>' if links else ""
-        sections.append(f'<h2 id="p{p}">p = {p}</h2>' + note + result_block(cid, run, rec, row) + extra)
+        tnote = ""
+        if reduction_type(c["case"]):
+            t = reduction_type(c["case"])
+            tnote = (f'<p class="muted">Stable reduction at p: <strong>type ({t})</strong>, '
+                     f'{e(TYPE_TEXT[t])}.</p>')
+        sections.append(f'<h2 id="p{p}">p = {p}</h2>' + tnote + note + result_block(cid, run, rec, row) + extra)
     body = f"""
 <p class="muted"><a href="../index.html">← all cases</a></p>
 <h1>{e(name)}</h1>
@@ -997,6 +1026,21 @@ L-function interpolates \(L(f^\sigma,1)/\Omega_\sigma\) is \(-\phi_\sigma\), and
 \(-L(E,1)/\Omega_E^+\)). The sign is invisible in genus two and matters for \(X_0(41)\).</p>
 <p>In rank 0 the exceptional-zero formula \([s^g]L_p(A,s)=\mathcal{{L}}_p(A)\cdot\prod_\sigma\phi_\sigma(\{{\infty,0\}})\)
 (in the symbol's normalization) is also checked on its own; it does not involve any period.</p>
+<h2>Reduction types</h2>
+<p>For a genus-two curve with split degenerate (toric) reduction at \(p\) the stable reduction is one of three
+types (see the section on Mumford curves in genus 2 of the paper):</p>
+<ul>
+<li><strong>(a)</strong>: two projective lines meeting transversally in three points (theta graph);</li>
+<li><strong>(b)</strong>: a genus-0 curve with two nodes (two loops on one vertex);</li>
+<li><strong>(c)</strong>: two genus-0 curves with one node each, meeting in a smooth point (dumbbell).</li>
+</ul>
+<p>The type is read off the six branch points \(r_i\) of \(y^2=F(x)\) in a field where they all lie. A <em>twin</em>
+is a pair \(\{{r_i,r_j\}}\) cut off from the other four by one edge of the tree of the branch points, i.e. for all
+\(k,l\), \(v(r_i-r_j)+v(r_k-r_l)>v(r_i-r_k)+v(r_j-r_l)\) and \(>v(r_i-r_l)+v(r_j-r_k)\) (these sums change by the same
+amount under a Möbius transformation, so the test does not depend on the model). Three twins give type (a). Two twins
+give (b) if, for representatives \(c_1,c_2\) of the twins and the two other points \(s_1,s_2\), the three sums
+\(v(c_1-c_2)+v(s_1-s_2)\), \(v(c_1-s_1)+v(c_2-s_2)\), \(v(c_1-s_2)+v(c_2-s_1)\) are equal (the four groups form a star),
+and (c) otherwise (they form a path). The script is <code>tools/reduction_types.sage</code>.</p>
 <h2>Reading the results</h2>
 <ul>
 <li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>
@@ -1038,6 +1082,9 @@ def main():
             shutil.rmtree(out / sub)
         (out / sub).mkdir(parents=True)
     global CODE_COMMIT
+    types_path = HERE.parent / "data" / "reduction_types.json"
+    if types_path.exists():
+        TYPES.update(json.loads(types_path.read_text()))
     if Path(args.periods).exists():
         pdata = json.loads(Path(args.periods).read_text())
         PERIODS.update(pdata.get("cases", {}))
