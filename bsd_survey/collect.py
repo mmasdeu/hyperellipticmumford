@@ -52,6 +52,25 @@ def best_small_rational(s, p, max_height=MAX_HEIGHT):
     if parsed is None:
         return None
     x, N = parsed
+    v = 0
+    if x != 0:
+        # strip the power of p (ratios may have negative valuation), reconstruct the unit
+        num, den = x.numerator, x.denominator
+        while num % p == 0:
+            num //= p
+            v += 1
+        while den % p == 0:
+            den //= p
+            v -= 1
+        x = Fraction(num, den)
+    best = _best_unit(x, N - v, p, max_height)
+    if best is None:
+        return None
+    r, digits, excess = best
+    return (r * Fraction(p) ** v, digits, excess)
+
+
+def _best_unit(x, N, p, max_height):
     best = None
     for k in range(N, 0, -1):
         mod = p ** k
