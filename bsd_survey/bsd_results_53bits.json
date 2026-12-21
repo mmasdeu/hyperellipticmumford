@@ -1,7 +1,7 @@
 {
  "title": "Exceptional-zero p-adic BSD checks for genus-two Jacobians",
  "formula": "[s^(2k)] L_p(A,s) = L_p-invariant * Reg_p(A/Q) * #Sha * prod c_l / #A(Q)_tors^2, with k = rank/2 + 1",
- "generated": "2026-12-20T10:07:24+00:00",
+ "generated": "2026-12-21T17:33:18+00:00",
  "lmfdb_snapshot_downloaded": "2026-12-11T09:47:42+00:00",
  "selection": "cond = N^2, p odd, p || N, bad L-factor at p equal to (1 - T)^2",
  "parameters": [
@@ -488387,7 +488387,12 @@
     "L_invariant_descent_defect": 32,
     "regulator_descent_defect": 19,
     "ratio_rational": null,
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 0,
    "finished": "2026-12-18T10:43:35+00:00"
@@ -508109,7 +508114,12 @@
     "L_invariant_descent_defect": 88,
     "regulator_descent_defect": 51,
     "ratio_rational": "9",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 19,
    "finished": "2026-12-18T08:21:56+00:00"
@@ -510264,7 +510274,12 @@
     "L_invariant_descent_defect": 40,
     "regulator_descent_defect": 23,
     "ratio_rational": "9",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 7,
    "finished": "2026-12-18T08:59:56+00:00"
@@ -510751,7 +510766,12 @@
     "L_invariant_descent_defect": 36,
     "regulator_descent_defect": 70,
     "ratio_rational": "36",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 16,
    "finished": "2026-12-18T08:59:54+00:00"
@@ -511552,7 +511572,12 @@
     "L_invariant_descent_defect": 56,
     "regulator_descent_defect": 31,
     "ratio_rational": "-4",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 11,
    "finished": "2026-12-18T08:25:48+00:00"
@@ -512387,7 +512412,12 @@
     "L_invariant_descent_defect": 80,
     "regulator_descent_defect": 43,
     "ratio_rational": "16",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 15,
    "finished": "2026-12-18T08:25:09+00:00"
@@ -512935,7 +512965,12 @@
     "L_invariant_descent_defect": 32,
     "regulator_descent_defect": 19,
     "ratio_rational": "1",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 5,
    "finished": "2026-12-18T10:59:19+00:00"
@@ -513477,7 +513512,12 @@
     "L_invariant_descent_defect": 92,
     "regulator_descent_defect": 51,
     "ratio_rational": "1",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 19,
    "finished": "2026-12-18T08:26:52+00:00"
@@ -513983,7 +514023,12 @@
     "L_invariant_descent_defect": 48,
     "regulator_descent_defect": 27,
     "ratio_rational": "4/5",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 9,
    "finished": "2026-12-18T08:38:19+00:00"
@@ -514501,7 +514546,12 @@
     "L_invariant_descent_defect": 64,
     "regulator_descent_defect": 35,
     "ratio_rational": "4/11",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 12,
    "finished": "2026-12-18T08:31:06+00:00"
@@ -515932,7 +515982,12 @@
     "L_invariant_descent_defect": 36,
     "regulator_descent_defect": 21,
     "ratio_rational": "16",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 6,
    "finished": "2026-12-18T09:28:26+00:00"
@@ -517055,7 +517110,12 @@
     "L_invariant_descent_defect": 96,
     "regulator_descent_defect": 51,
     "ratio_rational": "1",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 19,
    "finished": "2026-12-18T08:52:04+00:00"
@@ -519128,7 +519188,12 @@
     "L_invariant_descent_defect": 40,
     "regulator_descent_defect": 23,
     "ratio_rational": "1",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 7,
    "finished": "2026-12-18T10:03:02+00:00"
@@ -519640,7 +519705,12 @@
     "L_invariant_descent_defect": 96,
     "regulator_descent_defect": 48,
     "ratio_rational": "1",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 19,
    "finished": "2026-12-18T09:09:18+00:00"
@@ -522620,7 +522690,12 @@
     "L_invariant_descent_defect": 40,
     "regulator_descent_defect": 23,
     "ratio_rational": "16/3",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 7,
    "finished": "2026-12-18T09:53:04+00:00"
@@ -523138,7 +523213,12 @@
     "L_invariant_descent_defect": 40,
     "regulator_descent_defect": 23,
     "ratio_rational": "16/3",
-    "orientation_sign": 1
+    "orientation_sign": 1,
+    "kummer_check": {
+     "date": "2026-12-20",
+     "corrections": [],
+     "note": "Magma's local terms agree with the Kummer-surface heights"
+    }
    },
    "agreement_digits": 7,
    "finished": "2026-12-18T09:59:12+00:00"
