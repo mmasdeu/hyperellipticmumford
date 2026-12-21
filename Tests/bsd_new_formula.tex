@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\DeclareFontFamily{U}{wncy}{}
+\DeclareFontShape{U}{wncy}{m}{n}{<->wncyr10}{}
+\DeclareSymbolFont{cyrletters}{U}{wncy}{m}{n}
+\DeclareMathSymbol{\Sha}{\mathalpha}{cyrletters}{"58}
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Reg}{Reg}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Cp}{\mathbb{C}_p}
+\newcommand{\Lc}{\mathcal{L}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\emergencystretch=3em
+
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+
+\begin{center}
+{\large\bfseries Cyclotomic $p$-adic BSD checks for split-toric Jacobians of $\mathrm{GL}_2$-type}\\[2pt]
+{\small Code: \texttt{padic\_bsd.py}, \texttt{discontinuous\_groups.py}, \texttt{bsd\_survey/} (with \texttt{bsd\_survey/tools/} for $c_2$,
+the N\'eron lattice and the real regulator), \texttt{Tests/bsd\_new.sage}}
+\end{center}
+
+\section{The formula}
+
+Let $C/\Q$ be a hyperelliptic curve of genus $g$ and $A=\Jac(C)$, of $\mathrm{GL}_2$-type, $A\sim A_f$ for a newform $f$
+with coefficient field $F$ of degree $g$. Let $p\parallel N$ be a prime of split purely toric reduction:
+$a_p(f^\sigma)=1$ for every $\sigma:F\hookrightarrow\Qp$. Let $r=\rank A(\Q)$. Since $A$ is of $\mathrm{GL}_2$-type,
+$g\mid r$, and each $f^\sigma$ has analytic rank $r/g$. With $\mathcal{L}_\sigma(T)\in\Qp[[T]]$ the Pollack--Stevens
+series of Sage's eigensymbol $\phi_\sigma$ of $f^\sigma$ (\texttt{ps\_modsym\_from\_simple\_modsym\_space}, $\gamma=1+p$),
+\[
+L_p(A,s) = \prod_{\sigma} L_p(f^\sigma, s),\qquad L_p(f^\sigma,s) = -\mathcal{L}_\sigma\big((1+p)^s-1\big).
+\]
+Each factor has the $r/g$ zeros coming from the rank and one exceptional zero, so
+$\ord_{s=0}L_p(A,s)=g\,(r/g+1)=r+g$. The formula tested is
+\[
+\boxed{\;
+\lim_{s\to 0}\frac{L_p(A,s)}{s^{r+g}}
+= \Lc_p(A)\cdot \Reg_p(A/\Q)\cdot
+\frac{\#\Sha(A/\Q)\cdot \prod_{\ell\mid N} c_\ell}{\#A(\Q)_{\mathrm{tors}}^{\,2}}
+\;}
+\]
+with $L_p$ in the N\'eron normalization (Section~2). The square stands for
+$\#A(\Q)_{\mathrm{tors}}\cdot\#A^\vee(\Q)_{\mathrm{tors}}$, equal since $A$ is principally polarized.
+Since $T=s\log_p(1+p)+O(s^2)$, the left side is $[T^{r+g}]\prod_\sigma(-\mathcal{L}_\sigma(T))\cdot\log_p(1+p)^{r+g}$ after
+the N\'eron rescaling, and the code checks that the coefficients of $T^0,\dots,T^{r/g}$ of each $\mathcal{L}_\sigma$ vanish to
+working precision. For $g>2$ the product over embeddings is computed as a norm: writing
+$\phi=\sum_i\alpha^i\psi_i$ with rational symbols $\psi_i$ and $\alpha$ a generator of $F$,
+$\prod_\sigma\mathcal{L}_\sigma=\det\big(\sum_i\mathcal{L}_{\psi_i}M_\alpha^i\big)$, $M_\alpha$ the matrix of multiplication by $\alpha$.
+
+\section{Normalizations}
+
+\emph{Orientation.} On the first Manin generator $\phi_\sigma$ takes the value $w(\{\infty,0\})$, of the sign of
+$L(f^\sigma,1)$, but Pollack--Stevens symbols act on divisors, and $\{\infty\}-\{0\}$ bounds the path from $0$ to $\infty$.
+So $-\phi_\sigma$ interpolates $L(f^\sigma,1)/\Omega_\sigma$, and the product over embeddings carries the sign $(-1)^g$.
+In genus two the sign is invisible; in genus three it is needed, e.g.\ for $J_0(41)$ at $p=41$.
+
+\emph{Periods.} The eigensymbol is normalized so that one coordinate equals $1$, not by the N\'eron period. Let
+$\Omega_\sigma$ be defined by $\mathrm{Re}\,\big(2\pi i\int_{\infty}^{a/N}f^\sigma(z)\,dz\big)=\Omega_\sigma\cdot\sigma(w\cdot\{\infty,a/N\})$,
+with $w$ the same dual eigenvector that defines $\phi$. It is computed with Cremona's formula, as in Sage's \texttt{Newform.period},
+over several cycles $a/N$, which agree to working precision. Let $\Omega_A=\int_{A(\mathbb{R})}|\omega_1\wedge\dots\wedge\omega_g|$
+for a N\'eron basis $\omega_i$. Then $L_p^{\text{N\'eron}}=L_p\cdot\prod_\sigma\Omega_\sigma/\Omega_A$, so the computed ratio of
+the two sides should be the rational number $\Omega_A/\prod_\sigma\Omega_\sigma$. In Section~4 the runs report that ratio
+and compare it with the period ratio.
+
+\emph{N\'eron differentials.} $\Omega_A$ is computed (Magma \texttt{AnalyticJacobian}) from $x^i\,dx/(2y+h)$ on a minimal
+Weierstrass model, times $\#\pi_0(A(\mathbb{R}))=\#H^1(\mathrm{Gal}(\mathbb{C}/\mathbb{R}),\Lambda)$. These differentials span
+$H^0(W,\omega_{W/\Z_\ell})$ for the Weierstrass model $W$. The N\'eron lattice is $H^0(X,\omega_{X/\Z_\ell})$ for a regular model
+$X\to W$, which is contained in it, with equality when $W$ has rational singularities. At primes where the minimal Weierstrass
+model is not regular this has to be checked; it holds in the example of Section~5.
+
+\section{The two sides}
+
+\emph{$\Lc$-invariant.} Mumford--Schottky uniformization gives $A(\Cp)\cong(\Cp^\times)^g/Q^{\Z^g}$ with period matrix
+$Q=(q_{ij})$, and $\Lc_p(A)=\det(\log_p q_{ij})/\det(\ord_p q_{ij})$ ($\log_p p=0$). With $u_i$ the theta function
+of the divisor $(z_1)-(\gamma_i z_1)$, $q_{ij}=u_i\big((z_1)-(\gamma_j z_1)\big)$ for any base point $z_1$. The computation
+first brings both divisors into the closure of the fundamental domain: $\gamma_j z_1$ goes back to $z_1$, and
+$(z_1)-(\gamma_j z_1)$ becomes $(w_j)-(\gamma_j w_j)$ for a fixed point $w_j$, so that $z_1$ drops out. Numerically the
+point that comes back is a copy of $z_1$ known only to the precision that survives $\gamma_j^{-1}\gamma_j$. Before
+darmonpoints commit \texttt{f324ed1} this copy did not cancel against $z_1$ (a different key of the divisor), and the theta
+functions were built from it and evaluated at it. For $z_1$ close to infinity the round trip loses about $-2v(z_1)$ digits:
+on the twist of Section~5 (precision 96 in a ramified quartic extension), $z_1$ of valuation $-32$ came back with 8 digits.
+The result was a matrix wrong beyond a few digits that still reported full precision. Now a reduced point is identified
+with the equal point of the divisor, and random base points have valuation $\ge0$. The period matrix no longer depends on
+$z_1$ (on the twist it is the same for base points of valuation $-7819$ to $2$, and equal to the earlier result at good
+base points to all 40 digits). The survey runs were made before this fix, with five random base points of which one
+agreeing with another to the highest precision was kept; one case (638401.a, $p=47$) had failed at 53 bits without this.
+
+\emph{Regulator.} $\Reg_p=\det(h_p(P_i,P_j))/[A(\Q):\langle P_i\rangle+A(\Q)_{\mathrm{tors}}]^2$, with $h_p$ Schneider's
+cyclotomic height (normalized with $\log_p$). For an even-degree model a point is represented by $D-\tfrac d2C_s$, with $D$ the
+effective divisor of a Mumford pair $(u,v)$ of degree $d$ and $C_s$ the fibre over $x=s$, for auxiliary rational $s$. The diagonal
+entries use the hyperelliptic involution: $\iota D-\tfrac d2C_s$ represents $-P$, so $h(P,P)=-h(P,\iota P)$ with disjoint
+supports. The local term at $p$ comes from theta functions on the Mumford curve: $\rho_\theta(D,E)-v_1\rho(Q)^{-1}v_2$. The
+terms at $\ell\neq p$ are $-(D\cdot E)_\ell\log_p\ell$ on a regular model.
+\begin{itemize}\itemsep0pt
+\item For most curves the intersections come from Magma's \texttt{LocalIntersectionData}. That function uses only $f$ of
+  a model $y^2+hy=f$; with $h\neq0$ it silently returns wrong intersections. Use it only on models with $h=0$.
+\item Where Magma cannot build the regular model, the code computes the intersections directly
+  (\texttt{away\_heights\_explicit}). At odd $\ell$ where $y^2=F$ is smooth, $(D_P\cdot D_Q)_\ell$ is the length of
+  $\Z_\ell[x]/(u_P,u_Q,v_P-v_Q)$ (a Smith form). At $\ell=2$ it is computed over a number field $K$ on a model that is smooth
+  above 2, as $\sum\min(v(\Delta x),v(\Delta y_0))$ over pairs of geometric points, divided by $e(K/\Q)$; local N\'eron
+  pairings are compatible with base change. The fibre terms follow from the projection formula:
+  $(D_P\cdot C_\mu)=v(u_P(\mu))$ and $(C_\lambda\cdot C_\mu)=2v(\lambda-\mu)$.
+\item Checks: $h(C_{\lambda'}-C_\lambda,E)=\log_p\varphi(E)$ for $\varphi=(x-\lambda')/(x-\lambda)$, separately for the term at $p$
+  and the terms away from $p$; independence of the height matrix from the auxiliary fibres; agreement with the stored genus-two
+  height matrices. A principal-divisor test cannot detect a wrong period matrix, since the period term vanishes on principal divisors.
+\end{itemize}
+
+\section{Results}
+
+\paragraph{A rank-two genus-two example (\texttt{Tests/bsd\_new.sage}).}
+$C : y^2 = 9x^6 - 18x^5 + 75x^4 + 30x^3 + 165x^2 + 72x + 108$, $A\sim A_f$ with $f$ = 819.2.a.h, $N=819=3^2\cdot7\cdot13$,
+$p=7$, $\rank A(\Q)=2$, so $\ord_{s=0}L_p(A,s)=4$. BSD constants: $c_3=16$, $c_7=8$, $c_{13}=4$, $\#\Sha=1$ (an input),
+$\#A(\Q)_{\mathrm{tors}}=4$. With Schottky precision $m=40$ and 15 digits for the $L$-series, the ratio of the two sides is
+$1+O(7^{11})$ (here the period ratio is $1$); both sides begin $5\cdot7^4+4\cdot7^5+2\cdot7^6+6\cdot7^7+\cdots$.
+
+\paragraph{The survey (\texttt{bsd\_survey/}, site in \texttt{docs/}).}
+43 cases (40 of genus two, 3 of genus three), all run at 53 bits and 39 also at 200 bits. After the N\'eron normalization,
+40 agree with the formula: 32 of rank 0, 7 of rank 2 and 1 of rank 3. Three runs were stopped by the time limit. Where the
+200-bit run finished, the agreement is 32 to 122 $p$-adic digits.
+
+\section{A rank-three genus-three example}
+
+\paragraph{The curve.} $C':y^2=G(x)=-F(x)$, the quadratic twist by $\Q(i)$ of $X_0(41):y^2=F(x)$,
+\[F=x^8-4x^7-8x^6+10x^5+20x^4+8x^3-15x^2-20x-8.\]
+$J'=\Jac(C')\sim A_f$ for the newform orbit of level 656 with coefficient field $\Q(\alpha)$, $\alpha^3-4\alpha-2=0$; conductor
+$656^3=2^{12}41^3$. At $p=41$, $C'\cong X_0(41)$ over $\Q_{41}$ (as $-1$ is a square there), so the reduction is split toric.
+$\rank J'(\Q)=3$ (Magma's rank bound is 3, and $L'(f^\sigma,1)\neq0$ for the three embeddings), so $\ord_{s=0}L_p=r+g=6$.
+Generators, as Mumford pairs on $y^2=G$, all with $d=2$ and $u$ split over $\Q_{41}$:
+\[P_1=(x^2-x-1,\,-2x),\quad P_2=(x^2-3x+1,\,-16x+2),\quad P_3=(x^2-2,\,x-2).\]
+
+\paragraph{BSD constants.}
+$J'(\Q)_{\mathrm{tors}}=\Z/2$: $J'[2]=J_0(41)[2]$ as Galois modules, and $\gcd_\ell\#J'(\mathbb{F}_\ell)=2$. $c_{41}=10$, as for
+$J_0(41)$. Over $\Q_2$ the twist has additive reduction, and $c_2=8$ (below). The periods are $\Omega_A=3.0840218088\ldots$
+($J'(\mathbb{R})$ connected) and $\prod_\sigma\Omega_\sigma=-0.7710054522\ldots$, so the period ratio is $-4$.
+
+\paragraph{Heights away from $p$.} Magma fails here: over $\Q$ its local intersection data fail at 2, and over $\Q(i)$ the
+model $y^2=G$ needs fibre blow-ups at 41 that are not implemented over number fields. The model $y_0^2+h_0y_0=f_0$ of
+$X_0(41)$ over $\Q(i)$, with $y_0=(iy-h_0)/2$, is smooth at 2, but Magma ignores $h_0$. The heights away from 41 are
+therefore computed with \texttt{away\_heights\_explicit}: at odd $\ell$ on $y^2=G$, which is smooth there, and at 2 on the
+$\Q(i)$-model of $X_0(41)$.
+
+\paragraph{Result.} With $\prod c_\ell=80$ and $\#J'(\Q)_{\mathrm{tors}}=2$, the ratio of the two sides is
+$-4+O(41^{8})$ at 53 bits and $-4+O(41^{36})$ at 200 bits: exactly the period ratio. Hence
+\[\frac{\#\Sha(J'/\Q)}{[J'(\Q):\langle P_1,P_2,P_3\rangle+J'(\Q)_{\mathrm{tors}}]^2}=1\]
+to 36 digits, if the $p$-adic formula holds.
+
+\paragraph{The Tamagawa number at 2.} Magma builds the regular model at 2 only after extending to $\Q(\zeta_3)$, which is
+unramified at 2 (residue field $\mathbb{F}_4$). It has 17 components: a central one of multiplicity 2 with self-intersection
+$-4$, and four arms, each a chain of two $(-2)$-curves of multiplicity 2 ending in two $(-2)$-curves of multiplicity 1.
+Its geometric component group, $\ker(\Z^{17}\xrightarrow{\text{mult}}\Z)/\mathrm{im}(\text{intersection matrix})$, is
+$(\Z/2)^6$; this is what \texttt{ComponentGroup} returns. The Tamagawa number is $c_2=\#\Phi(\mathbb{F}_2)=\#\Phi(\overline{\mathbb{F}}_2)^{\mathrm{Frob}}$.
+The Frobenius action on components is read off from points: for $P\in C'(\Q_2(\zeta_3))$, the component met by $\sigma P$ is the
+Frobenius image of the one met by $P$ ($\sigma$ the generator of $\mathrm{Gal}(\Q_2(\zeta_3)/\Q_2)$). Points with $x\equiv\omega,\omega^2$
+(mod 2) lie on two arms that Frobenius swaps. Points with $x\equiv1$ include $(\pm1,\dots)\in C'(\Q)$, so both leaves of that arm
+are fixed. On the fourth arm, $x\equiv0$ (mod 2), rational $x$ give no points over $\Q_2(\zeta_3)$. With
+$x=-14\omega-16$, the points with both signs of $y$ meet one leaf, and those over $\sigma(x)$ meet the other: Frobenius swaps the two
+leaves. The fixed part of $\Phi$ has order $8$. The method agrees with Tate's algorithm on twists by $-1$ of elliptic curves
+with good reduction at 2 (Kodaira type $\mathrm{I}_4^*$, $c_2\in\{2,4\}$).
+
+\paragraph{N\'eron differentials at 2.} The minimal model $y^2=G$ has non-regular special fibre $(y+x^4+x)^2=0$. For
+$\omega=q(x)\,dx/2y$ with $q(x)=x^2-1$, $x^2+x+1$, $x^2+\omega x+\omega^2$ the horizontal part $H$ of $\mathrm{div}\,\omega$ is
+supported on points whose components are known, and the vertical part $V$ is determined by adjunction,
+$(H+V)\cdot\Gamma=-\Gamma^2-2$ for every (rational) component $\Gamma$, with $V$ vanishing on the strict transform of the special
+fibre of $W$. In all three cases $V\ge0$, so $\omega$ lies in the N\'eron lattice. Their coefficient matrix has determinant $3\omega$,
+a unit, so the N\'eron lattice equals the Weierstrass lattice and $\Omega_A$ above is the N\'eron period.
+
+\paragraph{A check with the classical BSD formula.} Independently of the $p$-adic computation,
+$\prod_\sigma L'(f^\sigma,1)=8.0965041065513939625\ldots$ (Magma, newform of level 656), and the real N\'eron--Tate regulator is
+\[
+\big(\langle P_i,P_j\rangle\big)=\begin{pmatrix}
+0.9250122279 & -0.0796701767 & 0.1531414262\\
+-0.0796701767 & 0.7656577719 & 1.0719194704\\
+0.1531414262 & 1.0719194704 & 1.7641200954\end{pmatrix},\quad \Reg_\infty=0.1312653510329941\ldots
+\]
+Magma's height pairing fails on this curve. The regulator combines Magma's archimedean and odd local terms on the model
+$x\mapsto 1+1/x$ (which has rational points at infinity) with the local terms at 2 computed as above. Each entry is independent of
+the auxiliary fibre to 36 digits. Then
+\[
+\frac{\prod_\sigma L'(f^\sigma,1)\cdot\#J'(\Q)^2_{\mathrm{tors}}}{\Omega_A\,\Reg_\infty\,c_2\,c_{41}}=1.00000000000000000000000000000,
+\]
+in agreement with the $p$-adic result. Since $C'$ has odd genus and a rational divisor of degree $g-1=2$ (the hyperelliptic
+divisor), $\#\Sha(J')$ is a square if finite (Poonen--Stoll). So $\#\Sha(J'/\Q)=[J'(\Q):\langle P_1,P_2,P_3\rangle+J'(\Q)_{\mathrm{tors}}]^2$,
+and $\#\Sha=1$ if $P_1,P_2,P_3$ generate $J'(\Q)$ modulo torsion, which has not been proved.
+
+\section{Pitfalls}
+\begin{itemize}\itemsep0pt
+\item Magma's \texttt{ComponentGroup} of a regular model is the geometric component group; the Tamagawa number needs
+  the Frobenius action. \texttt{PointOnRegularModel}'s \texttt{component\_indices} refer to the internal list of fibres, not to
+  the order of \texttt{Multiplicities} and \texttt{IntersectionMatrix}.
+\item In Magma, homomorphisms on an abelian group must be given on the ordered generators $G.1,\dots,G.k$;
+  \texttt{Generators(G)} is an unordered set. An early version of the $c_2$ computation got $4$ this way, which contradicted
+  the squareness of $\#\Sha$.
+\item \texttt{LocalIntersectionData} ignores $h$; \texttt{HeightPairing} retries any internal error with more precision, forever.
+\item In p-adic computations, a point that goes through $\gamma$ and $\gamma^{-1}$ comes back equal but with less
+  precision, and as a different key of a divisor it does not cancel; points close to infinity lose most of their
+  precision. This made Schottky period matrices depend on the base point until darmonpoints \texttt{f324ed1} (Section~3).
+\end{itemize}
+
+\end{document}
