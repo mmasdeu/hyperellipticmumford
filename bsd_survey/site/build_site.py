@@ -268,6 +268,12 @@ def _candidate_extras():
 CANDIDATE_EXTRAS = _candidate_extras()
 
 
+def period_tol(per):
+    """Tolerance for identifying the period ratio with a rational: ten times the spread of the
+    modular-symbol periods over different cycles (their numerical error), at least 1e-14."""
+    return max(10 * (per.get("symbol_period_spread") or 0), 1e-14)
+
+
 def neron_view(cid, rec, row):
     """The comparison in the Neron normalization.
 
@@ -288,7 +294,7 @@ def neron_view(cid, rec, row):
         # c_2 #Sha / index^2): report that rational and how well the computed
         # ratio agrees with r.
         rp = Fraction(per["period_ratio"]).limit_denominator(10 ** 4)
-        if abs(per["period_ratio"] / float(rp) - 1) < 1e-8:
+        if abs(per["period_ratio"] / float(rp) - 1) < period_tol(per):
             xr, Nr = parse_padic(cmp["ratio"]["str"], p)
             xl, Nl = parse_padic(cmp["leading_s"]["str"], p)
             vr, vp_ = _vp(r, p), _vp(rp, p)
@@ -300,7 +306,7 @@ def neron_view(cid, rec, row):
                 "ratio": format_padic(xr / rp, Nr - vp_, p), "digits": k, "precision": N, "full": k >= N,
                 "left": format_padic(xl / rp, Nl - vp_, p),
             }
-    if r == 0 or abs(per["period_ratio"] / float(r) - 1) > 1e-8:
+    if r == 0 or abs(per["period_ratio"] / float(r) - 1) > period_tol(per):
         return {"ok": False, "r_obs": r, "r_pred": per["period_ratio"], "per": per}
     vr = _vp(r, p)
     xr, Nr = parse_padic(cmp["ratio"]["str"], p)

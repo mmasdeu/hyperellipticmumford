@@ -1,5 +1,8 @@
-import json, sys
-from padic_bsd import hyperelliptic_model as sextic_model, newform_space
+import json, sys, os
+try:
+    from padic_bsd import hyperelliptic_model as sextic_model, newform_space
+except ImportError:   # older padic_bsd
+    from padic_bsd import sextic_model, newform_space
 from sage.modular.pollack_stevens.space import ps_modsym_from_simple_modsym_space
 
 prec = 100
@@ -25,7 +28,7 @@ for c in cases:
     K = phi.base_ring()
     w = A.dual_eigenvector('alpha')
     assert w.base_ring() is K
-    nterms = 1500
+    nterms = int(os.environ.get("NTERMS", 1500))
     qf = A.q_eigenform(nterms + 1, 'alpha')
     coeffs = [K(qf[n]) for n in range(1, nterms + 1)]
     # consistency of the q-expansion with the eigensymbol
