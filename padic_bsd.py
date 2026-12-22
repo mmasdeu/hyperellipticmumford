@@ -282,7 +282,11 @@ def lift_pair(psis, p, M, N):
         if s < 0:
             newM += -s
     R = Qp(p, newM + (newM - 1).exact_log(p))
-    Phis = [psi._lift_to_OMS(p, newM, R, 'greenberg') for psi in psis]
+    # The lifting routine fails (not a U_p-eigensymbol) on symbols with denominators
+    # (e.g. N660, p = 3, where the second component has valuation -2): lift the
+    # integral multiples c_i psi_i and divide by c_i at the end.
+    scale = [QQ(p) ** max(0, -psi.valuation(p)) for psi in psis]
+    Phis = [(c * psi)._lift_to_OMS(p, newM, R, 'greenberg') for c, psi in zip(scale, psis)]
     Phis = [Phi.hecke(p) for Phi in Phis]
     # Kill the Eisenstein error: E(Phi) = (q+1) Phi - T_q Phi lifts B applied
     # to the rational symbol, with B = (q+1) - T_q on span(psis).
@@ -294,9 +298,11 @@ def lift_pair(psis, p, M, N):
     # Row i of Tq holds the coordinates of T_q psi_i, so E(Phi_i) lifts
     # sum_j B[i, j] psi_j; invert to get lifts of psi_i themselves.
     Binv = B.inverse()
-    lifts = [sum(Binv[i, j] * Phis[j] for j in range(2)) for i in range(2)]
+    lifts = [sum(Binv[i, j] * scale[i] / scale[j] * Phis[j] for j in range(2)) for i in range(2)]
     lifts = [L.reduce_precision(M)._normalize(include_zeroth_moment=True) for L in lifts]
-    return lifts, {"aux_prime_q": int(q), "working_moments": int(newM)}
+    # NB: lifts[i] lifts scale[i] * psi_i, not psi_i (non-integral distributions are not
+    # accepted by the L-series code): callers divide the L-series by scale[i].
+    return lifts, {"aux_prime_q": int(q), "working_moments": int(newM), "scale": [int(c) for c in scale]}
 
 
 def padic_L_leading_coefficient(space, p, M, order, N):
@@ -309,8 +315,9 @@ def padic_L_leading_coefficient(space, p, M, order, N):
     (Phi_a, Phi_b), info = lift_pair([psi_a, psi_b], p, M, N)
     La = pAdicLseries(Phi_a, gamma=1 + p)
     Lb = pAdicLseries(Phi_b, gamma=1 + p)
-    ca = [La[i] for i in range(order + 1)]
-    cb = [Lb[i] for i in range(order + 1)]
+    sa, sb = info["scale"]
+    ca = [La[i] / sa for i in range(order + 1)]
+    cb = [Lb[i] / sb for i in range(order + 1)]
     tr, nm = alpha.trace(), alpha.norm()
     lead = ca[order] ** 2 + tr * ca[order] * cb[order] + nm * cb[order] ** 2
     info.update({
@@ -384,7 +391,11 @@ def lift_family(psis, p, M, N):
         if sv < 0:
             newM += -sv
     R = Qp(p, newM + (newM - 1).exact_log(p))
-    Phis = [psi._lift_to_OMS(p, newM, R, 'greenberg') for psi in psis]
+    # The lifting routine fails (not a U_p-eigensymbol) on symbols with denominators
+    # (e.g. N660, p = 3, where the second component has valuation -2): lift the
+    # integral multiples c_i psi_i and divide by c_i at the end.
+    scale = [QQ(p) ** max(0, -psi.valuation(p)) for psi in psis]
+    Phis = [(c * psi)._lift_to_OMS(p, newM, R, 'greenberg') for c, psi in zip(scale, psis)]
     Phis = [Phi.hecke(p) for Phi in Phis]
     Phis = [(q + 1) * Phi - Phi.hecke(q) for Phi in Phis]
     for _ in range(newM - 1):
@@ -392,9 +403,11 @@ def lift_family(psis, p, M, N):
         for Phi in Phis:
             Phi._normalize()
     Binv = B.inverse()
-    lifts = [sum(Binv[i, j] * Phis[j] for j in range(d)) for i in range(d)]
+    lifts = [sum(Binv[i, j] * scale[i] / scale[j] * Phis[j] for j in range(d)) for i in range(d)]
     lifts = [Lf.reduce_precision(M)._normalize(include_zeroth_moment=True) for Lf in lifts]
-    return lifts, {"aux_prime_q": int(q), "working_moments": int(newM)}
+    # NB: lifts[i] lifts scale[i] * psi_i, not psi_i (non-integral distributions are not
+    # accepted by the L-series code): callers divide the L-series by scale[i].
+    return lifts, {"aux_prime_q": int(q), "working_moments": int(newM), "scale": [int(c) for c in scale]}
 
 
 def padic_L_leading_coefficient_general(space, p, M, order, N):
@@ -406,7 +419,7 @@ def padic_L_leading_coefficient_general(space, p, M, order, N):
     phi, psis, alpha = rational_components_general(space)
     lifts, info = lift_family(psis, p, M, N)
     Ls = [pAdicLseries(Phi, gamma=1 + p) for Phi in lifts]
-    coeffs = [[Lf[i] for i in range(order + 1)] for Lf in Ls]
+    coeffs = [[Lf[i] / c for i in range(order + 1)] for Lf, c in zip(Ls, info["scale"])]
     Mal = alpha.matrix()                 # multiplication by alpha on the power basis
     K = coeffs[0][order].parent()
     S = sum(coeffs[i][order] * Mal.change_ring(QQ) ** i for i in range(len(psis)))
