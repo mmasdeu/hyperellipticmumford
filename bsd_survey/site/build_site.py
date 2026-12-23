@@ -727,7 +727,9 @@ def index_page(cases, runs, dbs):
         (run, rec, row), (cls, text, line, fkey) = outs[cid]
         note = "" if run == PRIMARY_RUN else f' <span class="meta">({e(run)} only)</span>'
         nv = neron_view(cid, rec, row) if fkey in ("match", "mismatch") else None
-        digits = f'{nv["digits"]}' if nv and nv.get("ok") else ""
+        # correct digits / available digits: k/N when the ratio is 1 + O(p^k) with precision O(p^N)
+        digits = f'{nv["digits"]}/{nv["precision"]}' if nv and nv.get("ok") else ""
+        dsort = (nv["digits"] if nv and nv.get("ok") else -1)
         name = case.get("label") or case.get("source", case["id"]).split(",")[0]
         body_rows.append(
             f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}" data-source="{case_source(case)}" data-type="{reduction_type(case) or "none"}">'
@@ -740,7 +742,7 @@ def index_page(cases, runs, dbs):
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
             f'<td class="num">{case["tamagawa_product"]}</td><td class="num">{case["analytic_sha"]}</td>'
             f'<td data-sort="{e(text)}"><span class="badge {cls}">{e(text)}</span>{note}</td>'
-            f'<td class="num" data-sort="{digits or -1}">{digits}</td></tr>')
+            f'<td class="num" data-sort="{dsort}">{digits}</td></tr>')
     db_links = " · ".join(f'<a href="data/{e(Path(d).name)}">{e(Path(d).name)}</a>' for d in dbs)
     body = f"""
 <h1>Exceptional-zero p-adic BSD for hyperelliptic Jacobians</h1>
@@ -752,7 +754,8 @@ and overconvergent modular symbols (the p-adic L-function), at 200 bits of preci
 <p class="muted" style="margin:0">Here \\(r\\) is the Mordell–Weil rank, \\(g\\) the genus, and \\(L_p(A,s)\\) is
 normalized by the Néron real period \\(\\Omega_A\\): it is computed from modular symbols and rescaled by
 \\(\\prod_\\sigma\\Omega_\\sigma/\\Omega_A\\), the periods of the modular symbol over the Néron period. The
-<em>digits</em> column gives the number of p-adic digits to which the ratio of the two sides is 1.
+<em>digits</em> column gives k/N: the ratio of the two sides is known to N p-adic digits and is 1 to
+the first k of them (for example 1 + 3<sup>12</sup> + 3<sup>13</sup> + O(3<sup>16</sup>) gives 12/16).
 See <a href="about.html">Method</a>.</p></div>
 <div class="cards">{''.join(stats)}</div>
 <div class="filters">
@@ -1048,7 +1051,7 @@ and (c) otherwise (they form a path). The script is <code>tools/reduction_types.
 <h2>Reading the results</h2>
 <ul>
 <li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>
-<li><span class="badge warn">partial agreement</span>: the ratio is 1 to fewer digits than the stated precision.</li>
+<li><span class="badge warn">partial agreement</span>: the ratio is 1 to fewer digits than the stated precision; the digits column gives k/N, the k correct digits out of the N available.</li>
 <li><span class="badge muted">stopped</span>: the computation was stopped: the L-series for the largest primes, or
 the p-adic regulator of one rank-2 curve, took more than a day.</li>
 </ul>
