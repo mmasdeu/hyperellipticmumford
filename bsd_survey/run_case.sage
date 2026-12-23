@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from discontinuous_groups import (
     MumfordCurve_from_polynomial,
+    restart_from_leading_terms,
     height_matrix_cyclotomic,
     local_cyclotomic_hom,
     regulator_cyclotomic,
@@ -221,7 +222,15 @@ def run(case, bits, seed, out):
 
         with timed("schottky"):
             X = MumfordCurve_from_polynomial(FL, base=base, Cp=Cp, ncpus=1)
-            X.initialize_groups(m)
+            try:
+                X.initialize_groups(m)
+            except RuntimeError as err:
+                # Nested clusters (N845-10 at p = 5): restart from the leading terms of the
+                # initial guess (see restart_from_leading_terms).
+                if "Not a Schottky group" not in str(err) or g != 2:
+                    raise
+                X = restart_from_leading_terms(X, m)
+                res.setdefault("notes", []).append("Schottky fixed points restarted from leading terms")
             Pmat, pinfo = robust_periods(X, m)
             Lmat = L_invariant_matrix(Pmat)
             Lambda = Lmat.determinant()

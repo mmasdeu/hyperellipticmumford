@@ -18,7 +18,7 @@ cd "$HERE"
 
 for run in results_53bits results_200bits; do
     if ssh "$HOST" "test -d $RUN_DIR/$run"; then
-        rsync -a --delete --exclude logs "$HOST:$RUN_DIR/$run/" "$run/"
+        rsync -a --delete --exclude logs --exclude "*.pre_*" --exclude "*.bak" "$HOST:$RUN_DIR/$run/" "$run/"
     fi
 done
 

@@ -2435,6 +2435,31 @@ def MySubsets(v, k):
     for S in Subsets(w,k):
         yield [v[i] for i in S]
 
+def restart_from_leading_terms(X, m):
+    r'''
+    A new MumfordCurve for the same branch points as X, whose fixed points start from the
+    leading terms (c * pi^v) of the closed-form initial guess, initialized to precision m.
+
+    The closed-form guess of find_initial_points is right to leading order, but its higher
+    digits come from relations that only hold to leading order. For nested clusters (N845-10
+    at p = 5: branch points of valuations 6, 4, 2) the group they generate fails the
+    hyperbolicity test, so Newton's method cannot start and the naive steps do not recover.
+    Truncated to the leading terms the generators do form a Schottky group, and the
+    iteration converges.
+    '''
+    K = X.base_field()
+    roots = list(X._roots)
+    if len(roots) != 3:
+        raise NotImplementedError('only for genus two')
+    ifp, _ = find_initial_points(roots, K)[0]
+    lead = tuple(K(o).add_bigoh(K(o).valuation() + 1).lift_to_precision() for o in ifp)
+    x = X._polynomial.parent().gen()
+    Y = MumfordCurve(x * (x - 1) * X._polynomial, base=K, Cp=X.Cp, isodata=X.isodata, ncpus=X.ncpus,
+                     initial_fixed_points=lead, ans=roots)
+    Y.initialize_groups(m)
+    return Y
+
+
 def MumfordCurve_from_polynomial(f, base = None, embedding= None, **kwargs):
     if base is None:
         base = f.parent().base_ring()
