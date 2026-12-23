@@ -59,6 +59,28 @@ function fixed_order(mat, mults, tau)
   return #Kernel(D);
 end function;
 
+// Is there a permutation tau with mults2[tau[i]] = mults1[i] and mat2[tau[i], tau[j]] = mat1[i, j]?
+function graphs_isomorphic(mat1, mults1, mat2, mults2)
+  n := #mults1;
+  if n ne #mults2 or Sort(mults1) ne Sort(mults2) then return false; end if;
+  found := false;
+  procedure extend(~tau, ~used, i, ~found)
+    if found then return; end if;
+    if i gt n then found := true; return; end if;
+    for c in [1..n] do
+      if used[c] or mults2[c] ne mults1[i] or mat2[c, c] ne mat1[i, i] then continue; end if;
+      if exists{j : j in [1..i-1] | mat1[i, j] ne mat2[c, tau[j]]} then continue; end if;
+      tau[i] := c; used[c] := true;
+      extend(~tau, ~used, i + 1, ~found);
+      used[c] := false;
+      if found then return; end if;
+    end for;
+  end procedure;
+  tau := [0 : i in [1..n]]; used := [false : i in [1..n]];
+  extend(~tau, ~used, 1, ~found);
+  return found;
+end function;
+
 // Weighted dual graph of the regular fibres, in Magma's internal fibre order, which is
 // the order used by PointOnRegularModel`component_indices.
 function dual_graph(M)
@@ -85,9 +107,11 @@ function dual_graph(M)
     error if s mod mults[i] ne 0, "self-intersection not integral: non-transversal intersection points?";
     mat[i, i] := -(s div mults[i]);
   end for;
-  // Check against Magma's matrix up to a simultaneous reordering.
-  error if Sort(mults) ne Sort(Multiplicities(M)) or
-           CharacteristicPolynomial(mat) ne CharacteristicPolynomial(M0),
+  // Check against Magma's matrix up to a simultaneous reordering: an exact isomorphism of
+  // weighted graphs. (Comparing characteristic polynomials is not enough: for N136-3 at 2
+  // the graph read from the points had the same characteristic polynomial and #Phi as
+  // Magma's, but Phi = Z/2 x Z/2 instead of Z/4.)
+  error if not graphs_isomorphic(mat, mults, M0, Multiplicities(M)),
     "the dual graph read from the model does not match IntersectionMatrix";
   return mat, mults, reg, pos;
 end function;
@@ -128,7 +152,10 @@ function TamagawaViaFrobenius(C, p, n : Box := 16, XScales := [0], MaxPoints := 
     "Magma extended the base field again; choose another n";
   mat, mults, reg, pos := dual_graph(M);
   Phi := component_group(mat, mults);
-  error if #Phi ne #ComponentGroup(M),
+  // Magma's ComponentGroup is the geometric group Phi(kbar). If some component is not
+  // geometrically irreducible over the residue field, Phi computed from the dual graph is
+  // wrong; comparing orders is not enough (N136-3 at 2 over Q: Z/2 x Z/2 against Z/4).
+  error if Invariants(Phi) ne Invariants(ComponentGroup(M)),
     "components are not geometrically irreducible over the residue field; choose a larger n";
 
   P := Decomposition(K, p)[1][1];

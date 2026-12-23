@@ -419,6 +419,12 @@ def outcome(cid, rec, row):
     if unreliable_at_2(rec, row):
         return ("muted", "unreliable at 2",
                 "local heights at 2 from Magma are not trusted (bad reduction at 2); no verdict", "unreliable")
+    if st == "mismatch" and row and (row.get("closest_rational_excess_digits") or 0) < 2:
+        # The best small rational agrees with the ratio only to about as many digits as a
+        # random p-adic number would (excess = digits - 2 log_p(height) < 2): no rational fit.
+        return ("bad", "no rational fit",
+                f"the ratio is not a small rational (best fit {row.get('closest_rational')} only to "
+                f"{row.get('closest_rational_digits')}/{row.get('ratio_precision')} digits)", "mismatch")
     if st in ("match", "match_up_to_rational", "mismatch"):
         nv = neron_view(cid, rec, row)
         if nv is None:
@@ -779,7 +785,7 @@ def index_page(cases, runs, dbs):
         key = curve_key(case)
         (run, rec, row), (cls, text, line, fkey) = outs[cid]
         note = "" if run == PRIMARY_RUN else f' <span class="meta">({e(run)} only)</span>'
-        nv = neron_view(cid, rec, row) if fkey in ("match", "mismatch") else None
+        nv = neron_view(cid, rec, row) if fkey in ("match", "mismatch") and text != "no rational fit" else None
         # correct digits / available digits: k/N when the ratio is 1 + O(p^k) with precision O(p^N)
         digits = f'{nv["digits"]}/{nv["precision"]}' if nv and nv.get("ok") else ""
         dsort = (nv["digits"] if nv and nv.get("ok") else -1)
@@ -787,8 +793,7 @@ def index_page(cases, runs, dbs):
         rat_cell = (f'<td class="num" title="{e("predicted: " + nv["unknown_symbol"])}">{e(str(rat))}</td>'
                     if rat is not None else '<td class="num"></td>')
         tprod, tunk, _, sha_known = bsd_constants(case)
-        tam_cell = (f'<td class="num" title="{e("not known: " + ", ".join(f"c_{q}" for q in tunk))}">{tprod}·?</td>'
-                    if tunk else f'<td class="num" title="all Tamagawa numbers known">{tprod}</td>')
+        tam_cell = (f'<td class="num">{tprod}' + "".join(f"·c<sub>{q}</sub>" for q in tunk) + '</td>')
         sha_cell = (f'<td class="num" title="analytic order of Ш (LMFDB)">{case["analytic_sha"]}</td>' if sha_known
                     else '<td class="num" title="Ш not computed (curve not in the LMFDB)">?</td>')
         name = case.get("label") or case.get("source", case["id"]).split(",")[0]
@@ -842,9 +847,15 @@ def result_block(cid, run, rec, row):
     st = rec.get("status")
     slug = f"{cid}_{run.replace(' ', '')}"
     cls, text, line, _ = outcome(cid, rec, row)
-    nv = neron_view(cid, rec, row) if st in ("match", "match_up_to_rational", "mismatch") else None
+    nv = (neron_view(cid, rec, row) if st in ("match", "match_up_to_rational", "mismatch")
+          and text != "no rational fit" else None)
     out = [f'<div class="card" id="{e(slug)}"><h3>{e(run)} <span class="badge {cls}">{e(text)}</span></h3>']
-    if nv and nv.get("unknown") is not None:
+    if text == "no rational fit":
+        out.append(f'<p>The ratio of the two sides is <code class="padic">{e(cmp["ratio"]["str"])}</code>. It is not '
+                   f'close to any small rational number (the best fit, {e(str(row.get("closest_rational")))}, agrees '
+                   f'only to {row.get("closest_rational_digits")} of the {row.get("ratio_precision")} digits, which '
+                   'chance alone would give), whereas the formula predicts a small rational.</p>')
+    elif nv and nv.get("unknown") is not None:
         out.append(f'<p>With \\(L_p\\) normalized by the Néron period, the ratio of the two sides is '
                    f'<code class="padic">{e(nv["ratio"])}</code>: the rational number {e(str(nv["unknown"]))} to '
                    f'{nv["digits"]} of the {nv["precision"]} p-adic digits available. The formula predicts '
@@ -1120,8 +1131,10 @@ and (c) otherwise (they form a path). The script is <code>tools/reduction_types.
 <li><span class="badge ok">agrees up to a rational</span>: the formula involves a factor that is not known for the
 curve (#Ш, and some Tamagawa numbers c<sub>ℓ</sub>, for curves not in the LMFDB); the ratio of the two sides equals,
 to all the digits available, the rational number shown in the <em>rational</em> column, which the formula predicts
-to be that factor. In the ∏c column, “·?” means that some c<sub>ℓ</sub> are not known (hover for which), and a
-“?” in the Ш column means that Ш was not computed.</li>
+to be that factor. In the ∏c column, the product of the known c<sub>ℓ</sub> is followed by the unknown ones (for example
+2·c<sub>2</sub>·c<sub>3</sub>), and a “?” in the Ш column means that Ш was not computed.</li>
+<li><span class="badge bad">no rational fit</span>: the ratio of the two sides is not close to any small rational
+number (the best fit agrees to no more digits than chance would give); the formula fails numerically for this case.</li>
 <li><span class="badge warn">partial agreement</span>: the ratio is 1 to fewer digits than the stated precision; the digits column gives k/N, the k correct digits out of the N available.</li>
 <li><span class="badge muted">stopped</span>: the computation was stopped: the L-series for the largest primes, or
 the p-adic regulator of one rank-2 curve, took more than a day.</li>

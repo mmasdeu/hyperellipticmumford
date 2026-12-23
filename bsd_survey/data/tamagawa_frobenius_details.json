@@ -1,0 +1,941 @@
+{
+ "description": "c_2 for curves of genus2curves.txt whose c_2 does not follow from Magma's geometric component group. 'both': van Bommel's TamagawaNumber (strongBSDgenus2/Tamagawa_pkg2.m) and tools/tamagawa/frobenius_tamagawa.m agree; 'vanBommel': only van Bommel's package gave a value.",
+ "values": {
+  "N1020-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N1020-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N1020-4": {
+   "c": 3,
+   "source": "both"
+  },
+  "N104-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N104-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N104-4": {
+   "c": 2,
+   "source": "both"
+  },
+  "N136-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N136-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N136-4": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N136-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N176-2": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N176-3": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N208-1": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N208-2": {
+   "c": 4,
+   "source": "both"
+  },
+  "N208-4": {
+   "c": 8,
+   "source": "both"
+  },
+  "N224-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N224-2": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N224-3": {
+   "c": 1,
+   "source": "vanBommel"
+  },
+  "N224-4": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N228-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N228-2": {
+   "c": 1,
+   "source": "both"
+  },
+  "N232-1": {
+   "c": 8,
+   "source": "both"
+  },
+  "N268-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N272-1": {
+   "c": 8,
+   "source": "both"
+  },
+  "N272-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N272-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N276-1": {
+   "c": 1,
+   "source": "both"
+  },
+  "N280-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N280-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N280-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N280-4": {
+   "c": 8,
+   "source": "both"
+  },
+  "N280-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N292-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N316-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N332-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N352-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N352-2": {
+   "c": 4,
+   "source": "both"
+  },
+  "N352-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N352-4": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N364-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N364-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N368-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N368-2": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N368-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N380-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N380-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N380-3": {
+   "c": 9,
+   "source": "both"
+  },
+  "N380-4": {
+   "c": 9,
+   "source": "both"
+  },
+  "N380-5": {
+   "c": 1,
+   "source": "both"
+  },
+  "N412-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N428-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N440-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N440-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N440-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N440-4": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N440-5": {
+   "c": 2,
+   "source": "both"
+  },
+  "N444-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N444-2": {
+   "c": 1,
+   "source": "both"
+  },
+  "N444-3": {
+   "c": 9,
+   "source": "both"
+  },
+  "N448-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N448-2": {
+   "c": 16,
+   "source": "both"
+  },
+  "N448-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N448-4": {
+   "c": 4,
+   "source": "both"
+  },
+  "N448-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N456-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N456-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N460-1": {
+   "c": 1,
+   "source": "both"
+  },
+  "N464-1": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N464-2": {
+   "c": 4,
+   "source": "both"
+  },
+  "N464-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N476-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N476-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N476-3": {
+   "c": 3,
+   "source": "both"
+  },
+  "N476-4": {
+   "c": 1,
+   "source": "both"
+  },
+  "N496-1": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N508-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N520-1": {
+   "c": 8,
+   "source": "both"
+  },
+  "N520-2": {
+   "c": 8,
+   "source": "both"
+  },
+  "N520-3": {
+   "c": 8,
+   "source": "both"
+  },
+  "N520-4": {
+   "c": 8,
+   "source": "both"
+  },
+  "N520-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N520-6": {
+   "c": 4,
+   "source": "both"
+  },
+  "N524-1": {
+   "c": 9,
+   "source": "vanBommel"
+  },
+  "N532-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N532-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N536-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N560-1": {
+   "c": 1,
+   "source": "vanBommel"
+  },
+  "N560-10": {
+   "c": 4,
+   "source": "both"
+  },
+  "N560-11": {
+   "c": 4,
+   "source": "both"
+  },
+  "N560-12": {
+   "c": 2,
+   "source": "both"
+  },
+  "N560-13": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N560-14": {
+   "c": 4,
+   "source": "both"
+  },
+  "N560-2": {
+   "c": 4,
+   "source": "both"
+  },
+  "N560-3": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N560-4": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N560-5": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N560-6": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N560-7": {
+   "c": 4,
+   "source": "both"
+  },
+  "N560-8": {
+   "c": 2,
+   "source": "both"
+  },
+  "N560-9": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N572-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N572-2": {
+   "c": 1,
+   "source": "both"
+  },
+  "N592-1": {
+   "c": 16,
+   "source": "both"
+  },
+  "N608-1": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N612-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N612-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N612-3": {
+   "c": 9,
+   "source": "vanBommel"
+  },
+  "N612-4": {
+   "c": 9,
+   "source": "vanBommel"
+  },
+  "N616-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N616-2": {
+   "c": 8,
+   "source": "both"
+  },
+  "N636-1": {
+   "c": 1,
+   "source": "both"
+  },
+  "N636-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N636-3": {
+   "c": 3,
+   "source": "both"
+  },
+  "N640-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N640-6": {
+   "c": 4,
+   "source": "both"
+  },
+  "N660-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N660-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N660-3": {
+   "c": 3,
+   "source": "both"
+  },
+  "N660-4": {
+   "c": 3,
+   "source": "both"
+  },
+  "N660-5": {
+   "c": 3,
+   "source": "both"
+  },
+  "N672-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N672-2": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N672-3": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N672-4": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N672-5": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N672-6": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N672-7": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N672-8": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N680-1": {
+   "c": 8,
+   "source": "both"
+  },
+  "N680-2": {
+   "c": 8,
+   "source": "both"
+  },
+  "N684-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N684-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N684-3": {
+   "c": 9,
+   "source": "vanBommel"
+  },
+  "N688-1": {
+   "c": 16,
+   "source": "both"
+  },
+  "N688-2": {
+   "c": 16,
+   "source": "both"
+  },
+  "N688-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N696-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N704-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N704-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N704-3": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N704-4": {
+   "c": 4,
+   "source": "both"
+  },
+  "N704-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N704-6": {
+   "c": 4,
+   "source": "both"
+  },
+  "N704-8": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N708-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N708-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N728-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N728-2": {
+   "c": 8,
+   "source": "both"
+  },
+  "N732-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N732-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N732-3": {
+   "c": 3,
+   "source": "both"
+  },
+  "N732-4": {
+   "c": 9,
+   "source": "both"
+  },
+  "N736-2": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N736-3": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N740-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N744-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N744-2": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N748-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N760-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N760-2": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N772-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N780-1": {
+   "c": 1,
+   "source": "both"
+  },
+  "N780-2": {
+   "c": 1,
+   "source": "both"
+  },
+  "N792-1": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N792-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N792-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N792-4": {
+   "c": 8,
+   "source": "both"
+  },
+  "N792-6": {
+   "c": 8,
+   "source": "both"
+  },
+  "N792-7": {
+   "c": 4,
+   "source": "both"
+  },
+  "N792-8": {
+   "c": 2,
+   "source": "both"
+  },
+  "N816-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N816-2": {
+   "c": 4,
+   "source": "both"
+  },
+  "N816-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N816-4": {
+   "c": 4,
+   "source": "both"
+  },
+  "N816-5": {
+   "c": 4,
+   "source": "both"
+  },
+  "N816-7": {
+   "c": 4,
+   "source": "both"
+  },
+  "N820-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N820-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N824-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N832-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N832-2": {
+   "c": 2,
+   "source": "both"
+  },
+  "N832-3": {
+   "c": 4,
+   "source": "both"
+  },
+  "N832-4": {
+   "c": 4,
+   "source": "both"
+  },
+  "N836-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N840-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N840-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N844-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N852-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N852-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N856-1": {
+   "c": 4,
+   "source": "both"
+  },
+  "N876-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N876-2": {
+   "c": 9,
+   "source": "vanBommel"
+  },
+  "N880-1": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N880-2": {
+   "c": 2,
+   "source": "vanBommel"
+  },
+  "N880-4": {
+   "c": 4,
+   "source": "both"
+  },
+  "N880-5": {
+   "c": 8,
+   "source": "both"
+  },
+  "N880-6": {
+   "c": 8,
+   "source": "both"
+  },
+  "N880-8": {
+   "c": 8,
+   "source": "both"
+  },
+  "N880-9": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N884-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N884-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N888-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N888-2": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N888-3": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N888-4": {
+   "c": 4,
+   "source": "both"
+  },
+  "N888-5": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N896-1": {
+   "c": 2,
+   "source": "both"
+  },
+  "N896-2": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N896-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N896-4": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N908-1": {
+   "c": 9,
+   "source": "vanBommel"
+  },
+  "N920-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N920-2": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N936-1": {
+   "c": 8,
+   "source": "both"
+  },
+  "N936-12": {
+   "c": 2,
+   "source": "both"
+  },
+  "N936-2": {
+   "c": 8,
+   "source": "both"
+  },
+  "N936-3": {
+   "c": 2,
+   "source": "both"
+  },
+  "N936-4": {
+   "c": 8,
+   "source": "both"
+  },
+  "N936-5": {
+   "c": 8,
+   "source": "vanBommel"
+  },
+  "N936-6": {
+   "c": 4,
+   "source": "both"
+  },
+  "N936-7": {
+   "c": 4,
+   "source": "both"
+  },
+  "N936-8": {
+   "c": 2,
+   "source": "both"
+  },
+  "N936-9": {
+   "c": 4,
+   "source": "both"
+  },
+  "N940-1": {
+   "c": 3,
+   "source": "both"
+  },
+  "N940-2": {
+   "c": 3,
+   "source": "both"
+  },
+  "N948-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N948-2": {
+   "c": 9,
+   "source": "both"
+  },
+  "N952-1": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N952-2": {
+   "c": 4,
+   "source": "vanBommel"
+  },
+  "N976-1": {
+   "c": 16,
+   "source": "both"
+  },
+  "N976-2": {
+   "c": 16,
+   "source": "both"
+  },
+  "N980-1": {
+   "c": 9,
+   "source": "both"
+  },
+  "N984-1": {
+   "c": 8,
+   "source": "both"
+  },
+  "N996-1": {
+   "c": 1,
+   "source": "both"
+  }
+ }
+}
