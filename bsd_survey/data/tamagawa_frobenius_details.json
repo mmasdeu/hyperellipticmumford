@@ -1,5 +1,5 @@
 {
- "description": "c_2 for curves of genus2curves.txt whose c_2 does not follow from Magma's geometric component group. 'both': van Bommel's TamagawaNumber (strongBSDgenus2/Tamagawa_pkg2.m) and tools/tamagawa/frobenius_tamagawa.m agree; 'vanBommel': only van Bommel's package gave a value.",
+ "description": "c_2 for curves of genus2curves.txt whose c_2 does not follow from Magma's geometric component group. 'both': van Bommel's TamagawaNumber (strongBSDgenus2/Tamagawa_pkg2.m) and tools/tamagawa/frobenius_tamagawa.m agree; 'vanBommel' or 'frobenius': only that method gave a value.",
  "values": {
   "N1020-1": {
    "c": 3,

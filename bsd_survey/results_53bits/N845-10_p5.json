@@ -71,27 +71,30 @@
   "vanishing_order_per_factor": 1,
   "total_vanishing_order": 2
  },
- "started": "2026-12-17T23:38:27+00:00",
+ "started": "2026-12-23T14:52:43+00:00",
  "timings": {
-  "model": 0.95,
-  "modular_symbols": 129.63,
-  "L_series": 1081.58,
-  "schottky": 2312.19
+  "model": 0.46,
+  "modular_symbols": 83.71,
+  "L_series": 674.25,
+  "schottky": 1687.18,
+  "regulator": 0,
+  "comparison": 0
  },
- "status": "error",
+ "status": "match",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
   "python": "3.12.11",
   "files_sha256": {
-   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
+   "discontinuous_groups.py": "cb9868564ed3dd272775921b631dd8bcf94f5a296a46b8bb2ab790dd63465521",
    "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
-   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+   "run_case.sage": "8909099358405ee8be0d19dd178ec5045c7c51e5ce81b5a8279758b678ea8122"
   },
   "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
   "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
   "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
-  "magma_version": "2.27.7"
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
  },
  "model": {
   "F_from_lmfdb": [
@@ -171,8 +174,131 @@
   },
   "lower_coefficients_vanish": true
  },
- "error_stage": "schottky",
- "error": "RuntimeError: Not a Schottky group: Not all elements up to length 5 are hyperbolic",
- "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 76, in schottky_balls\n    P.construct_tree(level)\n  File \"/home/masdeu/darmonpoints/darmonpoints/schottky.py\", line 358, in construct_tree\n    raise ValueError(\"Not all elements up to length %s are hyperbolic\" % level)\nValueError: Not all elements up to length 5 are hyperbolic\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 229, in run\n    X.initialize_groups(m)\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 1656, in initialize_groups\n    _ = self.generators(m, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 1652, in generators\n    return fixed_points_to_gens(self.fixed_points(m, **kwargs))\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 1602, in fixed_points\n    self.W = make_schottky_group(self.Cp, self.gens_W)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 112, in make_schottky_group\n    balls = schottky_balls(G, max_level)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 78, in schottky_balls\n    raise RuntimeError(f'Not a Schottky group: {e}')\nRuntimeError: Not a Schottky group: Not all elements up to length 5 are hyperbolic\n",
- "finished": "2026-12-18T00:37:12+00:00"
+ "notes": [
+  "Schottky fixed points restarted from leading terms"
+ ],
+ "L_invariant": {
+  "periods": [
+   [
+    {
+     "str": "u^8 + 3*u^10 + 2*u^12 + 2*u^14 + 2*u^16 + 2*u^18 + u^20 + 2*u^22 + u^24 + 3*u^26 + 2*u^28 + 4*u^30 + O(u^31)",
+     "valuation": 8,
+     "precision_absolute": 31,
+     "precision_relative": 23
+    },
+    {
+     "str": "1 + 2*u^2 + 3*u^6 + 4*u^10 + 3*u^12 + 2*u^14 + 3*u^16 + u^20 + 2*u^22 + O(u^23)",
+     "valuation": 0,
+     "precision_absolute": 23,
+     "precision_relative": 23
+    }
+   ],
+   [
+    {
+     "str": "1 + 2*u^2 + 3*u^6 + 4*u^10 + 3*u^12 + 2*u^14 + 3*u^16 + u^20 + 2*u^22 + O(u^23)",
+     "valuation": 0,
+     "precision_absolute": 23,
+     "precision_relative": 23
+    },
+    {
+     "str": "u^8 + u^10 + 4*u^14 + 2*u^16 + u^18 + u^20 + 3*u^22 + 3*u^24 + 2*u^26 + 4*u^30 + O(u^31)",
+     "valuation": 8,
+     "precision_absolute": 31,
+     "precision_relative": 23
+    }
+   ]
+  ],
+  "period_trials": {
+   "trials": 1,
+   "trial_relative_precisions": [
+    [
+     23,
+     23,
+     23,
+     23
+    ]
+   ],
+   "best_relative_precisions": [
+    23,
+    23,
+    23,
+    23
+   ]
+  },
+  "matrix": [
+   [
+    {
+     "str": "2*u^2 + 4*u^4 + 4*u^6 + u^8 + 3*u^12 + 3*u^14 + 4*u^16 + u^18 + 4*u^20 + 2*u^22 + O(u^23)",
+     "valuation": 2,
+     "precision_absolute": 23,
+     "precision_relative": 21
+    },
+    {
+     "str": "3*u^2 + u^6 + 4*u^8 + 4*u^10 + 4*u^12 + 3*u^14 + 4*u^16 + u^20 + u^22 + O(u^23)",
+     "valuation": 2,
+     "precision_absolute": 23,
+     "precision_relative": 21
+    }
+   ],
+   [
+    {
+     "str": "3*u^2 + u^6 + 4*u^8 + 4*u^10 + 4*u^12 + 3*u^14 + 4*u^16 + u^20 + u^22 + O(u^23)",
+     "valuation": 2,
+     "precision_absolute": 23,
+     "precision_relative": 21
+    },
+    {
+     "str": "4*u^2 + 2*u^6 + 2*u^8 + 2*u^10 + u^18 + 3*u^20 + u^22 + O(u^23)",
+     "valuation": 2,
+     "precision_absolute": 23,
+     "precision_relative": 21
+    }
+   ]
+  ],
+  "determinant": {
+   "str": "4*u^4 + 2*u^6 + u^8 + 2*u^12 + 4*u^14 + u^16 + 4*u^18 + 2*u^20 + 2*u^22 + 3*u^24 + O(u^25)",
+   "valuation": 4,
+   "precision_absolute": 25,
+   "precision_relative": 21
+  }
+ },
+ "regulator": {
+  "value": "1",
+  "note": "rank 0"
+ },
+ "comparison": {
+  "leading_s": {
+   "str": "4*5^2 + 3*5^3 + 2*5^6 + 5^7 + 5^9 + 5^10 + 3*5^11 + 2*5^12 + 4*5^13 + 3*5^14 + 4*5^15 + 2*5^16 + 4*5^17 + 5^18 + 3*5^19 + 5^20 + 5^21 + O(5^23)",
+   "valuation": 2,
+   "precision_absolute": 23,
+   "precision_relative": 21
+  },
+  "arithmetic": {
+   "str": "4*5^2 + 3*5^3 + 2*5^6 + 5^7 + 5^9 + 5^10 + 3*5^11 + 2*5^12 + O(5^13)",
+   "valuation": 2,
+   "precision_absolute": 13,
+   "precision_relative": 11
+  },
+  "ratio": {
+   "str": "1 + O(5^11)",
+   "valuation": 0,
+   "precision_absolute": 11,
+   "precision_relative": 11
+  },
+  "L_invariant_descent_defect": 25,
+  "regulator_descent_defect": null,
+  "ratio_rational": "1",
+  "orientation_sign": 1,
+  "phi_value_norm": "1",
+  "exceptional_zero_ratio": {
+   "str": "1 + O(5^11)",
+   "valuation": 0,
+   "precision_absolute": 11,
+   "precision_relative": 11
+  },
+  "exceptional_zero_rational": "1",
+  "period_ratio": "1"
+ },
+ "agreement_digits": 11,
+ "finished": "2026-12-23T15:33:29+00:00"
 }

@@ -105,13 +105,13 @@
   "vanishing_order_per_factor": 2,
   "total_vanishing_order": 4
  },
- "started": "2026-12-16T15:53:55+00:00",
+ "started": "2026-12-23T09:20:48+00:00",
  "timings": {
-  "model": 0.97,
-  "modular_symbols": 32.47,
-  "L_series": 501.42,
-  "schottky": 233.04,
-  "regulator": 154.13
+  "model": 1.25,
+  "modular_symbols": 36.3,
+  "L_series": 613.85,
+  "schottky": 304.36,
+  "regulator": 2057.64
  },
  "status": "error",
  "environment": {
@@ -119,14 +119,15 @@
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
   "python": "3.12.11",
   "files_sha256": {
-   "discontinuous_groups.py": "8d0316e8929a04df620265bafbd61577b7f9a59741a173b6704ad61b35779ef1",
+   "discontinuous_groups.py": "ed961415c28f806e69aa0446e7355921502deba1eac8f7fc2cb16d3e59831b86",
    "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
    "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
   },
   "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
   "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
   "darmonpoints_git_commit": "cdefe6fa582588348f411c6c8f329f72ed020ccd",
-  "magma_version": "2.27.7"
+  "magma_version": "2.27.7",
+  "git_commit": "a67c5095297d5e22754a683c8ca9e3e7ce90c4ca-dirty"
  },
  "model": {
   "F_from_lmfdb": [
@@ -305,7 +306,7 @@
   }
  },
  "error_stage": "regulator",
- "error": "ValueError: element has no inverse",
- "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2885, in height_matrix_cyclotomic\n    h_p = X.local_height(DP, DQ, m, rho)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2330, in local_height\n    new_data = [(n, self.iso(E._ptdict[hP])) for hP, n in E._data.items()]\n                    ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 1152, in iso\n    ans = ((a*xieta[0] + b)/(denom := (c*xieta[0] + d)), (ee * xieta[1]) / denom**(deg // 2))\n           ~~~~~~~~~~~~~~~~^^~~~~~~~~~~~~~~~~~~~~~~~~~~\n  File \"sage/structure/element.pyx\", line 1728, in sage.structure.element.Element.__truediv__ (build/cythonized/sage/structure/element.c:21224)\n    return (<Element>left)._div_(right)\n  File \"sage/rings/padics/CR_template.pxi\", line 520, in sage.rings.padics.relative_ramified_CR.CRElement._div_ (build/cythonized/sage/rings/padics/relative_ramified_CR.c:29670)\n    cdivunit(ans.unit, self.unit, right.unit, ans.relprec, ans.prime_pow)\n  File \"./sage/libs/linkages/padics/Polynomial_ram.pxi\", line 268, in sage.rings.padics.relative_ramified_CR.cdivunit (build/cythonized/sage/rings/padics/relative_ramified_CR.c:15267)\n    binv = prime_pow.invert(b, prec)\n  File \"sage/rings/padics/pow_computer_relative.pyx\", line 254, in sage.rings.padics.pow_computer_relative.PowComputer_relative_eis.invert (build/cythonized/sage/rings/padics/pow_computer_relative.cpp:8241)\n    raise ValueError(\"element has no inverse\")\nValueError: element has no inverse\n",
- "finished": "2026-12-16T16:09:17+00:00"
+ "error": "ValueError: lift_x_to_Omega gave up while lifting xinfo = '-556951227': candidate set grew past 200000 without converging.",
+ "traceback": " (), (), (), (3,), (), (), (), (3,), (), (), (), (2,), (), (), (), (2,), (), (), (), (4,), (), (), (), (3,), (), (), (), (2,), (), (), (), (2,), (), (), (), (1,), (), (), (), (3,), (), (), (), (1,), (), (), (), (2,), (), (), (), (4,), (), (), (), (3,), (), (), (), (4,)), -8, 184), (5-adic Eisenstein Extension Field in v defined by u^4 + 5 over its base field, ((1,), (), (), (), (), (), (), (), (), (), (), (), (3,), (), (), (), (2,), (), (), (), (2,), (), (), (), (4,), (), (), (), (), (), (), (), (3,), (), (), (), (4,), (), (), (), (1,), (), (), (), (1,), (), (), (), (3,), (), (), (), (4,), (), (), (), (4,), (), (), (), (3,), (), (), (), (3,), (), (), (), (2,), (), (), (), (1,), (), (), (), (1,), (), (), (), (1,), (), (), (), (), (), (), (), (3,), (), (), (), (2,), (), (), (), (), (), (), (), (), (), (), (), (2,), (), (), (), (4,), (), (), (), (2,), (), (), (), (2,), (), (), (), (4,), (), (), (), (3,), (), (), (), (), (), (), (), (4,), (), (), (), (), (), (), (), (4,), (), (), (), (2,), (), (), (), (4,), (), (), (), (3,), (), (), (), (1,), (), (), (), (), (), (), (), (4,), (), (), (), (1,), (), (), (), (4,), (), (), (), (3,)), -20, 184)), 92, 0, 1), ()))\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"sage/misc/cachefunc.pyx\", line 1970, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13471)\n    return cache[k]\n  File \"sage/rings/padics/CR_template.pxi\", line 1547, in sage.rings.padics.relative_ramified_CR.CRElement.__hash__ (build/cythonized/sage/rings/padics/relative_ramified_CR.c:37483)\n    return chash(self.unit, self.ordp, self.relprec, self.prime_pow) ^ self.ordp\n  File \"./sage/libs/linkages/padics/Polynomial_shared.pxi\", line 363, in sage.rings.padics.relative_ramified_CR.chash (build/cythonized/sage/rings/padics/relative_ramified_CR.c:11817)\n    return hash((a._cache_key(), ordp, prec))\n  File \"sage/rings/padics/qadic_flint_FP.pyx\", line 163, in sage.rings.padics.qadic_flint_FP.qAdicFloatingPointElement.__hash__ (build/cythonized/sage/rings/padics/qadic_flint_FP.c:46393)\n    raise TypeError(\"unhashable type: 'sage.rings.padics.qadic_flint_FP.qAdicFloatingPointElement'\")\nTypeError: unhashable type: 'sage.rings.padics.qadic_flint_FP.qAdicFloatingPointElement'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"sage/misc/cachefunc.pyx\", line 1973, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13529)\n    return cache[k]\nKeyError: (<object object at 0x7fe580880890>, (((5-adic Eisenstein Extension Field in v defined by u^4 + 5 over its base field, ((1,), (), (), (), (4,), (), (), (), (3,), (), (), (), (), (), (), (), (2,), (), (), (), (4,), (), (), (), (), (), (), (), (4,), (), (), (), (2,), (), (), (), (3,), (), (), (), (1,), (), (), (), (3,), (), (), (), (3,), (), (), (), (1,), (), (), (), (1,), (), (), (), (2,), (), (), (), (1,), (), (), (), (4,), (), (), (), (1,), (), (), (), (4,), (), (), (), (3,), (), (), (), (), (), (), (), (1,), (), (), (), (1,), (), (), (), (), (), (), (), (2,), (), (), (), (2,), (), (), (), (2,), (), (), (), (4,), (), (), (), (2,), (), (), (), (3,), (), (), (), (3,), (), (), (), (2,), (), (), (), (2,), (), (), (), (4,), (), (), (), (3,), (), (), (), (2,), (), (), (), (2,), (), (), (), (1,), (), (), (), (3,), (), (), (), (1,), (), (), (), (2,), (), (), (), (4,), (), (), (), (3,), (), (), (), (4,)), -8, 184), 92, 0, 1), ()))\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/masdeu/g2db/pdiv/tree/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/g2db/pdiv/tree/discontinuous_groups.py\", line 3076, in height_matrix_cyclotomic\n    h_p = X.local_height(DP, DQ, m, rho)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/g2db/pdiv/tree/discontinuous_groups.py\", line 2375, in local_height\n    El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/darmonpoints/darmonpoints/divisors.py\", line 115, in apply_map\n    new_data = [(n, f(self._ptdict[hP])) for hP, n in self._data.items()]\n                    ^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/g2db/pdiv/tree/discontinuous_groups.py\", line 2375, in <lambda>\n    El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"sage/misc/cachefunc.pyx\", line 1975, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13607)\n    w = self._instance_call(*args, **kwds)\n  File \"sage/misc/cachefunc.pyx\", line 1851, in sage.misc.cachefunc.CachedMethodCaller._instance_call (build/cythonized/sage/misc/cachefunc.c:13055)\n    return self.f(self._instance, *args, **kwds)\n  File \"/home/masdeu/g2db/pdiv/tree/discontinuous_groups.py\", line 2110, in lift_to_Omega\n    z = self.lift_x_to_Omega(x, m, a, b, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"sage/misc/cachefunc.pyx\", line 1975, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13607)\n    w = self._instance_call(*args, **kwds)\n  File \"sage/misc/cachefunc.pyx\", line 1851, in sage.misc.cachefunc.CachedMethodCaller._instance_call (build/cythonized/sage/misc/cachefunc.c:13055)\n    return self.f(self._instance, *args, **kwds)\n  File \"/home/masdeu/g2db/pdiv/tree/discontinuous_groups.py\", line 2080, in lift_x_to_Omega\n    raise ValueError(\nValueError: lift_x_to_Omega gave up while lifting xinfo = '-556951227': candidate set grew past 200000 without converging.\n",
+ "finished": "2026-12-23T10:11:02+00:00"
 }
