@@ -24,6 +24,7 @@ CODE_COMMIT = "HEAD"
 PERIODS = {}   # case id -> entry of periods/periods.json["cases"]
 NERON = {}     # curve -> entry of periods/periods.json["curves"]
 TYPES = {}     # case id -> {"type": "a"|"b"|"c"|None, ...} from data/reduction_types.json
+TAM_EXTRA = {}  # curve label -> {prime: c_p} computed later (data/tamagawa_frobenius.json)
 TYPE_TEXT = {
     "a": "two projective lines meeting transversally in 3 points (theta graph)",
     "b": "a genus-0 curve with two nodes (two loops on one vertex)",
@@ -274,6 +275,48 @@ def period_tol(per):
     return max(10 * (per.get("symbol_period_spread") or 0), 1e-14)
 
 
+def bsd_constants(case):
+    """Tamagawa numbers and Sha as shown on the site.
+
+    Returns (tamagawa product of the known c_l, sorted list of primes whose c_l is not
+    known, {prime: c} for the c_l computed after the run (data/tamagawa_frobenius.json),
+    whether #Sha is known). For LMFDB curves the Tamagawa product and the analytic order
+    of Sha come from the LMFDB; for the curves of genus2curves.txt Sha is not computed
+    and some c_l may be unknown (tamagawa_numbers[l] is None)."""
+    tn = dict(case.get("tamagawa_numbers") or {})
+    extra = {q: c for q, c in TAM_EXTRA.get(case.get("label"), {}).items()
+             if str(q) in tn and tn[str(q)] is None and c}
+    prod = int(case["tamagawa_product"])
+    for q, c in extra.items():
+        prod *= int(c)
+    unknown = sorted(int(q) for q, v in tn.items() if v is None and q not in extra and str(q) not in extra)
+    sha_known = "Sha" not in str(case.get("unknown_factor") or CANDIDATE_EXTRAS.get(case["id"], {}).get("unknown_factor") or "")
+    return prod, unknown, extra, sha_known
+
+
+def tamagawa_text(case):
+    """Curve-page text: the product of the known c_l, which c_l are unknown, and which were
+    computed from the Frobenius action on the components (tools/tamagawa)."""
+    prod, unknown, extra, _ = bsd_constants(case)
+    tn = case.get("tamagawa_numbers") or {}
+    parts = [f"c<sub>{q}</sub> = {extra.get(q, extra.get(str(q), v))}" for q, v in sorted(tn.items(), key=lambda t: int(t[0]))
+             if v is not None or q in extra or str(q) in extra]
+    txt = f"product of the known c<sub>ℓ</sub>: {prod}"
+    if parts:
+        txt += " (" + ", ".join(parts) + ")"
+    if extra:
+        txt += "; " + ", ".join(f"c<sub>{q}</sub>" for q in extra) + " computed from the Frobenius action on the components of the regular model"
+    txt += "; not known: " + ", ".join(f"c<sub>{q}</sub>" for q in unknown) if unknown else "; all known"
+    return txt
+
+
+def unknown_symbol_now(symbol, extra):
+    """The unknown factor once the c_l in extra are known (e.g. '#Sha c_2 c_3' -> '#Sha c_3')."""
+    for q in extra:
+        symbol = symbol.replace(f" c_{q}", "").replace(f"c_{q} ", "").replace(f"c_{q}", "")
+    return symbol.strip()
+
+
 def neron_view(cid, rec, row):
     """The comparison in the Neron normalization.
 
@@ -301,8 +344,13 @@ def neron_view(cid, rec, row):
             y = xr / r
             N = Nr - vr
             k = N if y == 1 else min(_vp(y - 1, p), N)
+            _, _, extra, _ = bsd_constants(rec["case"])
+            cfac = 1
+            for c in extra.values():
+                cfac *= int(c)
             return {
-                "ok": True, "r": rp, "per": per, "p": p, "unknown": r / rp, "unknown_symbol": unknown,
+                "ok": True, "r": rp, "per": per, "p": p, "unknown": r / rp / cfac,
+                "unknown_symbol": unknown_symbol_now(unknown, extra), "computed_c": extra,
                 "ratio": format_padic(xr / rp, Nr - vp_, p), "digits": k, "precision": N, "full": k >= N,
                 "left": format_padic(xl / rp, Nl - vp_, p),
             }
@@ -382,6 +430,8 @@ def outcome(cid, rec, row):
             line = (f"ratio = {nv['unknown']} to {nv['digits']}/{nv['precision']} digits "
                     f"(expected: {nv['unknown_symbol']}, not known)")
         if nv["full"]:
+            if nv.get("unknown") is not None and nv["unknown"] != 1:
+                return "ok", "agrees up to a rational", line, "match"
             return "ok", "agrees", line, "match"
         return "warn", "partial agreement", line, "mismatch"
     if st == "timeout":
@@ -693,8 +743,9 @@ def index_page(cases, runs, dbs):
     n_cases = len(cases)
     n_curves = len({curve_key(c["case"]) for c in cases.values()})
     outs = {cid: (primary(c), outcome(cid, primary(c)[1], primary(c)[2])) for cid, c in cases.items()}
-    n_ok = sum(1 for (_, o) in outs.values() if o[1] == "agrees")
-    n_done = sum(1 for (_, o) in outs.values() if o[1] in ("agrees", "partial agreement", "differs"))
+    n_ok = sum(1 for (_, o) in outs.values() if o[1] in ("agrees", "agrees up to a rational"))
+    n_done = sum(1 for (_, o) in outs.values()
+                 if o[1] in ("agrees", "agrees up to a rational", "partial agreement", "differs"))
     n_stop = sum(1 for (_, o) in outs.values() if o[1] == "stopped")
     n_g2 = sum(1 for c in cases.values() if c["case"].get("genus", 2) == 2)
     g3 = [c["case"] for c in cases.values() if c["case"].get("genus", 2) == 3]
@@ -719,7 +770,9 @@ def index_page(cases, runs, dbs):
     head = ("<tr><th>Curve</th><th class='num'>g</th><th class='num'>N</th><th class='num'>p</th>"
             "<th title='stable reduction type at p, see Method'>Type</th>"
             "<th class='num'>rank</th><th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
-            "<th>Result</th><th class='num'>digits</th></tr>")
+            "<th>Result</th><th class='num' title='the rational number the ratio of the two sides equals, when the "
+            "formula predicts an unknown factor (such as #Ш c_2 for curves not in the LMFDB)'>rational</th>"
+            "<th class='num'>digits</th></tr>")
     body_rows = []
     for cid, c in sorted(cases.items(), key=lambda kv: (kv[1]["case"].get("genus", 2), kv[1]["case"]["N"], kv[0])):
         case = c["case"]
@@ -730,6 +783,14 @@ def index_page(cases, runs, dbs):
         # correct digits / available digits: k/N when the ratio is 1 + O(p^k) with precision O(p^N)
         digits = f'{nv["digits"]}/{nv["precision"]}' if nv and nv.get("ok") else ""
         dsort = (nv["digits"] if nv and nv.get("ok") else -1)
+        rat = nv.get("unknown") if nv and nv.get("ok") else None
+        rat_cell = (f'<td class="num" title="{e("predicted: " + nv["unknown_symbol"])}">{e(str(rat))}</td>'
+                    if rat is not None else '<td class="num"></td>')
+        tprod, tunk, _, sha_known = bsd_constants(case)
+        tam_cell = (f'<td class="num" title="{e("not known: " + ", ".join(f"c_{q}" for q in tunk))}">{tprod}·?</td>'
+                    if tunk else f'<td class="num" title="all Tamagawa numbers known">{tprod}</td>')
+        sha_cell = (f'<td class="num" title="analytic order of Ш (LMFDB)">{case["analytic_sha"]}</td>' if sha_known
+                    else '<td class="num" title="Ш not computed (curve not in the LMFDB)">?</td>')
         name = case.get("label") or case.get("source", case["id"]).split(",")[0]
         body_rows.append(
             f'<tr data-rank="{case["mw_rank"]}" data-status="{e(fkey)}" data-source="{case_source(case)}" data-type="{reduction_type(case) or "none"}">'
@@ -740,8 +801,9 @@ def index_page(cases, runs, dbs):
             f'<td class="num">{case["N"]}</td><td class="num">{case["p"]}</td>'
             f'<td title="{e(TYPE_TEXT.get(reduction_type(case), ""))}">{type_label(case)}</td>'
             f'<td class="num">{case["mw_rank"]}</td><td class="num">{case["torsion_order"]}</td>'
-            f'<td class="num">{case["tamagawa_product"]}</td><td class="num">{case["analytic_sha"]}</td>'
+            + tam_cell + sha_cell +
             f'<td data-sort="{e(text)}"><span class="badge {cls}">{e(text)}</span>{note}</td>'
+            + rat_cell +
             f'<td class="num" data-sort="{dsort}">{digits}</td></tr>')
     db_links = " · ".join(f'<a href="data/{e(Path(d).name)}">{e(Path(d).name)}</a>' for d in dbs)
     body = f"""
@@ -786,7 +848,10 @@ def result_block(cid, run, rec, row):
         out.append(f'<p>With \\(L_p\\) normalized by the Néron period, the ratio of the two sides is '
                    f'<code class="padic">{e(nv["ratio"])}</code>: the rational number {e(str(nv["unknown"]))} to '
                    f'{nv["digits"]} of the {nv["precision"]} p-adic digits available. The formula predicts '
-                   f'{e(nv["unknown_symbol"])}, which is not known for this curve.</p>')
+                   f'{e(nv["unknown_symbol"])}, which is not known for this curve'
+                   + (" (with " + ", ".join(f"c_{q} = {c}" for q, c in nv.get("computed_c", {}).items())
+                      + " computed from the Frobenius action on the components)" if nv.get("computed_c") else "")
+                   + '.</p>')
     elif nv and nv.get("ok"):
         out.append(f'<p>With \\(L_p\\) normalized by the Néron period, the ratio of the two sides is '
                    f'<code class="padic">{e(nv["ratio"])}</code>: it is 1 to {nv["digits"]} of the '
@@ -922,8 +987,9 @@ def curve_page(key, cases, runs):
         ("Mordell–Weil rank", f"{first['mw_rank']}" + (" (proved)" if first.get("mw_rank_proved") else "")),
         ("analytic rank", e(str(first.get("analytic_rank")))),
         ("torsion", e(f"{first['torsion_order']}" + (f"  {first['torsion_subgroup']}" if first.get("torsion_subgroup") else ""))),
-        ("Tamagawa product", str(first["tamagawa_product"])),
-        ("analytic Ш", str(first["analytic_sha"])),
+        ("Tamagawa numbers", tamagawa_text(first)),
+        ("Ш", (f"{first['analytic_sha']} (analytic order, from the LMFDB)" if bsd_constants(first)[3]
+               else "not computed (the curve is not in the LMFDB)")),
         ("root number", e(str(first.get("root_number")))),
         ("Sato–Tate group", e(str(first.get("st_group")))),
     ])
@@ -1051,6 +1117,11 @@ and (c) otherwise (they form a path). The script is <code>tools/reduction_types.
 <h2>Reading the results</h2>
 <ul>
 <li><span class="badge ok">agrees</span>: the ratio of the two sides is 1 to all the p-adic digits available.</li>
+<li><span class="badge ok">agrees up to a rational</span>: the formula involves a factor that is not known for the
+curve (#Ш, and some Tamagawa numbers c<sub>ℓ</sub>, for curves not in the LMFDB); the ratio of the two sides equals,
+to all the digits available, the rational number shown in the <em>rational</em> column, which the formula predicts
+to be that factor. In the ∏c column, “·?” means that some c<sub>ℓ</sub> are not known (hover for which), and a
+“?” in the Ш column means that Ш was not computed.</li>
 <li><span class="badge warn">partial agreement</span>: the ratio is 1 to fewer digits than the stated precision; the digits column gives k/N, the k correct digits out of the N available.</li>
 <li><span class="badge muted">stopped</span>: the computation was stopped: the L-series for the largest primes, or
 the p-adic regulator of one rank-2 curve, took more than a day.</li>
@@ -1089,6 +1160,9 @@ def main():
             shutil.rmtree(out / sub)
         (out / sub).mkdir(parents=True)
     global CODE_COMMIT
+    tam_path = HERE.parent / "data" / "tamagawa_frobenius.json"
+    if tam_path.exists():
+        TAM_EXTRA.update(json.loads(tam_path.read_text()))
     types_path = HERE.parent / "data" / "reduction_types.json"
     if types_path.exists():
         TYPES.update(json.loads(types_path.read_text()))
