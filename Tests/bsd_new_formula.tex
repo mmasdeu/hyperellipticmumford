@@ -76,7 +76,9 @@ and compare it with the period ratio.
 Weierstrass model, times $\#\pi_0(A(\mathbb{R}))=\#H^1(\mathrm{Gal}(\mathbb{C}/\mathbb{R}),\Lambda)$. These differentials span
 $H^0(W,\omega_{W/\Z_\ell})$ for the Weierstrass model $W$. The N\'eron lattice is $H^0(X,\omega_{X/\Z_\ell})$ for a regular model
 $X\to W$, which is contained in it, with equality when $W$ has rational singularities. At primes where the minimal Weierstrass
-model is not regular this has to be checked; it holds in the example of Section~5.
+model is not regular this has to be checked; it holds in the example of Section~5. It does not always hold: for N77-4
+(Section~6) the Weierstrass lattice has index 5 in the N\'eron lattice (the ``compensation factor'' of van Bommel's
+\texttt{CompensationFactor}), and $\Omega_A$ computed from the Weierstrass differentials is off by that factor.
 
 \section{The two sides}
 
@@ -124,9 +126,21 @@ $\#A(\Q)_{\mathrm{tors}}=4$. With Schottky precision $m=40$ and 15 digits for th
 $1+O(7^{11})$ (here the period ratio is $1$); both sides begin $5\cdot7^4+4\cdot7^5+2\cdot7^6+6\cdot7^7+\cdots$.
 
 \paragraph{The survey (\texttt{bsd\_survey/}, site in \texttt{docs/}).}
-43 cases (40 of genus two, 3 of genus three), all run at 53 bits and 39 also at 200 bits. After the N\'eron normalization,
-40 agree with the formula: 32 of rank 0, 7 of rank 2 and 1 of rank 3. Three runs were stopped by the time limit. Where the
-200-bit run finished, the agreement is 32 to 122 $p$-adic digits.
+1493 cases (curve, $p$): 36 genus-two curves from the LMFDB, 4 others (among them the three of genus three), and 1453 from
+Sutherland's list \texttt{genus2curves.txt} of genus-two curves of $\mathrm{GL}_2$-type that are not in the LMFDB snapshot;
+1020 of rank 0, 472 of rank 2 and 1 of rank 3. All were run at 53 bits and 525 so far at 200 bits. On the site (state of
+23 December, before the reruns of Section~6): 530 cases agree with the formula, and 734 agree up to a rational factor that the formula
+predicts but that is not known for the curve ($\#\Sha$, and some $c_\ell$, for curves not in the LMFDB); 3 agree only to
+all but the last one or two digits (``partial agreement''), 2 do not agree with any small rational (``no rational fit''),
+27 were stopped by the time limit, and 197 failed (mostly in Magma's regular models). Agreement is reported as $k/N$: the ratio of the
+two sides is known to $N$ $p$-adic digits and is $1$ (or the predicted rational) to the first $k$ of them.
+
+\emph{Stable reduction types.} The site classifies each case by the stable reduction of $C$ at $p$ in the notation of the paper:
+(a) two $\mathbb{P}^1$'s meeting in three points, (b) one rational curve with two nodes, (c) two rational curves with one
+node each, meeting in a smooth point. They are read off the branch points over the field of the Schottky computation: a pair
+$\{r_i,r_j\}$ is a twin if $v(r_i-r_j)+v(r_k-r_l)$ exceeds the other two quartet sums for every other $k,l$ (a M\"obius-invariant
+condition); three twins give (a), two give (b) or (c) according as the quartet sums of the remaining four points are equal or not.
+Of the 1492 genus-two cases, 391 are of type (a), 1058 of type (b) and 43 of type (c); the outcome does not correlate with the type.
 
 \section{A rank-three genus-three example}
 
@@ -192,6 +206,77 @@ in agreement with the $p$-adic result. Since $C'$ has odd genus and a rational d
 divisor), $\#\Sha(J')$ is a square if finite (Poonen--Stoll). So $\#\Sha(J'/\Q)=[J'(\Q):\langle P_1,P_2,P_3\rangle+J'(\Q)_{\mathrm{tors}}]^2$,
 and $\#\Sha=1$ if $P_1,P_2,P_3$ generate $J'(\Q)$ modulo torsion, which has not been proved.
 
+\section{Findings of the survey}
+
+\paragraph{Local terms at 2 from Magma.} For curves with $2\mid N$ Magma's \texttt{LocalIntersectionData} on $y^2=F$ gives
+terms at 2 that depend on the model: $x\mapsto x+k$ and $x\mapsto -x$ leave them unchanged, $x\mapsto 1/x$ and $x\mapsto x/(x+1)$ do
+not. For N1022-1 at $p=7$ the terms at 2 of $(h(P_1,P_1),h(P_1,P_2),h(P_2,P_2))$ are $(3,0,-2)$, $(9,0,-2)$ and $(3,0,0)$ on these
+models, and the correct values are $(0,0,-2)$. They are checked with the Kummer surface: Magma's \texttt{HeightPairing} with
+\texttt{UseArakelov} (archimedean term plus \texttt{LocalIntersectionData}) minus the Kummer \texttt{HeightPairing} (which uses no
+regular model) is $\sum_q\delta_q\log q$, and LLL recovers the integers $\delta_q$, which correct the terms $t_q\mapsto t_q+\delta_q$.
+Of the 159 rank-two results checked first, 154 agreed, three could not be checked in 15 minutes, and two were corrected: N1022-1
+($-3$ at 2 in $h(P_1,P_1)$), after which the ratio is $-4$ to 15 digits, and N638-3 (below). Every later rank-two result with
+$2\mid N$ was checked before being published; one more (N806-3) needed a correction. Separately, Sage's Magma interface dropped the first output line of
+\texttt{LocalIntersectionData} after other Magma use in the session; the output is now framed and the count checked.
+
+\paragraph{Generators with common support.} \texttt{LocalIntersectionData} refuses divisors whose supports meet. In 34 cases
+the two generators shared a rational point (e.g.\ N177-2: both pass through $(1,3)$). They are replaced by a basis
+$M(P_1,P_2)^t$, $M\in\mathrm{GL}_2(\Z)$ with small entries, chosen so that both new points have $\deg u=2$, no points at infinity, and
+disjoint supports (\texttt{tools/fix\_common\_support.sage}); usually $P_1\mapsto-P_1$ suffices. The regulator does not change.
+The 43 reruns (34 at 53 bits, 9 at 200 bits) all succeed except N582-2 at $p=97$, which now fails in Magma's regular model at 2.
+
+\paragraph{Numerical problems in our code.}
+\begin{itemize}\itemsep0pt
+\item \emph{$p$-adic division (8 cases, $p=3,5$).} In $\Q_{p^2}((-p)^{1/4})$ Sage sometimes stores an element with a ``unit
+  part'' whose constant coefficient is divisible by $p$, and then refuses to invert it. The element is rebuilt from its
+  polynomial in the uniformizer before dividing (\texttt{renormalize\_padic}). Seven of the eight cases now finish (three
+  agree, four agree up to a rational); N370-1 now fails later, in the lifting of points.
+\item \emph{Non-integral modular symbols (N660-4, -5, -6, $p=3$).} The rational components $\psi_i$ of the eigensymbol can have
+  denominators (valuation $-2$ at 3 here), and Sage's overconvergent lifting rejects the lift (``not a scalar multiple''). The
+  code lifts $c_i\psi_i$ with $c_i=p^{\max(0,-v(\psi_i))}$ and divides the $L$-series coefficients by $c_i$. All three cases
+  now agree up to the rational $1/3$.
+\item \emph{Period precision (N936-1, -4, -5).} With 1500 terms of the $q$-expansion the periods $\Omega_\sigma$ at $N=936$ were
+  only good to $6\cdot10^{-8}$, so the period ratio $-4$ was not recognized. With 9000 terms they agree to $10^{-28}$; the site now
+  uses the spread of $\Omega_\sigma$ over cycles as the tolerance. The ratios are then the period ratio times $32$, $16$, $64$.
+\item \emph{Initial fixed points for nested clusters (N845-10, $p=5$).} The branch points normalized as
+  $0,1,\infty,r_0,r_1,r_2$ have valuations $(6,4,2)$: a twin inside an odd cluster, inside another. Since the bridges between
+  the axes of the involutions are preserved and the axes are halved, the fixed points $(b_0,a_1,b_1)$ have valuations
+  $(5,3,2)$. Matching $\theta$ at the fixed points with $r_0,r_1,r_2$ to leading order leaves two choices of leading
+  digits, $(2,2,1)$ and its sign change $(3,3,1)$. The closed-form guess $b_1=-r_2/4$, $a_1=\sqrt{-r_1b_1/4}$,
+  $b_0=-r_0b_1/(16a_1)$ has the right leading digits, but its higher digits come from relations valid only to leading order,
+  and the group they generate is not Schottky (words of length 5--7 are not hyperbolic), so Newton's method never starts.
+  From the leading terms $c\,5^v$ alone the fixed points converge (to precision 21 of 23). The code now restarts from the
+  leading terms when the iteration fails (\texttt{restart\_from\_leading\_terms}). With this fallback the full rerun matches: the
+  ratio is $1+O(5^{11})$ (11 digits; Schottky stage 1687\,s).
+\end{itemize}
+
+\paragraph{Tamagawa numbers at 2.} For Sutherland's curves $c_\ell$ is taken from Magma's geometric component group $\Phi$ when the
+Euler factor determines the Frobenius action: $c_\ell=\#\Phi$ for $(1-T)^2$, $\#\Phi[2]$ for $(1+T)^2$, and $1$ for additive
+reduction with $\Phi=0$. Otherwise $c_\ell$ is unknown; at 2 this happened for 280 curves. For them $c_2$ was computed with van
+Bommel's \texttt{TamagawaNumber} (from Keller's \texttt{strongBSDgenus2} repository), which splits non-geometrically irreducible
+components and takes the Frobenius invariants, and with the Frobenius method of Section~5. Van Bommel's code agrees with Tate's
+algorithm on seven elliptic curves and gives $c_2=8$ for the twist of $X_0(41)$. On the curves, both methods give a value for 175
+and agree on all of them; van Bommel's alone gives 59 more; 46 remain unknown. A first version of our method, run on a regular model
+over $\Q$ itself, gave two wrong values (N136-3: 4 instead of 2; N208-4: 16 instead of 8): some components were not geometrically
+irreducible over $\mathbb{F}_2$, and the safeguard compared only the order of $\Phi$ with Magma's ($\Z/2\times\Z/2$ against $\Z/4$).
+It now compares the group structure.
+
+\paragraph{A consistency check with $\#\Sha$.} When $\#\Sha$ is the only unknown, the rational reported by the survey is
+$L(A,1)\,\#A(\Q)_{\mathrm{tors}}^2/(\Omega_A\prod c_\ell)$ in rank 0 (and its analogue in rank 2), which should be a square or
+twice a square (Poonen--Stoll). Of 775 such cases, 531 give a square, 145 twice a square and 99 neither (values such as $3$, $5$,
+$7$, $23$); 56 of the 99 involve none of the new $c_2$. For N77-4 ($p=7$, predicted $5$) Keller--Stoll's \texttt{ShaAnRk0}
+gives $\#\Sha_{\mathrm{an}}=1$, with the same torsion and Tamagawa numbers as ours and compensation factor 5: the Weierstrass
+lattice of the minimal model has index 5 in the N\'eron lattice, which is exactly the discrepancy. So $\Omega_A$ for curves not in
+the LMFDB needs this factor; N113-2 and N39-5 are being checked.
+
+\paragraph{Unexplained: N638-3 ($p=29$) and N806-3 ($p=13$).} Both rank two, $2\mid N$, models with $h\ne0$, and both needed a
+Kummer correction of $-4$ at 2. The period ratios are $4/45$ and $-4/19$, but the computed ratios are not close to any small rational
+(the best fits, $-13/59$ and $11/87$, agree to 3 of 9 and 4 of 12 digits, as chance would give; at 200 bits N638-3 gives 7 of 39).
+Ruled out: other integer terms at 2 (every change of the three entries by $-6,\dots,6$); the arithmetic invariants, which only
+change the ratio by a rational; the $L$-series, which is unchanged with auxiliary primes $q=3,5$ and four more moments; and for
+N806-3 the $\Lc$-invariant, equal to that of the isogenous N806-4 to 15 digits. Remaining suspects: the height at $p$, and for
+N638-3 the $\Lc$-invariant (an automorphic computation of it with darmonpoints did not finish).
+
 \section{Pitfalls}
 \begin{itemize}\itemsep0pt
 \item Magma's \texttt{ComponentGroup} of a regular model is the geometric component group; the Tamagawa number needs
@@ -200,7 +285,12 @@ and $\#\Sha=1$ if $P_1,P_2,P_3$ generate $J'(\Q)$ modulo torsion, which has not 
 \item In Magma, homomorphisms on an abelian group must be given on the ordered generators $G.1,\dots,G.k$;
   \texttt{Generators(G)} is an unordered set. An early version of the $c_2$ computation got $4$ this way, which contradicted
   the squareness of $\#\Sha$.
-\item \texttt{LocalIntersectionData} ignores $h$; \texttt{HeightPairing} retries any internal error with more precision, forever.
+\item \texttt{LocalIntersectionData} ignores $h$, needs divisors with disjoint support, and at 2 its terms depend on the
+  model; \texttt{HeightPairing} retries any internal error with more precision, forever.
+\item Sage's Magma interface can drop the first line of output after earlier Magma use in the same session.
+\item Sage can store elements of relative Eisenstein extensions with a non-unit ``unit part'' and then refuse to invert them.
+\item Pollack--Stevens lifting of a modular symbol with denominators fails; lift an integral multiple.
+\item A component-group check by order alone does not detect non-geometrically irreducible components.
 \item In p-adic computations, a point that goes through $\gamma$ and $\gamma^{-1}$ comes back equal but with less
   precision, and as a different key of a divisor it does not cancel; points close to infinity lose most of their
   precision. This made Schottky period matrices depend on the base point until darmonpoints \texttt{f324ed1} (Section~3).
