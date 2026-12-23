@@ -44,6 +44,28 @@ except ImportError:
 # Maximum depth of the tree used to look for a fundamental domain
 SCHOTTKY_MAX_LEVEL = 8
 
+def renormalize_padic(z):
+    r'''
+    Rebuild an element of a relative Eisenstein extension (such as Q_{p^2}((-p)^(1/4)))
+    from its polynomial in the uniformizer.
+
+    Sage sometimes stores such elements with a "unit part" that is not a unit (its
+    constant coefficient is divisible by p) and then refuses to invert them ("element
+    has no inverse"): e.g. the x-coordinates of the points in N670-1 at p = 5. The
+    rebuilt element is equal to z and normalized. Other elements are returned unchanged.
+    '''
+    try:
+        co = z._polynomial_list()
+    except (AttributeError, TypeError):
+        return z
+    if z.is_zero():
+        return z
+    K = z.parent()
+    pi = K.uniformizer()
+    w = sum(K(a) * pi ** i for i, a in enumerate(co))
+    return w.add_bigoh(z.precision_absolute())
+
+
 def schottky_balls(G, max_level=None):
     r'''
     Return the balls of a fundamental domain for the SchottkyGroup G, exactly
@@ -1145,6 +1167,10 @@ class MumfordCurve(SageObject):
     def iso(self, xieta, isodata=None):
         if isodata is None:
             isodata = self.isodata
+        if isinstance(xieta, list):
+            xieta[:] = [renormalize_padic(t) for t in xieta]
+        else:
+            xieta = tuple(renormalize_padic(t) for t in xieta)
         if len(xieta) == 2 or (len(xieta) == 3 and xieta[2] != 0):
             if len(xieta) == 3:
                 xieta[0] /= xieta[2]
