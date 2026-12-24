@@ -105,13 +105,13 @@
   "vanishing_order_per_factor": 2,
   "total_vanishing_order": 4
  },
- "started": "2026-12-17T18:36:48+00:00",
+ "started": "2026-12-24T10:00:28+00:00",
  "timings": {
-  "model": 0.91,
+  "model": 0.8,
   "modular_symbols": 159.73,
   "L_series": 1171.01,
-  "schottky": 48.83,
-  "regulator": 1.46
+  "schottky": 47.9,
+  "regulator": 4.6
  },
  "status": "error",
  "environment": {
@@ -119,9 +119,9 @@
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
   "python": "3.12.11",
   "files_sha256": {
-   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
-   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
-   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+   "discontinuous_groups.py": "fdeee4f22c38647227619c3dac222d10d9b0ee0c828b790ca0df68bb38ecaf48",
+   "padic_bsd.py": "23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2",
+   "run_case.sage": "13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b"
   },
   "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
   "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
@@ -218,6 +218,14 @@
   },
   "lower_coefficients_vanish": true
  },
+ "resumed_from": {
+  "started": "2026-12-17T18:36:48+00:00",
+  "finished": "2026-12-17T18:59:50+00:00",
+  "reused": [
+   "modular_symbols",
+   "L_series"
+  ]
+ },
  "L_invariant": {
   "periods": [
    [
@@ -304,7 +312,7 @@
   }
  },
  "error_stage": "regulator",
- "error": "RuntimeError: Error evaluating Magma code.\nIN:print \"<<BEGIN>>\";\n_nlines := 0;\n_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(12*x^6 - 180*x^5 + 801*x^4 - 1170*x^3 + 1485*x^2 - 504*x + 48, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 - 3*x + 1, 36*x - 9, 2>, elt<J | x^2 - 3*x + 1, -36*x + 9, 2> : lambda := 2, mu := -6);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 - 3*x + 1, 36*x - 9, 2>, elt<J | x^2 + 3*x - 1/2, -135*x + 45/2, 2> : lambda := 2, mu := -3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 + 3*x - 1/2, -135*x + 45/2, 2>, elt<J | x^2 + 3*x - 1/2, 135*x - 45/2, 2> : lambda := -3, mu := 7);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; _nlines +:= 1; end for;\nprintf \"<<END %o>>\\n\", _nlines;\nOUT:<<BEGIN>>\nWARNING: Extending the base field to Number Field with defining polynomial x^2 + 2*x + 2 over the Rational Field\nRuntime error: Fibre blowups over number fields not yet implemented",
- "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 3043, in height_matrix_cyclotomic\n    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2661, in away_heights_general\n    out = magma(query)\n          ^^^^^^^^^^^^\n  File \"/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py\", line 554, in eval\n    raise RuntimeError(\"Error evaluating Magma code.\\nIN:%s\\nOUT:%s\" % (x, ans))\nRuntimeError: Error evaluating Magma code.\nIN:print \"<<BEGIN>>\";\n_nlines := 0;\n_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(12*x^6 - 180*x^5 + 801*x^4 - 1170*x^3 + 1485*x^2 - 504*x + 48, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 - 3*x + 1, 36*x - 9, 2>, elt<J | x^2 - 3*x + 1, -36*x + 9, 2> : lambda := 2, mu := -6);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 - 3*x + 1, 36*x - 9, 2>, elt<J | x^2 + 3*x - 1/2, -135*x + 45/2, 2> : lambda := 2, mu := -3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; _nlines +:= 1; end for;\nS := LocalIntersectionData(elt<J | x^2 + 3*x - 1/2, -135*x + 45/2, 2>, elt<J | x^2 + 3*x - 1/2, 135*x - 45/2, 2> : lambda := -3, mu := 7);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; _nlines +:= 1; end for;\nprintf \"<<END %o>>\\n\", _nlines;\nOUT:<<BEGIN>>\nWARNING: Extending the base field to Number Field with defining polynomial x^2 + 2*x + 2 over the Rational Field\nRuntime error: Fibre blowups over number fields not yet implemented\n",
- "finished": "2026-12-17T18:59:50+00:00"
+ "error": "NotImplementedError: x^2 - 3*x + 1 does not split over 5-adic Unramified Extension Field in t defined by x^2 + 4*x + 2",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/g2db/awaytree/bsd_survey/run_case.sage.py\", line 298, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma,\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/g2db/awaytree/discontinuous_groups.py\", line 3264, in height_matrix_cyclotomic\n    DP = _divisor_of_mumford(P, L, Div, p) - (P[0].degree() // 2) * _fibre_divisor(F, s, L, Div)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/g2db/awaytree/discontinuous_groups.py\", line 3166, in _divisor_of_mumford\n    raise NotImplementedError(f'{u} does not split over {L}')\nNotImplementedError: x^2 - 3*x + 1 does not split over 5-adic Unramified Extension Field in t defined by x^2 + 4*x + 2\n",
+ "finished": "2026-12-24T10:01:22+00:00"
 }

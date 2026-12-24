@@ -15,62 +15,8 @@
 <h1>N946-1</h1>
 
 <div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 + (x^{2} + x)\,y = x^{6} - x^{5} + x^{4} - 5x^{3} + 3x^{2} + 5x + 1\)</td></tr><tr><th>source</th><td>genus2curves.txt (curve 245): conductor 946^2, discriminant 6930229504, hash 681083348815433507; not in the LMFDB snapshot</td></tr><tr><th>conductor</th><td>894916 = 946²</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>newform level N</th><td>946</td></tr><tr><th>Mordell–Weil rank</th><td>2 (proved)</td></tr><tr><th>analytic rank</th><td>2</td></tr><tr><th>torsion</th><td>1</td></tr><tr><th>Tamagawa numbers</th><td>product of the known c<sub>ℓ</sub>: 76 (c<sub>2</sub> = 19, c<sub>11</sub> = 4, c<sub>43</sub> = 1); all known</td></tr><tr><th>Ш</th><td>not computed (the curve is not in the LMFDB)</td></tr><tr><th>Sato–Tate group</th><td>\(G_{3,3}\)</td></tr><tr><th>stable reduction type</th><td>p = 11: (b)</td></tr></table></div>
-<h2 id="p11">p = 11</h2><p class="muted">Stable reduction at p: <strong>type (b)</strong>, a genus-0 curve with two nodes (two loops on one vertex).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N946-1_p11_53bits"><h3>53 bits <span class="badge bad">error: Magma: regular model</span></h3>
-<pre>RuntimeError: Error evaluating Magma code.
-IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
-_nlines := 0;
-_&lt;X&gt; := PolynomialRing(Rationals());
-K := Rationals();
-_&lt;x&gt; := PolynomialRing(K);
-C := HyperellipticCurve(4*x^6 - 4*x^5 + 5*x^4 - 18*x^3 + 13*x^2 + 20*x + 4, 0);
-J := Jacobian(C);
-S := LocalIntersectionData(elt&lt;J | x^2 - x - 1, 4*x + 1, 2&gt;, elt&lt;J | x^2 - x - 1, -4*x - 1, 2&gt; : lambda := 3, mu := -7);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 - x - 1, 4*x + 1, 2&gt;, elt&lt;J | x^2 - 2*x + 3/2, -11/2, 2&gt; : lambda := 3, mu := 4);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 - 2*x + 3/2, -11/2, 2&gt;, elt&lt;J | x^2 - 2*x + 3/2, 11/2, 2&gt; : lambda := 4, mu := -8);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
-printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
-OUT:&lt;&lt;BEGIN&gt;&gt;
-
-LocalIntersectionData(
-P: (x^2 - x - 1, 4*x + 1, 2),
-Q: (x^2 - x - 1, -4*x - 1, 2)
-)
-finite_intersection(
-P: (x^2 - x - 1, 4*x + 1, 2),
-Q: (x^2 - x - 1, -4*x - 1, 2),
-C: C,
-lambda: 3,
-mu: -7,
-pot_irreg_primes: [ 2, 11, 43 ],
-local_prec: 50
-)
-horizontal_intersection(
-L1: [ $.1 - 3 + O(2^50) ],
-L2: [ $.1 + 7 + O(2^50) ],
-F: (2^2 + O(2^52))*$.1^6 - (2^2 + O(2^52))*$.1^5 + (5 + O(2^50)...,
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-C: C,
-ip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,
-exp: 1
-)
-have_nonsingular_p_intersection(
-L1: [ $.1 - 3 + O(2^50) ],
-L2: [ $.1 + 7 + O(2^50) ],
-F: (2^2 + O(2^52))*$.1^6 - (2^2 + O(2^52))*$.1^5 + (5 + O(2^50)...,
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-C: C,
-ip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,
-ramified: false,
-force_ground_field: false,
-exp: 1
-)
-singular_intersection(
-L1: [ $.1 - 3 + O(2^50) ],
-L2: [ $.1 + 7 + O(2^50) ],
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-ip:  Composition of Mapping from: FldRat: K</pre>
+<h2 id="p11">p = 11</h2><p class="muted">Stable reduction at p: <strong>type (b)</strong>, a genus-0 curve with two nodes (two loops on one vertex).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N946-1_p11_53bits"><h3>53 bits <span class="badge bad">error: lifting</span></h3>
+<pre>ValueError: lift_x_to_Omega gave up while lifting xinfo = &#x27;1314696917&#x27;: candidate set grew past 200000 without converging.</pre>
 <details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-N946-1_p11_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/N946-1_p11.json">Full result (JSON)</a></div><pre id="script-N946-1_p11_53bits" class="script"># Exceptional-zero p-adic BSD check for N946-1 at p = 11 (rank 2),
 # 53 bits, random seed 0. Run with:  sage this_file.sage
 #
@@ -142,91 +88,73 @@ print(&quot;ratio =&quot;, left / right)
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>53</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>p_adic_digits</th><td>16</td></tr><tr><th>ramification_index</th><td>1</td></tr><tr><th>m</th><td>16</td></tr><tr><th>L_series_moments</th><td>16</td></tr><tr><th>vanishing_order_per_factor</th><td>2</td></tr><tr><th>total_vanishing_order</th><td>4</td></tr></table></details>
 <details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 136 for Gamma_0(946) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2 - 2*x + 1</code></td></tr><tr><th>Frobenius primes used</th><td>[3, 5, 7, 13, 17]</td></tr><tr><th>coefficient field</th><td><code>x^2 - 8*x + 11</code></td></tr><tr><th>Tr α, N α</th><td>8, 11</td></tr><tr><th>auxiliary prime q</th><td>3</td></tr><tr><th>working moments</th><td>18</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(11^16)</code> <span class="meta">(abs. prec. 16)</span><br>T^1: <code class="padic">O(11^14)</code> <span class="meta">(abs. prec. 14)</span><br>T^2: <code class="padic">3*11 + 2*11^2 + 9*11^3 + 3*11^4 + 7*11^5 + 5*11^6 + 9*11^7 + 2*11^8 + 2*11^10 + 5*11^11 + 6*11^12 + O(11^13)</code> <span class="meta">(val 1, abs. prec. 13)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(11^16)</code> <span class="meta">(abs. prec. 16)</span><br>T^1: <code class="padic">O(11^14)</code> <span class="meta">(abs. prec. 14)</span><br>T^2: <code class="padic">9 + 3*11 + 11^2 + 10*11^3 + 6*11^4 + 5*11^5 + 3*11^6 + 11^7 + 6*11^9 + 6*11^10 + 3*11^11 + 4*11^12 + O(11^13)</code> <span class="meta">(val 0, abs. prec. 13)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">9*11^2 + 5*11^3 + 2*11^4 + 11^5 + 3*11^6 + 4*11^7 + 3*11^8 + 3*11^10 + 7*11^11 + 5*11^12 + O(11^13)</code> <span class="meta">(val 2, abs. prec. 13)</span></td></tr></table></details>
 <details><summary>Schottky periods and L-invariant</summary><table class="kv"><tr><th>period matrix Q</th><td><table class="matrix"><tr><td><code class="padic">6*u^4 + 6*u^6 + 2*u^8 + 3*u^10 + 6*u^12 + u^14 + 8*u^16 + 10*u^18 + O(u^20)</code> <span class="meta">(val 4, abs. prec. 20)</span></td><td><code class="padic">2 + 10*u^2 + 10*u^4 + 6*u^6 + 10*u^8 + 4*u^10 + 4*u^12 + 9*u^14 + O(u^16)</code> <span class="meta">(val 0, abs. prec. 16)</span></td></tr><tr><td><code class="padic">2 + 10*u^2 + 10*u^4 + 6*u^6 + 10*u^8 + 4*u^10 + 4*u^12 + 9*u^14 + O(u^16)</code> <span class="meta">(val 0, abs. prec. 16)</span></td><td><code class="padic">u^4 + 5*u^6 + 8*u^8 + 2*u^10 + 5*u^12 + 10*u^14 + 3*u^16 + 6*u^18 + O(u^20)</code> <span class="meta">(val 4, abs. prec. 20)</span></td></tr></table></td></tr><tr><th>base-point trials</th><td>1 (relative precisions [[16, 16, 16, 16]])</td></tr><tr><th>log Q · (ord Q)⁻¹</th><td><table class="matrix"><tr><td><code class="padic">3*u^2 + 5*u^4 + 4*u^6 + 4*u^8 + 10*u^12 + u^14 + O(u^16)</code> <span class="meta">(val 2, abs. prec. 16)</span></td><td><code class="padic">5*u^2 + 7*u^4 + 10*u^8 + 10*u^10 + 7*u^12 + 6*u^14 + O(u^16)</code> <span class="meta">(val 2, abs. prec. 16)</span></td></tr><tr><td><code class="padic">5*u^2 + 7*u^4 + 10*u^8 + 10*u^10 + 7*u^12 + 6*u^14 + O(u^16)</code> <span class="meta">(val 2, abs. prec. 16)</span></td><td><code class="padic">8*u^2 + u^4 + 3*u^6 + 3*u^8 + 9*u^10 + 6*u^12 + 6*u^14 + O(u^16)</code> <span class="meta">(val 2, abs. prec. 16)</span></td></tr></table></td></tr><tr><th>L-invariant (determinant)</th><td><code class="padic">10*u^4 + 7*u^6 + 4*u^10 + 9*u^12 + 7*u^14 + 2*u^16 + O(u^18)</code> <span class="meta">(val 4, abs. prec. 18)</span></td></tr></table></details>
-<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>0.8 s</td></tr><tr><th>modular_symbols</th><td>5 min 24 s</td></tr><tr><th>L_series</th><td>19 min 07 s</td></tr><tr><th>schottky</th><td>30.8 s</td></tr><tr><th>regulator</th><td>0.8 s</td></tr><tr><th>total</th><td>25 min 04 s</td></tr></table></details>
-<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac</code></td></tr><tr><th>started</th><td>2026-12-18T07:32:46+00:00</td></tr><tr><th>finished</th><td>2026-12-18T07:57:50+00:00</td></tr></table></details>
+<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>0.7 s</td></tr><tr><th>modular_symbols</th><td>5 min 24 s</td></tr><tr><th>L_series</th><td>19 min 07 s</td></tr><tr><th>schottky</th><td>34.0 s</td></tr><tr><th>regulator</th><td>55 min 38 s</td></tr><tr><th>total</th><td>1 h 20 min 44 s</td></tr></table></details>
+<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>fdeee4f22c38647227619c3dac222d10d9b0ee0c828b790ca0df68bb38ecaf48</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b</code></td></tr><tr><th>started</th><td>2026-12-24T10:33:02+00:00</td></tr><tr><th>finished</th><td>2026-12-24T11:29:15+00:00</td></tr></table></details>
 <details><summary>Traceback</summary><pre>Traceback (most recent call last):
-  File &quot;/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py&quot;, line 262, in run
-    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 3043, in height_matrix_cyclotomic
-    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 2661, in away_heights_general
-    out = magma(query)
-          ^^^^^^^^^^^^
-  File &quot;/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py&quot;, line 554, in eval
-    raise RuntimeError(&quot;Error evaluating Magma code.\nIN:%s\nOUT:%s&quot; % (x, ans))
-RuntimeError: Error evaluating Magma code.
-IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
-_nlines := 0;
-_&lt;X&gt; := PolynomialRing(Rationals());
-K := Rationals();
-_&lt;x&gt; := PolynomialRing(K);
-C := HyperellipticCurve(4*x^6 - 4*x^5 + 5*x^4 - 18*x^3 + 13*x^2 + 20*x + 4, 0);
-J := Jacobian(C);
-S := LocalIntersectionData(elt&lt;J | x^2 - x - 1, 4*x + 1, 2&gt;, elt&lt;J | x^2 - x - 1, -4*x - 1, 2&gt; : lambda := 3, mu := -7);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 - x - 1, 4*x + 1, 2&gt;, elt&lt;J | x^2 - 2*x + 3/2, -11/2, 2&gt; : lambda := 3, mu := 4);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 - 2*x + 3/2, -11/2, 2&gt;, elt&lt;J | x^2 - 2*x + 3/2, 11/2, 2&gt; : lambda := 4, mu := -8);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
-printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
-OUT:&lt;&lt;BEGIN&gt;&gt;
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1970, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13471)
+    return cache[k]
+  File &quot;sage/rings/padics/qadic_flint_CR.pyx&quot;, line 169, in sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement.__hash__ (build/cythonized/sage/rings/padics/qadic_flint_CR.c:48507)
+    raise TypeError(&quot;unhashable type: &#x27;sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement&#x27;&quot;)
+TypeError: unhashable type: &#x27;sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement&#x27;
 
-LocalIntersectionData(
-P: (x^2 - x - 1, 4*x + 1, 2),
-Q: (x^2 - x - 1, -4*x - 1, 2)
-)
-finite_intersection(
-P: (x^2 - x - 1, 4*x + 1, 2),
-Q: (x^2 - x - 1, -4*x - 1, 2),
-C: C,
-lambda: 3,
-mu: -7,
-pot_irreg_primes: [ 2, 11, 43 ],
-local_prec: 50
-)
-horizontal_intersection(
-L1: [ $.1 - 3 + O(2^50) ],
-L2: [ $.1 + 7 + O(2^50) ],
-F: (2^2 + O(2^52))*$.1^6 - (2^2 + O(2^52))*$.1^5 + (5 + O(2^50)...,
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-C: C,
-ip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,
-exp: 1
-)
-have_nonsingular_p_intersection(
-L1: [ $.1 - 3 + O(2^50) ],
-L2: [ $.1 + 7 + O(2^50) ],
-F: (2^2 + O(2^52))*$.1^6 - (2^2 + O(2^52))*$.1^5 + (5 + O(2^50)...,
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-C: C,
-ip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,
-ramified: false,
-force_ground_field: false,
-exp: 1
-)
-singular_intersection(
-L1: [ $.1 - 3 + O(2^50) ],
-L2: [ $.1 + 7 + O(2^50) ],
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-ip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,
-index: &lt;2, 3&gt;
-)
-divisor_on_regular_model(
-B: [ $.1 - 3 + O(2^50) ],
-M: Model of arithmetic surface over Integer Ring, regular at pr...,
-ip:  Composition of Mapping from: FldRat: K to FldPad: K1 and Ma...,
-idx: &lt;2, 3&gt;,
-PK13: Polynomial ring of rank 3 over pAdicField(2, 50)
-)
-In file &quot;/usr/share/magma/package/Geometry/CrvHyp/height.m&quot;, line 1244, column 3:
-&gt;&gt;   assert K1 eq Codomain(ip); // sanity check^M
-     ^
-Runtime error in assert: Assertion failed
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1973, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13529)
+    return cache[k]
+KeyError: (&lt;object object at 0x7f4f62978890&gt;, ((((11-adic Unramified Extension Field in t defined by x^2 + 7*x + 2, ((8, 2), (8, 10), (1, 10), (0, 8), (0, 3), (10, 5), (1, 7), (5, 3), (9, 1), (7, 5), (2, 7), (9, 8), (7, 3), (0, 9), (10, 7), (4, 4), (3, 6), (2, 1), (9, 4), (0, 7), (3, 9), (3,), (7, 2), (2, 1), (8, 9), (10, 8), (8, 4), (1, 6), (0, 8), (0, 3), (10, 7), (), (2, 9)), 2, 33), (11-adic Unramified Extension Field in t defined by x^2 + 7*x + 2, ((1, 5), (8, 5), (9, 4), (10,), (6, 6), (0, 10), (10, 4), (7,), (2, 7), (2, 2), (10, 6), (5, 1), (8, 10), (0, 10), (2, 5), (9, 1), (9,), (0, 7), (3, 5), (0, 6), (6, 2), (3, 10), (4, 4), (7, 10), (8,), (1,), (3,), (5, 1), (5, 9), (6, 3), (0, 7), (3, 5), (1, 6)), 3, 33)), 16, 0, 1), ()))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1970, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13471)
+    return cache[k]
+  File &quot;sage/rings/padics/qadic_flint_CR.pyx&quot;, line 169, in sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement.__hash__ (build/cythonized/sage/rings/padics/qadic_flint_CR.c:48507)
+    raise TypeError(&quot;unhashable type: &#x27;sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement&#x27;&quot;)
+TypeError: unhashable type: &#x27;sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement&#x27;
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1973, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13529)
+    return cache[k]
+KeyError: (&lt;object object at 0x7f4f62978890&gt;, (((11-adic Unramified Extension Field in t defined by x^2 + 7*x + 2, ((8, 2), (8, 10), (1, 10), (0, 8), (0, 3), (10, 5), (1, 7), (5, 3), (9, 1), (7, 5), (2, 7), (9, 8), (7, 3), (0, 9), (10, 7), (4, 4), (3, 6), (2, 1), (9, 4), (0, 7), (3, 9), (3,), (7, 2), (2, 1), (8, 9), (10, 8), (8, 4), (1, 6), (0, 8), (0, 3), (10, 7), (), (2, 9)), 2, 33), 16, 0, 1), ()))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File &quot;/home/masdeu/g2db/awaytree/bsd_survey/run_case.sage.py&quot;, line 298, in run
+    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/masdeu/g2db/awaytree/discontinuous_groups.py&quot;, line 3266, in height_matrix_cyclotomic
+    h_p = X.local_height(DP, DQ, m, rho)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/masdeu/g2db/awaytree/discontinuous_groups.py&quot;, line 2377, in local_height
+    Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/masdeu/darmonpoints/darmonpoints/divisors.py&quot;, line 115, in apply_map
+    new_data = [(n, f(self._ptdict[hP])) for hP, n in self._data.items()]
+                    ^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/masdeu/g2db/awaytree/discontinuous_groups.py&quot;, line 2377, in &lt;lambda&gt;
+    Dl = D.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1975, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13607)
+    w = self._instance_call(*args, **kwds)
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1851, in sage.misc.cachefunc.CachedMethodCaller._instance_call (build/cythonized/sage/misc/cachefunc.c:13055)
+    return self.f(self._instance, *args, **kwds)
+  File &quot;/home/masdeu/g2db/awaytree/discontinuous_groups.py&quot;, line 2113, in lift_to_Omega
+    z = self.lift_x_to_Omega(x, m, a, b, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1975, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13607)
+    w = self._instance_call(*args, **kwds)
+  File &quot;sage/misc/cachefunc.pyx&quot;, line 1851, in sage.misc.cachefunc.CachedMethodCaller._instance_call (build/cythonized/sage/misc/cachefunc.c:13055)
+    return self.f(self._instance, *args, **kwds)
+  File &quot;/home/masdeu/g2db/awaytree/discontinuous_groups.py&quot;, line 2083, in lift_x_to_Omega
+    raise ValueError(
+ValueError: lift_x_to_Omega gave up while lifting xinfo = &#x27;1314696917&#x27;: candidate set grew past 200000 without converging.
 </pre></details>
 </div>
 
-<footer>Generated 2026-12-24 09:42 UTC from the survey databases.
+<footer>Generated 2026-12-24 12:09 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

@@ -15,48 +15,8 @@
 <h1>N728-2</h1>
 
 <div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 = x^{6} + 8x^{5} + 34x^{4} + 30x^{3} + 4x^{2} - 14x - 14\)</td></tr><tr><th>source</th><td>genus2curves.txt (curve 878): conductor 728^2, discriminant 35068809342042112, hash 1150679537909286445; not in the LMFDB snapshot</td></tr><tr><th>conductor</th><td>529984 = 728²</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>newform level N</th><td>728</td></tr><tr><th>Mordell–Weil rank</th><td>2 (proved)</td></tr><tr><th>analytic rank</th><td>2</td></tr><tr><th>torsion</th><td>1</td></tr><tr><th>Tamagawa numbers</th><td>product of the known c<sub>ℓ</sub>: 952 (c<sub>2</sub> = 8, c<sub>7</sub> = 17, c<sub>13</sub> = 7); c<sub>2</sub> computed from the Frobenius action on the components of the regular model; all known</td></tr><tr><th>Ш</th><td>not computed (the curve is not in the LMFDB)</td></tr><tr><th>Sato–Tate group</th><td>\(G_{3,3}\)</td></tr><tr><th>stable reduction type</th><td>p = 7: (a), p = 13: (a)</td></tr></table></div>
-<h2 id="p7">p = 7</h2><p class="muted">Stable reduction at p: <strong>type (a)</strong>, two projective lines meeting transversally in 3 points (theta graph).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N728-2_p7_53bits"><h3>53 bits <span class="badge bad">error: Magma: regular model</span></h3>
-<pre>RuntimeError: Error evaluating Magma code.
-IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
-_nlines := 0;
-_&lt;X&gt; := PolynomialRing(Rationals());
-K := Rationals();
-_&lt;x&gt; := PolynomialRing(K);
-C := HyperellipticCurve(x^6 + 8*x^5 + 34*x^4 + 30*x^3 + 4*x^2 - 14*x - 14, 0);
-J := Jacobian(C);
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2&gt; : lambda := 2, mu := 3);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt; : lambda := 2, mu := -2);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, 97/4*x + 121/4, 2&gt; : lambda := -2, mu := -3);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
-printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
-OUT:WARNING: Extending the base field to Number Field with defining polynomial x^2 + x + 1 over the Rational Field
-
-LocalIntersectionData(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2)
-)
-finite_intersection(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2),
-C: Hyperelliptic Curve defined by y^2 = x^6 + 8*x^5 + 34*x^4 + ...,
-lambda: 2,
-mu: 3,
-pot_irreg_primes: [ 2, 7, 13 ],
-local_prec: 50
-)
-int_with_special_fiber(
-L: [ $.1^2 + (5*2^-1 + O(2^49))*$.1 + 3*2^-1 + O(2^49), (41*2^-...,
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...
-)
-reduction_points(
-L: [ $.1 + 1 + O(2^49), -1 + O(2^47) ],
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [n</pre>
+<h2 id="p7">p = 7</h2><p class="muted">Stable reduction at p: <strong>type (a)</strong>, two projective lines meeting transversally in 3 points (theta graph).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N728-2_p7_53bits"><h3>53 bits <span class="badge ok">agrees</span></h3>
+<p>With \(L_p\) normalized by the Néron period, the ratio of the two sides is <code class="padic">1 + 7 + O(7^14)</code>: the rational number 1 to 14 of the 14 p-adic digits available. The formula predicts #Sha, which is not known for this curve (with c_2 = 8 computed from the Frobenius action on the components).</p>
 <details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-N728-2_p7_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/N728-2_p7.json">Full result (JSON)</a></div><pre id="script-N728-2_p7_53bits" class="script"># Exceptional-zero p-adic BSD check for N728-2 at p = 7 (rank 2),
 # 53 bits, random seed 0. Run with:  sage this_file.sage
 #
@@ -120,136 +80,28 @@ K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
 left = K(lead_T) * K(1 + p).log()^(rank + g)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
 
+# Neron normalization: divide by Omega_A / prod_sigma Omega_sigma, the Neron real period over
+# the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)
+r = QQ(&#x27;1/2&#x27;)
+left = left / r
 print(&quot;lim L_p(A,s)/s^(r+g) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
+
+# Published result:
+#   ratio = 1 + 7 + O(7^14)
 </pre></details>
+<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{r+g}\)</th><td><code class="padic">6*7^5 + 7^6 + 2*7^7 + 2*7^8 + 5*7^9 + 2*7^10 + 3*7^12 + 4*7^13 + 2*7^14 + 2*7^15 + 4*7^16 + 5*7^17 + 5*7^18 + O(7^19)</code></td></tr><tr><th>right side</th><td><code class="padic">6*7^5 + 2*7^6 + 6*7^7 + 2*7^8 + 2*7^9 + 3*7^12 + 7^13 + 7^14 + 7^15 + 3*7^16 + 2*7^17 + 3*7^18 + 7^19 + 5*7^20 + O(7^21)</code> <span class="meta">(val 5, abs. prec. 21)</span></td></tr><tr><th>ratio</th><td><code class="padic">1 + 7 + O(7^14)</code></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 80, regulator 37</td></tr></table>
+<details><summary>Normalization by periods</summary><table class="kv"><tr><th>Néron real period Ω_A</th><td><code>0.82980617836056239851</code> <span class="meta">(1 component(s) of J(ℝ))</span></td></tr><tr><th>periods of the modular symbol Ω_σ</th><td><code>-1.6079845597000612142</code><br><code>-1.0321071472414179077</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>0.500000000000255</code> = 1/2</td></tr><tr><th>left side in the modular-symbol normalization</th><td><code class="padic">3*7^5 + 4*7^6 + 4*7^7 + 4*7^8 + 2*7^9 + 7^10 + 5*7^12 + 5*7^13 + 4*7^14 + 4*7^15 + 5*7^16 + 2*7^17 + 6*7^18 + O(7^19)</code> <span class="meta">(val 5, abs. prec. 19)</span></td></tr><tr><th>ratio in the modular-symbol normalization</th><td><code class="padic">4 + O(7^14)</code> <span class="meta">(val 0, abs. prec. 14)</span></td></tr></table></details>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(x^{6} + 8x^{5} + 34x^{4} + 30x^{3} + 4x^{2} - 14x - 14\)</td></tr><tr><th>change of variables</th><td>none</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>2</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>53</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>p_adic_digits</th><td>19</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>76</td></tr><tr><th>L_series_moments</th><td>19</td></tr><tr><th>vanishing_order_per_factor</th><td>2</td></tr><tr><th>total_vanishing_order</th><td>4</td></tr></table></details>
 <details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 120 for Gamma_0(728) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2</code></td></tr><tr><th>Frobenius primes used</th><td>[3, 5, 11, 17, 19]</td></tr><tr><th>coefficient field</th><td><code>x^2 - 4*x + 2</code></td></tr><tr><th>Tr α, N α</th><td>4, 2</td></tr><tr><th>auxiliary prime q</th><td>3</td></tr><tr><th>working moments</th><td>21</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(7^19)</code> <span class="meta">(abs. prec. 19)</span><br>T^1: <code class="padic">O(7^17)</code> <span class="meta">(abs. prec. 17)</span><br>T^2: <code class="padic">5 + 6*7 + 2*7^2 + 6*7^3 + 2*7^4 + 5*7^5 + 5*7^6 + 3*7^7 + 5*7^8 + 7^9 + 5*7^10 + 3*7^11 + 5*7^12 + 3*7^13 + O(7^15)</code> <span class="meta">(val 0, abs. prec. 15)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(7^19)</code> <span class="meta">(abs. prec. 19)</span><br>T^1: <code class="padic">O(7^17)</code> <span class="meta">(abs. prec. 17)</span><br>T^2: <code class="padic">6 + 3*7 + 7^2 + 3*7^3 + 6*7^5 + 7^6 + 7^7 + 3*7^8 + 4*7^9 + 4*7^10 + 7^11 + 4*7^12 + 6*7^14 + O(7^15)</code> <span class="meta">(val 0, abs. prec. 15)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">3*7 + 3*7^2 + 6*7^3 + 4*7^6 + 6*7^7 + 7^8 + 5*7^9 + 3*7^10 + 7^11 + 2*7^12 + 2*7^13 + O(7^15)</code> <span class="meta">(val 1, abs. prec. 15)</span></td></tr></table></details>
 <details><summary>Schottky periods and L-invariant</summary><table class="kv"><tr><th>period matrix Q</th><td><table class="matrix"><tr><td><code class="padic">v^12 + v^16 + 6*v^20 + v^24 + 2*v^28 + 2*v^32 + 5*v^36 + 2*v^40 + 4*v^44 + 5*v^52 + 4*v^56 + 4*v^60 + 6*v^64 + 2*v^68 + 3*v^72 + 4*v^76 + 5*v^80 + 3*v^84 + O(v^88)</code> <span class="meta">(val 12, abs. prec. 88)</span></td><td><code class="padic">3*v^8 + 4*v^12 + 6*v^16 + 4*v^20 + 6*v^24 + 2*v^28 + 5*v^36 + v^44 + 3*v^48 + 4*v^52 + 2*v^56 + 3*v^60 + 3*v^72 + 3*v^76 + 6*v^80 + O(v^84)</code> <span class="meta">(val 8, abs. prec. 84)</span></td></tr><tr><td><code class="padic">3*v^8 + 4*v^12 + 6*v^16 + 4*v^20 + 6*v^24 + 2*v^28 + 5*v^36 + v^44 + 3*v^48 + 4*v^52 + 2*v^56 + 3*v^60 + 3*v^72 + 3*v^76 + 6*v^80 + O(v^84)</code> <span class="meta">(val 8, abs. prec. 84)</span></td><td><code class="padic">2*v^28 + 4*v^32 + 3*v^44 + 6*v^48 + 6*v^52 + 4*v^56 + 2*v^60 + 2*v^64 + 5*v^68 + 4*v^72 + 4*v^76 + 6*v^80 + 2*v^84 + 2*v^88 + 2*v^92 + 2*v^100 + O(v^104)</code> <span class="meta">(val 28, abs. prec. 104)</span></td></tr></table></td></tr><tr><th>base-point trials</th><td>1 (relative precisions [[76, 76, 76, 76]])</td></tr><tr><th>log Q · (ord Q)⁻¹</th><td><table class="matrix"><tr><td><code class="padic">6*v^4 + 4*v^8 + 2*v^12 + 2*v^16 + 4*v^28 + 6*v^32 + 2*v^36 + v^40 + 2*v^44 + 6*v^48 + v^52 + 4*v^56 + 3*v^60 + v^68 + O(v^76)</code> <span class="meta">(val 4, abs. prec. 76)</span></td><td><code class="padic">2*v^4 + 6*v^12 + 2*v^16 + v^20 + v^24 + 4*v^28 + 5*v^32 + 3*v^36 + v^40 + 6*v^44 + 6*v^48 + 2*v^52 + 5*v^56 + v^60 + 5*v^64 + 3*v^68 + 2*v^72 + O(v^76)</code> <span class="meta">(val 4, abs. prec. 76)</span></td></tr><tr><td><code class="padic">2*v^4 + 6*v^12 + 2*v^16 + v^20 + v^24 + 4*v^28 + 5*v^32 + 3*v^36 + v^40 + 6*v^44 + 6*v^48 + 2*v^52 + 5*v^56 + v^60 + 5*v^64 + 3*v^68 + 2*v^72 + O(v^76)</code> <span class="meta">(val 4, abs. prec. 76)</span></td><td><code class="padic">3*v^4 + 3*v^8 + 4*v^16 + 2*v^20 + 2*v^24 + 5*v^28 + v^32 + 6*v^36 + 3*v^40 + 2*v^48 + 3*v^52 + 3*v^60 + 3*v^64 + 6*v^68 + 4*v^72 + O(v^76)</code> <span class="meta">(val 4, abs. prec. 76)</span></td></tr></table></td></tr><tr><th>L-invariant (determinant)</th><td><code class="padic">4*v^16 + 2*v^20 + 4*v^24 + 2*v^28 + 2*v^32 + 3*v^36 + 3*v^40 + 3*v^44 + 5*v^52 + 3*v^56 + 3*v^60 + 2*v^64 + 3*v^68 + 6*v^72 + O(v^80)</code> <span class="meta">(val 16, abs. prec. 80)</span></td></tr></table></details>
-<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.2 s</td></tr><tr><th>modular_symbols</th><td>3 min 27 s</td></tr><tr><th>L_series</th><td>14 min 25 s</td></tr><tr><th>schottky</th><td>1 min 45 s</td></tr><tr><th>regulator</th><td>1.5 s</td></tr><tr><th>total</th><td>19 min 38 s</td></tr></table></details>
-<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac</code></td></tr><tr><th>started</th><td>2026-12-17T10:12:46+00:00</td></tr><tr><th>finished</th><td>2026-12-17T10:32:24+00:00</td></tr></table></details>
-<details><summary>Traceback</summary><pre>Traceback (most recent call last):
-  File &quot;/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py&quot;, line 262, in run
-    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 3043, in height_matrix_cyclotomic
-    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 2661, in away_heights_general
-    out = magma(query)
-          ^^^^^^^^^^^^
-  File &quot;/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py&quot;, line 554, in eval
-    raise RuntimeError(&quot;Error evaluating Magma code.\nIN:%s\nOUT:%s&quot; % (x, ans))
-RuntimeError: Error evaluating Magma code.
-IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
-_nlines := 0;
-_&lt;X&gt; := PolynomialRing(Rationals());
-K := Rationals();
-_&lt;x&gt; := PolynomialRing(K);
-C := HyperellipticCurve(x^6 + 8*x^5 + 34*x^4 + 30*x^3 + 4*x^2 - 14*x - 14, 0);
-J := Jacobian(C);
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2&gt; : lambda := 2, mu := 3);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt; : lambda := 2, mu := -2);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, 97/4*x + 121/4, 2&gt; : lambda := -2, mu := -3);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
-printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
-OUT:WARNING: Extending the base field to Number Field with defining polynomial x^2 + x + 1 over the Rational Field
-
-LocalIntersectionData(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2)
-)
-finite_intersection(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2),
-C: Hyperelliptic Curve defined by y^2 = x^6 + 8*x^5 + 34*x^4 + ...,
-lambda: 2,
-mu: 3,
-pot_irreg_primes: [ 2, 7, 13 ],
-local_prec: 50
-)
-int_with_special_fiber(
-L: [ $.1^2 + (5*2^-1 + O(2^49))*$.1 + 3*2^-1 + O(2^49), (41*2^-...,
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...
-)
-reduction_points(
-L: [ $.1 + 1 + O(2^49), -1 + O(2^47) ],
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...
-)
-my_point_on_regular_model(
-x1: -1 + O(2^49),
-y1: -1 + O(2^48),
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...,
-original: true,
-FF: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...
-)
-PointOnRegularModel(
-model: Model of arithmetic surface over Maximal Order, Transformati...,
-pt: (-1 + O(2^14) : -1 + O(2^14) : 1 + O(2^14))
-)
-extend_res(
-res: Mapping from: Maximal Order, Transformation of Order over  M...,
-K: K,
-L: Unramified extension defined by the polynomial x^2 + x + 1 +...,
-PL: 0,
-_L:  Composition of Mapping from: FldNum: K to FldPad: L given b...
-)
-In file &quot;/usr/share/magma/package/Geometry/Crv/RegModel/interface.m&quot;, line 420, column 7:
-&gt;&gt;       assert exists(a){a: a in auts | a(gl) eq gl1};
-         ^
-Runtime error in assert: Assertion failed
-</pre></details>
-</div><h2 id="p13">p = 13</h2><p class="muted">Stable reduction at p: <strong>type (a)</strong>, two projective lines meeting transversally in 3 points (theta graph).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N728-2_p13_53bits"><h3>53 bits <span class="badge bad">error: Magma: regular model</span></h3>
-<pre>RuntimeError: Error evaluating Magma code.
-IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
-_nlines := 0;
-_&lt;X&gt; := PolynomialRing(Rationals());
-K := Rationals();
-_&lt;x&gt; := PolynomialRing(K);
-C := HyperellipticCurve(x^6 + 8*x^5 + 34*x^4 + 30*x^3 + 4*x^2 - 14*x - 14, 0);
-J := Jacobian(C);
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2&gt; : lambda := 2, mu := 3);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt; : lambda := 2, mu := -2);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, 97/4*x + 121/4, 2&gt; : lambda := -2, mu := -4);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
-printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
-OUT:WARNING: Extending the base field to Number Field with defining polynomial x^2 + x + 1 over the Rational Field
-
-LocalIntersectionData(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2)
-)
-finite_intersection(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2),
-C: Hyperelliptic Curve defined by y^2 = x^6 + 8*x^5 + 34*x^4 + ...,
-lambda: 2,
-mu: 3,
-pot_irreg_primes: [ 2, 7, 13 ],
-local_prec: 50
-)
-int_with_special_fiber(
-L: [ $.1^2 + (5*2^-1 + O(2^49))*$.1 + 3*2^-1 + O(2^49), (41*2^-...,
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...
-)
-reduction_points(
-L: [ $.1 + 1 + O(2^49), -1 + O(2^47) ],
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [n</pre>
+<details><summary>p-adic regulator</summary><table class="kv"><tr><th>regulator</th><td><code class="padic">4 + 6*7 + 4*7^2 + 3*7^3 + 7^4 + 5*7^5 + 3*7^8 + 5*7^9 + 3*7^10 + 7^11 + 5*7^12 + 2*7^14 + 3*7^16 + 6*7^17 + 2*7^19 + 2*7^20 + 4*7^21 + 2*7^22 + 6*7^23 + 2*7^24 + 7^25 + 5*7^27 + 4*7^28 + 3*7^29 + 2*7^30 + 6*7^31 + 2*7^32 + 6*7^33 + 3*7^34 + 5*7^35 + 4*7^36 + O(7^37)</code> <span class="meta">(val 0, abs. prec. 37)</span></td></tr><tr><th>height matrix</th><td><table class="matrix"><tr><td><code class="padic">6*7^-1 + 6 + 5*7 + 7^2 + 2*7^3 + 3*7^4 + 4*7^5 + 2*7^6 + 6*7^7 + 4*7^8 + 5*7^9 + 2*7^10 + 6*7^11 + 3*7^12 + 6*7^13 + 2*7^14 + 3*7^15 + 6*7^16 + 5*7^17 + 6*7^18 + 5*7^19 + 2*7^21 + 7^22 + 3*7^23 + 4*7^24 + 6*7^25 + 2*7^26 + 6*7^27 + 5*7^28 + 5*7^29 + 6*7^30 + 5*7^31 + 2*7^32 + 5*7^34 + 4*7^35 + 2*7^36 + O(7^38)</code> <span class="meta">(val -1, abs. prec. 38)</span></td><td><code class="padic">5*7^-1 + 5 + 5*7 + 5*7^2 + 4*7^3 + 3*7^4 + 2*7^5 + 6*7^6 + 3*7^7 + 7^8 + 4*7^9 + 6*7^10 + 2*7^11 + 7^12 + 4*7^14 + 5*7^17 + 4*7^18 + 6*7^19 + 7^22 + 7^23 + 6*7^24 + 4*7^25 + 6*7^27 + 2*7^29 + 4*7^30 + 5*7^32 + 7^33 + 3*7^34 + 5*7^35 + 7^36 + 5*7^37 + O(7^38)</code> <span class="meta">(val -1, abs. prec. 38)</span></td></tr><tr><td><code class="padic">5*7^-1 + 5 + 5*7 + 5*7^2 + 4*7^3 + 3*7^4 + 2*7^5 + 6*7^6 + 3*7^7 + 7^8 + 4*7^9 + 6*7^10 + 2*7^11 + 7^12 + 4*7^14 + 5*7^17 + 4*7^18 + 6*7^19 + 7^22 + 7^23 + 6*7^24 + 4*7^25 + 6*7^27 + 2*7^29 + 4*7^30 + 5*7^32 + 7^33 + 3*7^34 + 5*7^35 + 7^36 + 5*7^37 + O(7^38)</code> <span class="meta">(val -1, abs. prec. 38)</span></td><td><code class="padic">3*7^-1 + 2 + 7 + 4*7^2 + 6*7^3 + 2*7^4 + 6*7^5 + 3*7^6 + 5*7^7 + 7^8 + 4*7^9 + 3*7^10 + 7^12 + 6*7^13 + 7^14 + 4*7^15 + 2*7^16 + 7^17 + 5*7^18 + 5*7^19 + 2*7^20 + 6*7^21 + 6*7^22 + 6*7^23 + 5*7^24 + 7^25 + 2*7^26 + 3*7^27 + 7^28 + 5*7^29 + 2*7^31 + 7^32 + 5*7^33 + 3*7^34 + 6*7^35 + 7^37 + O(7^38)</code> <span class="meta">(val -1, abs. prec. 38)</span></td></tr></table></td></tr><tr><th>generators (Mumford)</th><td><code>(x^2 + 5/2*x + 3/2, 41/4*x + 37/4)</code><br><code>(x^2 + 13/2*x + 15/2, -97/4*x - 121/4)</code></td></tr><tr><th>index</th><td>1</td></tr><tr><th>auxiliary fibres x = s</th><td>[[2, -2], [3, -3]]</td></tr><tr><th>heights away from p</th><td>Kummer (real canonical height, integer relation at the bad primes)</td></tr></table></details>
+<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>0.7 s</td></tr><tr><th>modular_symbols</th><td>3 min 27 s</td></tr><tr><th>L_series</th><td>14 min 25 s</td></tr><tr><th>schottky</th><td>1 min 03 s</td></tr><tr><th>regulator</th><td>59.5 s</td></tr><tr><th>comparison</th><td>0.0 s</td></tr><tr><th>total</th><td>19 min 55 s</td></tr></table></details>
+<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>fdeee4f22c38647227619c3dac222d10d9b0ee0c828b790ca0df68bb38ecaf48</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b</code></td></tr><tr><th>started</th><td>2026-12-24T09:05:56+00:00</td></tr><tr><th>finished</th><td>2026-12-24T09:07:59+00:00</td></tr></table></details>
+</div><h2 id="p13">p = 13</h2><p class="muted">Stable reduction at p: <strong>type (a)</strong>, two projective lines meeting transversally in 3 points (theta graph).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N728-2_p13_53bits"><h3>53 bits <span class="badge ok">agrees</span></h3>
+<p>With \(L_p\) normalized by the Néron period, the ratio of the two sides is <code class="padic">8 + O(13^12)</code>: the rational number 1 to 12 of the 12 p-adic digits available. The formula predicts #Sha, which is not known for this curve (with c_2 = 8 computed from the Frobenius action on the components).</p>
 <details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-N728-2_p13_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/N728-2_p13.json">Full result (JSON)</a></div><pre id="script-N728-2_p13_53bits" class="script"># Exceptional-zero p-adic BSD check for N728-2 at p = 13 (rank 2),
 # 53 bits, random seed 0. Run with:  sage this_file.sage
 #
@@ -313,96 +165,28 @@ K = Qp(p, max(Lambda.parent().precision_cap(), digits + 10))
 left = K(lead_T) * K(1 + p).log()^(rank + g)
 right = K(Lambda) * K(reg) * QQ(tamagawa) * sha / torsion^2
 
+# Neron normalization: divide by Omega_A / prod_sigma Omega_sigma, the Neron real period over
+# the periods of the modular symbol (bsd_survey/periods: omega.m and symbol_periods.sage)
+r = QQ(&#x27;1/2&#x27;)
+left = left / r
 print(&quot;lim L_p(A,s)/s^(r+g) =&quot;, left)
 print(&quot;L-inv * Reg * #Sha * prod c / #tors^2 =&quot;, right)
 print(&quot;ratio =&quot;, left / right)
+
+# Published result:
+#   ratio = 8 + O(13^12)
 </pre></details>
+<h3>Comparison</h3><table class="kv"><tr><th>left side \(\lim L_p(A,s)/s^{r+g}\)</th><td><code class="padic">12*13^4 + 11*13^5 + 3*13^7 + 13^8 + 11*13^9 + 10*13^10 + 12*13^11 + 7*13^12 + 2*13^13 + 4*13^14 + 11*13^15 + O(13^16)</code></td></tr><tr><th>right side</th><td><code class="padic">8*13^4 + 9*13^5 + 13^6 + 10*13^7 + 13^8 + 11*13^9 + 7*13^10 + 13^11 + 9*13^12 + 11*13^13 + 11*13^14 + 7*13^15 + 12*13^16 + 11*13^17 + O(13^18)</code> <span class="meta">(val 4, abs. prec. 18)</span></td></tr><tr><th>ratio</th><td><code class="padic">8 + O(13^12)</code></td></tr><tr><th>descent to Q_p (val. of defect)</th><td>L-invariant 64, regulator 35</td></tr></table>
+<details><summary>Normalization by periods</summary><table class="kv"><tr><th>Néron real period Ω_A</th><td><code>0.82980617836056239851</code> <span class="meta">(1 component(s) of J(ℝ))</span></td></tr><tr><th>periods of the modular symbol Ω_σ</th><td><code>-1.6079845597000612142</code><br><code>-1.0321071472414179077</code></td></tr><tr><th>Ω_A / ∏ Ω_σ</th><td><code>0.500000000000255</code> = 1/2</td></tr><tr><th>left side in the modular-symbol normalization</th><td><code class="padic">6*13^4 + 12*13^5 + 6*13^6 + 13^7 + 7*13^8 + 5*13^9 + 5*13^10 + 6*13^11 + 10*13^12 + 7*13^13 + 8*13^14 + 5*13^15 + O(13^16)</code> <span class="meta">(val 4, abs. prec. 16)</span></td></tr><tr><th>ratio in the modular-symbol normalization</th><td><code class="padic">4 + O(13^12)</code> <span class="meta">(val 0, abs. prec. 12)</span></td></tr></table></details>
 <details><summary>Model and fields</summary><table class="kv"><tr><th>sextic F (y² = F)</th><td>\(x^{6} + 8x^{5} + 34x^{4} + 30x^{3} + 4x^{2} - 14x - 14\)</td></tr><tr><th>change of variables</th><td>none</td></tr><tr><th>square removed from content</th><td>1</td></tr><tr><th>branch points over Q_{p²}</th><td>0</td></tr><tr><th>fields</th><td>base = Cp = Q_{p^2}((-p)^(1/4))</td></tr></table></details>
 <details><summary>Parameters</summary><table class="kv"><tr><th>bits</th><td>53</td></tr><tr><th>seed</th><td>0</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>p_adic_digits</th><td>15</td></tr><tr><th>ramification_index</th><td>4</td></tr><tr><th>m</th><td>60</td></tr><tr><th>L_series_moments</th><td>15</td></tr><tr><th>vanishing_order_per_factor</th><td>2</td></tr><tr><th>total_vanishing_order</th><td>4</td></tr></table></details>
 <details><summary>Modular symbols and p-adic L-series</summary><table class="kv"><tr><th>space</th><td><code>Modular Symbols subspace of dimension 2 of Modular Symbols space of dimension 120 for Gamma_0(728) of weight 2 with sign 1 over Rational Field</code></td></tr><tr><th>Hecke polynomial of T₂</th><td><code>x^2</code></td></tr><tr><th>Frobenius primes used</th><td>[3, 5, 11, 17, 19]</td></tr><tr><th>coefficient field</th><td><code>x^2 - 4*x + 2</code></td></tr><tr><th>Tr α, N α</th><td>4, 2</td></tr><tr><th>auxiliary prime q</th><td>3</td></tr><tr><th>working moments</th><td>17</td></tr><tr><th>coefficients of L_a</th><td>T^0: <code class="padic">O(13^15)</code> <span class="meta">(abs. prec. 15)</span><br>T^1: <code class="padic">O(13^13)</code> <span class="meta">(abs. prec. 13)</span><br>T^2: <code class="padic">12 + 9*13 + 4*13^2 + 5*13^3 + 6*13^4 + 13^5 + 4*13^6 + 4*13^7 + 7*13^8 + 8*13^11 + O(13^12)</code> <span class="meta">(val 0, abs. prec. 12)</span></td></tr><tr><th>coefficients of L_b</th><td>T^0: <code class="padic">O(13^15)</code> <span class="meta">(abs. prec. 15)</span><br>T^1: <code class="padic">O(13^13)</code> <span class="meta">(abs. prec. 13)</span><br>T^2: <code class="padic">8 + 8*13 + 3*13^2 + 10*13^3 + 6*13^4 + 7*13^5 + 3*13^6 + 3*13^7 + 10*13^8 + 2*13^9 + 5*13^10 + 9*13^11 + O(13^12)</code> <span class="meta">(val 0, abs. prec. 12)</span></td></tr><tr><th>lower coefficients vanish</th><td>True</td></tr><tr><th>leading coefficient in T</th><td><code class="padic">6 + 11*13 + 12*13^2 + 4*13^3 + 11*13^4 + 7*13^5 + 12*13^6 + 13^8 + 7*13^9 + 4*13^10 + 7*13^11 + O(13^12)</code> <span class="meta">(val 0, abs. prec. 12)</span></td></tr></table></details>
 <details><summary>Schottky periods and L-invariant</summary><table class="kv"><tr><th>period matrix Q</th><td><table class="matrix"><tr><td><code class="padic">10*v^16 + 8*v^20 + 4*v^24 + 3*v^28 + 10*v^32 + 11*v^36 + 3*v^40 + 11*v^44 + 12*v^48 + 2*v^52 + 3*v^56 + 11*v^60 + 4*v^64 + 3*v^68 + O(v^76)</code> <span class="meta">(val 16, abs. prec. 76)</span></td><td><code class="padic">8*v^12 + v^16 + 5*v^20 + 6*v^24 + 8*v^28 + 4*v^32 + 3*v^36 + 7*v^40 + 6*v^44 + 3*v^48 + 8*v^52 + 8*v^56 + 5*v^60 + 8*v^64 + 4*v^68 + O(v^72)</code> <span class="meta">(val 12, abs. prec. 72)</span></td></tr><tr><td><code class="padic">8*v^12 + v^16 + 5*v^20 + 6*v^24 + 8*v^28 + 4*v^32 + 3*v^36 + 7*v^40 + 6*v^44 + 3*v^48 + 8*v^52 + 8*v^56 + 5*v^60 + 8*v^64 + 4*v^68 + O(v^72)</code> <span class="meta">(val 12, abs. prec. 72)</span></td><td><code class="padic">2*v^16 + v^20 + 12*v^24 + 5*v^28 + 8*v^32 + 6*v^36 + 12*v^40 + 6*v^44 + 9*v^48 + 8*v^52 + 8*v^56 + 11*v^60 + 9*v^64 + 4*v^68 + 4*v^72 + O(v^76)</code> <span class="meta">(val 16, abs. prec. 76)</span></td></tr></table></td></tr><tr><th>base-point trials</th><td>1 (relative precisions [[60, 60, 60, 60]])</td></tr><tr><th>log Q · (ord Q)⁻¹</th><td><table class="matrix"><tr><td><code class="padic">9*v^4 + 5*v^8 + 2*v^12 + 11*v^16 + 4*v^24 + 7*v^28 + 6*v^32 + 2*v^36 + 4*v^44 + 12*v^48 + 2*v^52 + 9*v^56 + O(v^60)</code> <span class="meta">(val 4, abs. prec. 60)</span></td><td><code class="padic">6*v^8 + 6*v^12 + 5*v^16 + 11*v^20 + 11*v^24 + 6*v^28 + 9*v^32 + 2*v^40 + 10*v^44 + 2*v^48 + 7*v^52 + 2*v^56 + O(v^60)</code> <span class="meta">(val 8, abs. prec. 60)</span></td></tr><tr><td><code class="padic">10*v^8 + 11*v^12 + 5*v^16 + 8*v^20 + 2*v^24 + 4*v^28 + 9*v^32 + v^36 + 12*v^40 + 9*v^44 + 3*v^52 + 6*v^56 + O(v^60)</code> <span class="meta">(val 8, abs. prec. 60)</span></td><td><code class="padic">9*v^4 + 4*v^8 + 7*v^16 + 8*v^20 + 12*v^24 + 5*v^28 + 10*v^32 + v^36 + 4*v^40 + 11*v^44 + 2*v^48 + 2*v^52 + 12*v^56 + O(v^60)</code> <span class="meta">(val 4, abs. prec. 60)</span></td></tr></table></td></tr><tr><th>L-invariant (determinant)</th><td><code class="padic">3*v^8 + 10*v^12 + 12*v^16 + 8*v^20 + 2*v^24 + 7*v^28 + 4*v^32 + v^40 + 12*v^44 + 3*v^48 + 10*v^52 + 4*v^56 + v^60 + O(v^64)</code> <span class="meta">(val 8, abs. prec. 64)</span></td></tr></table></details>
-<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.1 s</td></tr><tr><th>modular_symbols</th><td>6 min 02 s</td></tr><tr><th>L_series</th><td>16 min 43 s</td></tr><tr><th>schottky</th><td>1 min 42 s</td></tr><tr><th>regulator</th><td>1.5 s</td></tr><tr><th>total</th><td>24 min 29 s</td></tr></table></details>
-<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac</code></td></tr><tr><th>started</th><td>2026-12-17T10:11:58+00:00</td></tr><tr><th>finished</th><td>2026-12-17T10:36:27+00:00</td></tr></table></details>
-<details><summary>Traceback</summary><pre>Traceback (most recent call last):
-  File &quot;/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py&quot;, line 262, in run
-    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 3043, in height_matrix_cyclotomic
-    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;/home/masdeu/bsd_g3/discontinuous_groups.py&quot;, line 2661, in away_heights_general
-    out = magma(query)
-          ^^^^^^^^^^^^
-  File &quot;/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py&quot;, line 554, in eval
-    raise RuntimeError(&quot;Error evaluating Magma code.\nIN:%s\nOUT:%s&quot; % (x, ans))
-RuntimeError: Error evaluating Magma code.
-IN:print &quot;&lt;&lt;BEGIN&gt;&gt;&quot;;
-_nlines := 0;
-_&lt;X&gt; := PolynomialRing(Rationals());
-K := Rationals();
-_&lt;x&gt; := PolynomialRing(K);
-C := HyperellipticCurve(x^6 + 8*x^5 + 34*x^4 + 30*x^3 + 4*x^2 - 14*x - 14, 0);
-J := Jacobian(C);
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2&gt; : lambda := 2, mu := 3);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 0, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt; : lambda := 2, mu := -2);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; _nlines +:= 1; end for;
-S := LocalIntersectionData(elt&lt;J | x^2 + 13/2*x + 15/2, -97/4*x - 121/4, 2&gt;, elt&lt;J | x^2 + 13/2*x + 15/2, 97/4*x + 121/4, 2&gt; : lambda := -2, mu := -4);
-for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; _nlines +:= 1; end for;
-printf &quot;&lt;&lt;END %o&gt;&gt;\n&quot;, _nlines;
-OUT:WARNING: Extending the base field to Number Field with defining polynomial x^2 + x + 1 over the Rational Field
-
-LocalIntersectionData(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2)
-)
-finite_intersection(
-P: (x^2 + 5/2*x + 3/2, 41/4*x + 37/4, 2),
-Q: (x^2 + 5/2*x + 3/2, -41/4*x - 37/4, 2),
-C: Hyperelliptic Curve defined by y^2 = x^6 + 8*x^5 + 34*x^4 + ...,
-lambda: 2,
-mu: 3,
-pot_irreg_primes: [ 2, 7, 13 ],
-local_prec: 50
-)
-int_with_special_fiber(
-L: [ $.1^2 + (5*2^-1 + O(2^49))*$.1 + 3*2^-1 + O(2^49), (41*2^-...,
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...
-)
-reduction_points(
-L: [ $.1 + 1 + O(2^49), -1 + O(2^47) ],
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-F: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...
-)
-my_point_on_regular_model(
-x1: -1 + O(2^49),
-y1: -1 + O(2^48),
-M: Model of arithmetic surface over Maximal Order, Transformati...,
-ip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...,
-original: true,
-FF: $.1^6 + (2^3 + O(2^53))*$.1^5 + (17*2 + O(2^51))*$.1^4 + (15...
-)
-PointOnRegularModel(
-model: Model of arithmetic surface over Maximal Order, Transformati...,
-pt: (-1 + O(2^14) : -1 + O(2^14) : 1 + O(2^14))
-)
-extend_res(
-res: Mapping from: Maximal Order, Transformation of Order over  M...,
-K: K,
-L: Unramified extension defined by the polynomial x^2 + x + 1 +...,
-PL: 0,
-_L:  Composition of Mapping from: FldNum: K to FldPad: L given b...
-)
-In file &quot;/usr/share/magma/package/Geometry/Crv/RegModel/interface.m&quot;, line 420, column 7:
-&gt;&gt;       assert exists(a){a: a in auts | a(gl) eq gl1};
-         ^
-Runtime error in assert: Assertion failed
-</pre></details>
+<details><summary>p-adic regulator</summary><table class="kv"><tr><th>regulator</th><td><code class="padic">10*13^2 + 13^4 + 5*13^5 + 13^6 + 5*13^7 + 3*13^8 + 11*13^9 + 4*13^10 + 12*13^11 + 9*13^13 + 4*13^14 + 4*13^15 + 2*13^16 + 3*13^17 + 13^18 + 12*13^19 + 10*13^20 + 12*13^21 + 9*13^22 + 5*13^23 + 8*13^24 + 8*13^25 + 11*13^26 + 11*13^27 + 4*13^28 + 4*13^29 + 5*13^33 + 9*13^34 + O(13^35)</code> <span class="meta">(val 2, abs. prec. 35)</span></td></tr><tr><th>height matrix</th><td><table class="matrix"><tr><td><code class="padic">9*13 + 5*13^2 + 6*13^3 + 4*13^4 + 11*13^5 + 7*13^6 + 11*13^8 + 8*13^9 + 6*13^10 + 12*13^11 + 4*13^12 + 3*13^14 + 9*13^15 + 4*13^16 + 2*13^17 + 12*13^19 + 6*13^20 + 8*13^21 + 11*13^22 + 8*13^23 + 12*13^24 + 5*13^25 + 12*13^26 + 12*13^27 + 12*13^28 + 8*13^29 + 2*13^31 + 12*13^32 + 9*13^33 + O(13^34)</code> <span class="meta">(val 1, abs. prec. 34)</span></td><td><code class="padic">7*13 + 2*13^2 + 12*13^3 + 12*13^4 + 8*13^5 + 13^6 + 2*13^7 + 10*13^8 + 7*13^9 + 10*13^10 + 4*13^11 + 11*13^12 + 9*13^13 + 9*13^14 + 12*13^15 + 4*13^16 + 8*13^17 + 6*13^18 + 4*13^19 + 11*13^20 + 7*13^21 + 12*13^22 + 11*13^23 + 6*13^24 + 11*13^25 + 4*13^26 + 7*13^27 + 10*13^28 + 10*13^29 + 2*13^30 + 13^31 + 12*13^32 + 3*13^33 + O(13^34)</code> <span class="meta">(val 1, abs. prec. 34)</span></td></tr><tr><td><code class="padic">7*13 + 2*13^2 + 12*13^3 + 12*13^4 + 8*13^5 + 13^6 + 2*13^7 + 10*13^8 + 7*13^9 + 10*13^10 + 4*13^11 + 11*13^12 + 9*13^13 + 9*13^14 + 12*13^15 + 4*13^16 + 8*13^17 + 6*13^18 + 4*13^19 + 11*13^20 + 7*13^21 + 12*13^22 + 11*13^23 + 6*13^24 + 11*13^25 + 4*13^26 + 7*13^27 + 10*13^28 + 10*13^29 + 2*13^30 + 13^31 + 12*13^32 + 3*13^33 + O(13^34)</code> <span class="meta">(val 1, abs. prec. 34)</span></td><td><code class="padic">8*13 + 8*13^3 + 4*13^4 + 6*13^5 + 4*13^6 + 9*13^7 + 3*13^8 + 6*13^9 + 11*13^10 + 2*13^11 + 8*13^12 + 6*13^13 + 9*13^14 + 5*13^15 + 10*13^16 + 3*13^17 + 3*13^18 + 6*13^19 + 8*13^20 + 4*13^21 + 9*13^22 + 8*13^23 + 12*13^24 + 5*13^25 + 13^26 + 10*13^27 + 4*13^28 + 8*13^31 + 2*13^32 + 12*13^33 + O(13^34)</code> <span class="meta">(val 1, abs. prec. 34)</span></td></tr></table></td></tr><tr><th>generators (Mumford)</th><td><code>(x^2 + 5/2*x + 3/2, 41/4*x + 37/4)</code><br><code>(x^2 + 13/2*x + 15/2, -97/4*x - 121/4)</code></td></tr><tr><th>index</th><td>1</td></tr><tr><th>auxiliary fibres x = s</th><td>[[2, -2], [3, -4]]</td></tr><tr><th>heights away from p</th><td>Kummer (real canonical height, integer relation at the bad primes)</td></tr></table></details>
+<details><summary>Timings</summary><table class="kv"><tr><th>model</th><td>1.0 s</td></tr><tr><th>modular_symbols</th><td>6 min 02 s</td></tr><tr><th>L_series</th><td>16 min 43 s</td></tr><tr><th>schottky</th><td>1 min 08 s</td></tr><tr><th>regulator</th><td>1 min 04 s</td></tr><tr><th>comparison</th><td>0.0 s</td></tr><tr><th>total</th><td>24 min 59 s</td></tr></table></details>
+<details><summary>Environment</summary><table class="kv"><tr><th>hostname</th><td><code>a09</code></td></tr><tr><th>sage_version</th><td><code>SageMath version 10.6, Release Date: 2025-03-31</code></td></tr><tr><th>python</th><td><code>3.12.11</code></td></tr><tr><th>darmonpoints_divisors_sha256</th><td><code>383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf</code></td></tr><tr><th>darmonpoints_path</th><td><code>/home/masdeu/darmonpoints/darmonpoints</code></td></tr><tr><th>darmonpoints_git_commit</th><td><code>cdefe6fa582588348f411c6c8f329f72ed020ccd</code></td></tr><tr><th>magma_version</th><td><code>2.27.7</code></td></tr><tr><th>sha256 discontinuous_groups.py</th><td><code>fdeee4f22c38647227619c3dac222d10d9b0ee0c828b790ca0df68bb38ecaf48</code></td></tr><tr><th>sha256 padic_bsd.py</th><td><code>23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2</code></td></tr><tr><th>sha256 run_case.sage</th><td><code>13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b</code></td></tr><tr><th>started</th><td>2026-12-24T09:52:15+00:00</td></tr><tr><th>finished</th><td>2026-12-24T09:54:29+00:00</td></tr></table></details>
 </div>
 
-<footer>Generated 2026-12-24 09:42 UTC from the survey databases.
+<footer>Generated 2026-12-24 12:09 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

@@ -98,23 +98,24 @@
   "vanishing_order_per_factor": 2,
   "total_vanishing_order": 4
  },
- "started": "2026-12-16T15:50:49+00:00",
+ "started": "2026-12-24T09:21:53+00:00",
  "timings": {
-  "model": 1.03,
+  "model": 1.08,
   "modular_symbols": 8.69,
   "L_series": 499.25,
-  "schottky": 40.62,
-  "regulator": 2.71
+  "schottky": 72.56,
+  "regulator": 37.27,
+  "comparison": 0
  },
- "status": "error",
+ "status": "match_up_to_rational",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
   "python": "3.12.11",
   "files_sha256": {
-   "discontinuous_groups.py": "8d0316e8929a04df620265bafbd61577b7f9a59741a173b6704ad61b35779ef1",
-   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
-   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+   "discontinuous_groups.py": "fdeee4f22c38647227619c3dac222d10d9b0ee0c828b790ca0df68bb38ecaf48",
+   "padic_bsd.py": "23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2",
+   "run_case.sage": "13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b"
   },
   "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
   "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
@@ -212,6 +213,14 @@
   },
   "lower_coefficients_vanish": true
  },
+ "resumed_from": {
+  "started": "2026-12-16T15:50:49+00:00",
+  "finished": "2026-12-16T16:00:01+00:00",
+  "reused": [
+   "modular_symbols",
+   "L_series"
+  ]
+ },
  "L_invariant": {
   "periods": [
    [
@@ -297,8 +306,208 @@
    "precision_relative": 36
   }
  },
- "error_stage": "regulator",
- "error": "RuntimeError: Error evaluating Magma code.\nIN:_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(9*x^6 + 90*x^5 + 159*x^4 - 12*x^3 - 93*x^2 - 18*x + 21, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 + 2*x + 1/2, -21/2*x - 15/2, 2>, elt<J | x^2 + 2*x + 1/2, 21/2*x + 15/2, 2> : lambda := 2, mu := 3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; end for;\nS := LocalIntersectionData(elt<J | x^2 + 2*x + 1/2, -21/2*x - 15/2, 2>, elt<J | x^2 - 5/3*x - 1/6, 191/6*x - 5/3, 2> : lambda := 2, mu := -2);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; end for;\nS := LocalIntersectionData(elt<J | x^2 - 5/3*x - 1/6, 191/6*x - 5/3, 2>, elt<J | x^2 - 5/3*x - 1/6, -191/6*x + 5/3, 2> : lambda := -2, mu := -3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; end for;\nOUT:\nLocalIntersectionData(\nP: (x^2 + 2*x + 1/2, -21/2*x - 15/2, 2),\nQ: (x^2 + 2*x + 1/2, 21/2*x + 15/2, 2)\n)\nfinite_intersection(\nP: (x^2 + 2*x + 1/2, -21/2*x - 15/2, 2),\nQ: (x^2 + 2*x + 1/2, 21/2*x + 15/2, 2),\nC: Hyperelliptic Curve defined by y^2 = 9*x^6 + 90*x^5 + 159*x^...,\nlambda: 2,\nmu: 3,\npot_irreg_primes: [ 2, 3, 41 ],\nlocal_prec: 50\n)\nint_with_special_fiber(\nL: [ $.1^2 + (2 + O(3^50))*$.1 - 358948993845926294385124 + O(3...,\nM: Model of arithmetic surface over Maximal Order, Transformati...,\nF: (3^2 + O(3^52))*$.1^6 + (10*3^2 + O(3^52))*$.1^5 + (53*3 + O...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nreduction_points(\nL: [ $.1 + 351277011292031255505800*L.1 + 351277011292031255505...,\nM: Model of arithmetic surface over Maximal Order, Transformati...,\nF: (3^2 + O(3^52))*$.1^6 + (10*3^2 + O(3^52))*$.1^5 + (53*3 + O...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nmy_point_on_regular_model(\nx1: -351277011292031255505800*L.1 - 351277011292031255505801 + O...,\ny1: (32972893369021746319885*L.1 + 32972893369021746319886)*3 + ...,\nM: Model of arithmetic surface over",
- "traceback": "Traceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2878, in height_matrix_cyclotomic\n    away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2652, in away_heights_general\n    out = magma(query)\n          ^^^^^^^^^^^^\n  File \"/home/masdeu/miniforge3/envs/sage/lib/python3.12/site-packages/sage/interfaces/magma.py\", line 554, in eval\n    raise RuntimeError(\"Error evaluating Magma code.\\nIN:%s\\nOUT:%s\" % (x, ans))\nRuntimeError: Error evaluating Magma code.\nIN:_<X> := PolynomialRing(Rationals());\nK := Rationals();\n_<x> := PolynomialRing(K);\nC := HyperellipticCurve(9*x^6 + 90*x^5 + 159*x^4 - 12*x^3 - 93*x^2 - 18*x + 21, 0);\nJ := Jacobian(C);\nS := LocalIntersectionData(elt<J | x^2 + 2*x + 1/2, -21/2*x - 15/2, 2>, elt<J | x^2 + 2*x + 1/2, 21/2*x + 15/2, 2> : lambda := 2, mu := 3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 0, t[1], t[2], t[3]; end for;\nS := LocalIntersectionData(elt<J | x^2 + 2*x + 1/2, -21/2*x - 15/2, 2>, elt<J | x^2 - 5/3*x - 1/6, 191/6*x - 5/3, 2> : lambda := 2, mu := -2);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 1, t[1], t[2], t[3]; end for;\nS := LocalIntersectionData(elt<J | x^2 - 5/3*x - 1/6, 191/6*x - 5/3, 2>, elt<J | x^2 - 5/3*x - 1/6, -191/6*x + 5/3, 2> : lambda := -2, mu := -3);\nfor t in S do printf \"%o;%o;%o;%o\\n\", 2, t[1], t[2], t[3]; end for;\nOUT:\nLocalIntersectionData(\nP: (x^2 + 2*x + 1/2, -21/2*x - 15/2, 2),\nQ: (x^2 + 2*x + 1/2, 21/2*x + 15/2, 2)\n)\nfinite_intersection(\nP: (x^2 + 2*x + 1/2, -21/2*x - 15/2, 2),\nQ: (x^2 + 2*x + 1/2, 21/2*x + 15/2, 2),\nC: Hyperelliptic Curve defined by y^2 = 9*x^6 + 90*x^5 + 159*x^...,\nlambda: 2,\nmu: 3,\npot_irreg_primes: [ 2, 3, 41 ],\nlocal_prec: 50\n)\nint_with_special_fiber(\nL: [ $.1^2 + (2 + O(3^50))*$.1 - 358948993845926294385124 + O(3...,\nM: Model of arithmetic surface over Maximal Order, Transformati...,\nF: (3^2 + O(3^52))*$.1^6 + (10*3^2 + O(3^52))*$.1^5 + (53*3 + O...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nreduction_points(\nL: [ $.1 + 351277011292031255505800*L.1 + 351277011292031255505...,\nM: Model of arithmetic surface over Maximal Order, Transformati...,\nF: (3^2 + O(3^52))*$.1^6 + (10*3^2 + O(3^52))*$.1^5 + (53*3 + O...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...\n)\nmy_point_on_regular_model(\nx1: -351277011292031255505800*L.1 - 351277011292031255505801 + O...,\ny1: (32972893369021746319885*L.1 + 32972893369021746319886)*3 + ...,\nM: Model of arithmetic surface over Maximal Order, Transformati...,\nip: Mapping from: FldNum: K to FldPad: L given by a rule [no inv...,\noriginal: true,\nFF: (3^2 + O(3^52))*$.1^6 + (10*3^2 + O(3^52))*$.1^5 + (53*3 + O...\n)\nPointOnRegularModel(\nmodel: Model of arithmetic surface over Maximal Order, Transformati...,\npt: (-2038538*L.1 - 2038539 + O(3^14) : (2351914*L.1 + 2351915)*...\n)\nextend_res(\nres: Mapping from: Maximal Order, Transformation of Order over  M...,\nK: K,\nL: Unramified extension defined by the polynomial x^2 + (2 + O(...,\nPL: 0,\n_L:  Composition of Mapping from: FldNum: K to FldPad: L given b...\n)\nIn file \"/usr/share/magma/package/Geometry/Crv/RegModel/interface.m\", line 420, column 7:\n>>       assert exists(a){a: a in auts | a(gl) eq gl1};\n         ^\nRuntime error in assert: Assertion failed\n",
- "finished": "2026-12-16T16:00:01+00:00"
+ "regulator": {
+  "value": {
+   "str": "7*41^2 + 25*41^3 + 32*41^4 + 38*41^5 + 7*41^6 + 33*41^7 + 36*41^8 + 37*41^9 + 5*41^10 + 11*41^11 + 39*41^12 + 25*41^13 + 28*41^14 + 34*41^15 + 7*41^16 + 29*41^17 + 18*41^18 + 32*41^19 + 36*41^20 + 14*41^21 + 26*41^22 + 15*41^23 + 41^24 + O(41^25)",
+   "valuation": 2,
+   "precision_absolute": 25,
+   "precision_relative": 23
+  },
+  "height_matrix": [
+   [
+    {
+     "str": "22*41 + 36*41^2 + 9*41^3 + 19*41^4 + 40*41^5 + 5*41^6 + 36*41^7 + 19*41^8 + 3*41^9 + 11*41^10 + 12*41^11 + 22*41^12 + 33*41^13 + 13*41^14 + 27*41^15 + 5*41^16 + 30*41^17 + 38*41^18 + 24*41^19 + 5*41^20 + 13*41^21 + 31*41^22 + 13*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    },
+    {
+     "str": "8*41 + 18*41^2 + 5*41^3 + 38*41^4 + 36*41^5 + 14*41^6 + 10*41^7 + 36*41^8 + 12*41^9 + 23*41^10 + 22*41^11 + 23*41^12 + 27*41^13 + 20*41^14 + 13*41^15 + 30*41^16 + 10*41^17 + 27*41^18 + 40*41^19 + 16*41^20 + 33*41^22 + 8*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    }
+   ],
+   [
+    {
+     "str": "8*41 + 18*41^2 + 5*41^3 + 38*41^4 + 36*41^5 + 14*41^6 + 10*41^7 + 36*41^8 + 12*41^9 + 23*41^10 + 22*41^11 + 23*41^12 + 27*41^13 + 20*41^14 + 13*41^15 + 30*41^16 + 10*41^17 + 27*41^18 + 40*41^19 + 16*41^20 + 33*41^22 + 8*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    },
+    {
+     "str": "34*41 + 6*41^2 + 18*41^3 + 22*41^4 + 26*41^5 + 26*41^6 + 29*41^7 + 20*41^8 + 3*41^9 + 14*41^10 + 27*41^11 + 23*41^12 + 14*41^13 + 13*41^14 + 29*41^15 + 40*41^16 + 33*41^17 + 2*41^18 + 4*41^19 + 26*41^21 + 32*41^22 + 28*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    }
+   ]
+  ],
+  "generators": [
+   [
+    "x^2 + 2*x + 1/2",
+    "-21/2*x - 15/2"
+   ],
+   [
+    "x^2 - 5/3*x - 1/6",
+    "191/6*x - 5/3"
+   ]
+  ],
+  "index": 2,
+  "auxiliary_fibres": [
+   [
+    2,
+    -2
+   ],
+   [
+    3,
+    -3
+   ]
+  ],
+  "local_heights": {
+   "0,0": {
+    "at_p": {
+     "str": "10*41 + 18*41^2 + 26*41^3 + 33*41^4 + 30*41^5 + 2*41^6 + 11*41^7 + 14*41^8 + 33*41^9 + 29*41^10 + 20*41^11 + 30*41^12 + 32*41^13 + 4*41^14 + 10*41^15 + 11*41^16 + 34*41^17 + 2*41^18 + 15*41^19 + 20*41^20 + 3*41^21 + 22*41^22 + 10*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    },
+    "away": {
+     "str": "9*41 + 27*41^2 + 4*41^3 + 29*41^4 + 10*41^5 + 32*41^6 + 34*41^7 + 6*41^8 + 4*41^9 + 8*41^11 + 29*41^12 + 15*41^13 + 22*41^14 + 3*41^15 + 24*41^16 + 17*41^17 + 40*41^18 + 15*41^20 + 24*41^21 + 28*41^22 + 16*41^23 + 24*41^24 + 18*41^25 + 35*41^26 + 38*41^27 + 20*41^28 + 27*41^29 + 41^30 + 25*41^31 + 6*41^32 + 34*41^33 + 22*41^34 + 30*41^35 + 36*41^36 + 4*41^37 + 37*41^38 + 28*41^39 + 20*41^40 + 7*41^41 + 20*41^42 + 39*41^43 + 38*41^44 + 36*41^45 + 33*41^46 + 40*41^47 + 15*41^48 + 12*41^49 + 21*41^51 + 20*41^52 + 16*41^53 + 38*41^54 + 38*41^55 + 31*41^56 + 8*41^57 + 24*41^58 + 18*41^59 + 15*41^60 + 34*41^61 + 2*41^62 + 6*41^63 + 23*41^64 + 7*41^65 + 21*41^66 + 39*41^67 + 10*41^68 + 12*41^69 + 11*41^70 + 23*41^71 + 40*41^72 + 7*41^73 + 4*41^74 + 26*41^75 + 33*41^76 + 31*41^77 + 36*41^78 + 14*41^79 + 11*41^80 + 16*41^81 + 40*41^82 + 31*41^83 + 26*41^84 + 16*41^85 + 2*41^86 + 25*41^87 + 31*41^89 + 12*41^90 + 3*41^91 + 18*41^92 + 35*41^93 + 11*41^94 + 34*41^95 + O(41^96)",
+     "valuation": 1,
+     "precision_absolute": 96,
+     "precision_relative": 95
+    }
+   },
+   "0,1": {
+    "at_p": {
+     "str": "19*41 + 16*41^2 + 24*41^3 + 5*41^4 + 41^5 + 2*41^6 + 2*41^7 + 33*41^8 + 4*41^9 + 30*41^10 + 25*41^11 + 33*41^12 + 32*41^13 + 19*41^14 + 41^15 + 40*41^16 + 17*41^17 + 32*41^18 + 22*41^19 + 16*41^20 + 23*41^21 + 19*41^22 + 19*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    },
+    "away": {
+     "str": "30*41 + 41^2 + 22*41^3 + 32*41^4 + 35*41^5 + 12*41^6 + 8*41^7 + 3*41^8 + 8*41^9 + 34*41^10 + 37*41^11 + 30*41^12 + 35*41^13 + 12*41^15 + 31*41^16 + 33*41^17 + 35*41^18 + 17*41^19 + 18*41^21 + 13*41^22 + 30*41^23 + 16*41^24 + 19*41^25 + 17*41^26 + 18*41^27 + 21*41^28 + 37*41^29 + 18*41^30 + 3*41^31 + 30*41^32 + 37*41^33 + 23*41^34 + 13*41^35 + 32*41^36 + 7*41^37 + 38*41^38 + 34*41^39 + 32*41^40 + 15*41^41 + 2*41^42 + 27*41^43 + 34*41^44 + 5*41^45 + 17*41^46 + 23*41^47 + 27*41^48 + 14*41^50 + 12*41^52 + 39*41^53 + 41^54 + 30*41^55 + 5*41^56 + 26*41^57 + 24*41^58 + 12*41^59 + 16*41^60 + 20*41^61 + 30*41^62 + 25*41^63 + 15*41^64 + 16*41^65 + 13*41^66 + 33*41^67 + 23*41^68 + 5*41^69 + 30*41^70 + 6*41^71 + 16*41^72 + 37*41^73 + 20*41^74 + 25*41^76 + 35*41^77 + 5*41^78 + 37*41^79 + 23*41^80 + 26*41^81 + 6*41^82 + 16*41^83 + 3*41^84 + 6*41^85 + 13*41^86 + 36*41^87 + 12*41^88 + 38*41^89 + 3*41^90 + 8*41^91 + 33*41^92 + 10*41^93 + 31*41^94 + 21*41^95 + O(41^96)",
+     "valuation": 1,
+     "precision_absolute": 96,
+     "precision_relative": 95
+    }
+   },
+   "1,1": {
+    "at_p": {
+     "str": "20*41 + 38*41^2 + 31*41^3 + 7*41^4 + 36*41^5 + 22*41^6 + 18*41^7 + 25*41^8 + 12*41^9 + 37*41^10 + 15*41^11 + 31*41^13 + 30*41^14 + 18*41^16 + 35*41^17 + 37*41^18 + 20*41^19 + 38*41^20 + 13*41^21 + 36*41^22 + 11*41^23 + O(41^24)",
+     "valuation": 1,
+     "precision_absolute": 24,
+     "precision_relative": 23
+    },
+    "away": {
+     "str": "28*41 + 36*41^2 + 31*41^3 + 10*41^4 + 19*41^5 + 32*41^6 + 33*41^7 + 35*41^8 + 24*41^9 + 30*41^10 + 38*41^11 + 16*41^12 + 36*41^13 + 37*41^14 + 10*41^15 + 23*41^16 + 12*41^17 + 16*41^19 + 2*41^20 + 41^21 + 13*41^22 + 27*41^24 + 30*41^25 + 18*41^26 + 36*41^27 + 19*41^28 + 30*41^29 + 34*41^30 + 37*41^31 + 20*41^32 + 18*41^33 + 21*41^34 + 13*41^35 + 38*41^36 + 3*41^37 + 36*41^38 + 6*41^39 + 27*41^40 + 7*41^41 + 8*41^42 + 25*41^43 + 25*41^45 + 16*41^46 + 14*41^47 + 28*41^48 + 11*41^49 + 15*41^50 + 36*41^51 + 33*41^52 + 5*41^53 + 38*41^54 + 4*41^55 + 8*41^56 + 17*41^58 + 18*41^59 + 20*41^60 + 21*41^61 + 25*41^62 + 12*41^63 + 36*41^64 + 31*41^65 + 37*41^66 + 37*41^67 + 39*41^68 + 40*41^69 + 40*41^70 + 16*41^71 + 8*41^72 + 25*41^73 + 30*41^74 + 30*41^75 + 31*41^76 + 35*41^77 + 18*41^78 + 38*41^79 + 8*41^80 + 16*41^81 + 30*41^82 + 18*41^83 + 27*41^84 + 24*41^85 + 5*41^86 + 16*41^87 + 8*41^88 + 26*41^89 + 27*41^90 + 27*41^91 + 6*41^92 + 25*41^93 + 32*41^95 + O(41^96)",
+     "valuation": 1,
+     "precision_absolute": 96,
+     "precision_relative": 95
+    }
+   }
+  },
+  "away_intersection_data": [
+   [
+    "0",
+    "3",
+    "1",
+    "kummer"
+   ],
+   [
+    "0",
+    "17",
+    "-1",
+    "explicit"
+   ],
+   [
+    "0",
+    "31",
+    "-1",
+    "explicit"
+   ],
+   [
+    "0",
+    "41",
+    "2/7",
+    "kummer"
+   ],
+   [
+    "1",
+    "2",
+    "4",
+    "kummer"
+   ],
+   [
+    "1",
+    "3",
+    "-1",
+    "kummer"
+   ],
+   [
+    "1",
+    "41",
+    "3/7",
+    "kummer"
+   ],
+   [
+    "2",
+    "3",
+    "1/2",
+    "kummer"
+   ],
+   [
+    "2",
+    "41",
+    "1/7",
+    "kummer"
+   ],
+   [
+    "2",
+    "43",
+    "-1",
+    "explicit"
+   ],
+   [
+    "2",
+    "83",
+    "-1",
+    "explicit"
+   ],
+   [
+    "2",
+    "149",
+    "1",
+    "explicit"
+   ]
+  ],
+  "away_method": "Kummer (real canonical height, integer relation at the bad primes)"
+ },
+ "comparison": {
+  "leading_s": {
+   "str": "36*41^4 + 15*41^5 + 30*41^6 + 34*41^7 + 19*41^8 + 28*41^9 + 7*41^10 + 32*41^11 + O(41^12)",
+   "valuation": 4,
+   "precision_absolute": 12,
+   "precision_relative": 8
+  },
+  "arithmetic": {
+   "str": "16*41^4 + 13*41^5 + 41^6 + 11*41^7 + 28*41^8 + 6*41^9 + 4*41^10 + 41^11 + 10*41^12 + O(41^13)",
+   "valuation": 4,
+   "precision_absolute": 13,
+   "precision_relative": 9
+  },
+  "ratio": {
+   "str": "33 + 40*41 + 40*41^2 + 40*41^3 + 40*41^4 + 40*41^5 + 40*41^6 + 40*41^7 + O(41^8)",
+   "valuation": 0,
+   "precision_absolute": 8,
+   "precision_relative": 8
+  },
+  "L_invariant_descent_defect": 44,
+  "regulator_descent_defect": 25,
+  "ratio_rational": "-8",
+  "orientation_sign": 1
+ },
+ "agreement_digits": 8,
+ "finished": "2026-12-24T09:23:44+00:00"
 }
