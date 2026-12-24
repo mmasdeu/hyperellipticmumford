@@ -23,6 +23,9 @@ from sage.misc.persist import save, load
 from sage.misc.lazy_attribute import lazy_attribute
 from sage.misc.sage_eval import sage_eval
 from sage.interfaces.magma_free import magma_free
+from sage.libs.pari import pari
+from sage.rings.real_mpfr import RealField
+import sys
 from copy import deepcopy
 from time import sleep, time
 from sage.misc.timing import walltime
@@ -2993,6 +2996,155 @@ def away_heights_by_prime(F, pairs, p, prec, good_model, magma=None):
     return sums, raw
 
 
+def _patched_lid_path():
+    r'''
+    Path of mylid.m, the patched copy of Magma's CrvHyp/height.m that provides
+    MyArchimedeanPart (bsd_survey/tools/away_kummer/make_patched_lid.py). The
+    environment variable MYLID overrides it; otherwise the file is built next to the
+    script the first time it is needed, from the local Magma installation.
+    '''
+    path = os.environ.get('MYLID')
+    if path:
+        return path
+    tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bsd_survey', 'tools', 'away_kummer')
+    path = os.path.join(tools, 'mylid.m')
+    if not os.path.exists(path):
+        import subprocess
+        subprocess.run([sys.executable if sys.executable else 'python3',
+                        os.path.join(tools, 'make_patched_lid.py'), '-o', path], check=True)
+    return path
+
+
+def _away_candidate_primes(P, Q, lam, mu):
+    r'''
+    Primes q at which some term of the local intersection
+    (D_P - (d_P/2) C_lam . D_Q - (d_Q/2) C_mu)_q can be nonzero on a model of
+    y^2 = F that is smooth at q.
+    '''
+    R = QQ['x']
+    (uP, vP), (uQ, vQ) = [(R(u), R(v)) for u, v in (P, Q)]
+    cand = set()
+    # D_P and D_Q meet at q only where x and y agree mod q: in the affine chart q
+    # divides Res(u_P, v_P - v_Q) (also when u_P = u_Q, as for (P, iota P)); in the
+    # chart at infinity (x' = 1/x, y' = y/x^3) the same with the reversed polynomials.
+    xr = R.gen()
+    w = vP - vQ
+    w_inf = R(xr**3 * w(1 / xr)) if w != 0 else R(0)
+    nums = [uP.resultant(uQ), uP.reverse().resultant(uQ.reverse()), uP(mu), uQ(lam), lam - mu]
+    for a, b in [(uP, w), (uQ, w), (uP.reverse(), w_inf), (uQ.reverse(), w_inf)]:
+        if b != 0 and a.degree() > 0:
+            nums.append(a.resultant(b))
+    for n in nums:
+        n = QQ(n)
+        if n != 0:
+            cand |= set(n.numerator().prime_divisors()) | set(n.denominator().prime_divisors())
+    for g in (uP, vP, uQ, vQ):
+        for t in g.list():
+            cand |= set(QQ(t).denominator().prime_divisors())
+    return cand
+
+
+def _split_logs(r, primes, digits, max_den=10**4, max_num=10**8):
+    r'''
+    Rationals n_q (q in primes) with r = sum n_q log q, found by an integer relation
+    (pari lindep) and accepted only if the residual is below 10^-(digits - 20) and the
+    coefficients are small; None otherwise.
+    '''
+    RF = r.parent()
+    eps = RF(10)**(-(digits - 20))
+    if abs(r) < eps:
+        return {q: QQ(0) for q in primes}
+    rel = pari([r] + [RF(q).log() for q in primes]).lindep()
+    c = [ZZ(t) for t in rel]
+    if c[0] == 0 or abs(c[0]) > max_den or max(abs(t) for t in c) > max_num:
+        return None
+    n = {q: QQ(-c[k + 1]) / c[0] for k, q in enumerate(primes)}
+    if abs(r - sum(n[q] * RF(q).log() for q in primes)) > eps:
+        return None
+    return n
+
+
+def away_heights_kummer(F, pairs, p, prec, magma=None, digits=120):
+    r'''
+    The same as away_heights_general, without regular models (genus 2): the local
+    intersection numbers n_q at the bad primes come from the real canonical height.
+
+    The Neron symbols of D_P - (d_P/2) C_lam and D_Q - (d_Q/2) C_mu over all places
+    sum to the canonical height pairing, so
+
+        sum_q n_q log q = -hhat(P, Q) - si,
+
+    with hhat Magma's Kummer-surface height pairing (Mueller-Stoll, no regular
+    models) and si the archimedean Neron symbol (MyArchimedeanPart, from the patched
+    copy of Magma's height.m, see _patched_lid_path). At the primes q not dividing
+    2 disc(F), y^2 = F is smooth and n_q is computed explicitly; the remaining sum,
+    over the q | 2 disc(F), is split into its terms n_q log q by an integer relation
+    at `digits` digits (_split_logs). Magma's LocalIntersectionData fails at some bad
+    primes (assertions in its placement of points on the regular model, and "Fibre
+    blowups over number fields not yet implemented"); on the cases where it works,
+    the n_q found here agree with it prime by prime.
+
+    Returns the sums (in Q_p) and a list of (index, q, n_q, source).
+    '''
+    magma = get_magma(magma)
+    p = ZZ(p)
+    R = QQ['x']
+    F = R(F)
+    assert F.degree() in (5, 6), 'genus 2 only'
+    bad = sorted(set(ZZ(F.discriminant()).prime_divisors()) | {2})
+
+    def elt(u, v):
+        u, v = R(u), R(v)
+        return f'elt<J | {u}, {v}, {u.degree()}>'
+    query = (f'Attach("{_patched_lid_path()}");\n'
+             f'_<x> := PolynomialRing(Rationals());\nJ := Jacobian(HyperellipticCurve({F}));\n'
+             'print "<<BEGIN>>";\n')
+    for P, Q, lam, mu in pairs:
+        query += (f'PP := {elt(*P)}; QQ := {elt(*Q)};\n'
+                  f'si := MyArchimedeanPart(PP, QQ : lambda := {QQ(lam)}, mu := {QQ(mu)}, Precision := {digits});\n'
+                  f'hk := HeightPairing(PP, QQ : Precision := {digits});\n'
+                  'printf "%o\\n", -hk - si;\n')
+    query += 'print "<<END>>";\n'
+    out = magma(query)
+    if 'rror' in out:
+        raise RuntimeError(f'Magma failed in the Kummer away heights:\n{out[-3000:]}')
+    lines = [l.strip() for l in out.splitlines()]
+    body = [l for l in lines[lines.index('<<BEGIN>>') + 1:lines.index('<<END>>')] if l]
+    assert len(body) == len(pairs), out
+    RF = RealField(int(digits * 3.33))
+    Kp = Qp(p, prec)
+    sums, raw = [], []
+    for idx, ((P, Q, lam, mu), t) in enumerate(zip(pairs, body)):
+        (uP, vP), (uQ, vQ) = [(R(u), R(v)) for u, v in (P, Q)]
+        dP, dQ = ZZ(uP.degree()), ZZ(uQ.degree())
+        lam, mu = QQ(lam), QQ(mu)
+        terms = {}
+        for q in sorted(_away_candidate_primes((uP, vP), (uQ, vQ), lam, mu)):
+            if q in bad:
+                continue
+            n = (_local_intersection_smooth(q, (uP, vP), (uQ, vQ), (F, R(0), 2))
+                 - dQ / 2 * _fibre_intersection_smooth(q, (uP, vP), mu)
+                 - dP / 2 * _fibre_intersection_smooth(q, (uQ, vQ), lam)
+                 + dP * dQ / 2 * (lam - mu).valuation(q))
+            if n != 0:
+                terms[q] = (QQ(n), 'explicit')
+        rest = RF(t) - sum(n * RF(q).log() for q, (n, _) in terms.items())
+        split = _split_logs(rest, bad, digits)
+        if split is None:
+            raise RuntimeError(f'Kummer away heights: {float(rest)} is not a small combination '
+                               f'of log q, q in {bad} (pair {idx})')
+        for q, n in split.items():
+            if n != 0:
+                terms[q] = (n, 'kummer')
+        s = Kp(0)
+        for q, (n, src) in sorted(terms.items()):
+            raw.append((idx, int(q), str(n), src))
+            if q != p:
+                s -= Kp(n) * Kp(q).log()
+        sums.append(s)
+    return sums, raw
+
+
 def _divisor_of_mumford(P, L, Div, p):
     r'''
     The effective divisor u(x) = 0, y = v(x) over L, for u splitting over L.
@@ -3044,7 +3196,7 @@ def auxiliary_fibres(F, gens, p, count, start=2):
 
 
 def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=None, fibres=None, two_model=None,
-                             good_model=None):
+                             good_model=None, away_fallback=None):
     r'''
     Cyclotomic p-adic height matrix of explicit points on J(C), C : y^2 = F(x)
     over Q with deg F even, in any genus.
@@ -3060,6 +3212,8 @@ def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=
       two_model smooth at 2).
     - good_model: if given, (f0, h0, c) as in away_heights_by_prime: explicit
       local heights at the primes of good reduction, Magma only at the bad ones.
+    - away_fallback: 'kummer' to use away_heights_kummer (genus 2) when Magma's
+      LocalIntersectionData fails; info['away_method'] says which method was used.
 
     Off the diagonal, h(P_i, P_j) pairs D_i - (d_i/2) C_{s_i} with
     D_j - (d_j/2) C_{s_j}. On it, the second divisor is replaced by the image
@@ -3086,15 +3240,26 @@ def height_matrix_cyclotomic(X, L, m, F, gens, rho=None, away_model=None, magma=
         else:
             pairs.append((gens[i], gens[j], lam[i], lam[j]))
     prec = L.precision_cap()
+    away_method = None
     if two_model is not None:
         away, raw = away_heights_explicit(F, pairs, p, prec, two_model)
+        away_method = 'explicit (two_model)'
     elif good_model is not None:
         away, raw = away_heights_by_prime(F, pairs, p, prec, good_model, magma=magma)
+        away_method = 'explicit at good primes, Magma LocalIntersectionData at bad primes'
     else:
-        away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
+        try:
+            away, raw = away_heights_general(F, pairs, p, prec, away_model=away_model, magma=magma)
+            away_method = 'Magma LocalIntersectionData'
+        except RuntimeError as err:
+            if away_fallback != 'kummer' or away_model is not None:
+                raise
+            verbose(f'LocalIntersectionData failed, using the Kummer away heights: {str(err)[-300:]}')
+            away, raw = away_heights_kummer(F, pairs, p, prec, magma=magma)
+            away_method = 'Kummer (real canonical height, integer relation at the bad primes)'
     Div = Divisors(L.cartesian_product(L))
     H = {}
-    info = {'auxiliary_fibres': (lam, lam2), 'away_raw': raw, 'entries': {}}
+    info = {'auxiliary_fibres': (lam, lam2), 'away_raw': raw, 'entries': {}, 'away_method': away_method}
     for (i, j), (P, Q, s, t), h_away in zip(entries, pairs, away):
         DP = _divisor_of_mumford(P, L, Div, p) - (P[0].degree() // 2) * _fibre_divisor(F, s, L, Div)
         DQ = _divisor_of_mumford(Q, L, Div, p) - (Q[0].degree() // 2) * _fibre_divisor(F, t, L, Div)

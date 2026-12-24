@@ -14,9 +14,9 @@
 <p class="muted"><a href="../index.html">← all cases</a></p>
 <h1>N1010-1</h1>
 
-<div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 + (x^{2} + x)\,y = -3x^{6} + 27x^{5} - 34x^{4} - 98x^{3} + 155x^{2} + 90x + 12\)</td></tr><tr><th>LMFDB</th><td>genus2curves.txt (curve 1031): conductor 1010^2, discriminant 81950256402280704000, hash 571961861239172188; not in the LMFDB snapshot</td></tr><tr><th>conductor</th><td>1020100 = 1010²</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>newform level N</th><td>1010</td></tr><tr><th>End⁰ over Q</th><td>None</td></tr><tr><th>Mordell–Weil rank</th><td>2 (proved)</td></tr><tr><th>analytic rank</th><td>2</td></tr><tr><th>torsion</th><td>1</td></tr><tr><th>Tamagawa numbers</th><td>product of the known c<sub>ℓ</sub>: 2 (c<sub>2</sub> = 1, c<sub>5</sub> = 2, c<sub>101</sub> = 1); all known</td></tr><tr><th>Ш</th><td>not computed (the curve is not in the LMFDB)</td></tr><tr><th>root number</th><td>None</td></tr><tr><th>Sato–Tate group</th><td>G_{3,3}</td></tr><tr><th>stable reduction type</th><td>p = 5: (b), p = 101: (b)</td></tr></table></div>
+<div class="card"><table class="kv"><tr><th>equation</th><td>\(y^2 + (x^{2} + x)\,y = -3x^{6} + 27x^{5} - 34x^{4} - 98x^{3} + 155x^{2} + 90x + 12\)</td></tr><tr><th>source</th><td>genus2curves.txt (curve 1031): conductor 1010^2, discriminant 81950256402280704000, hash 571961861239172188; not in the LMFDB snapshot</td></tr><tr><th>conductor</th><td>1020100 = 1010²</td></tr><tr><th>genus</th><td>2</td></tr><tr><th>newform level N</th><td>1010</td></tr><tr><th>Mordell–Weil rank</th><td>2 (proved)</td></tr><tr><th>analytic rank</th><td>2</td></tr><tr><th>torsion</th><td>1</td></tr><tr><th>Tamagawa numbers</th><td>product of the known c<sub>ℓ</sub>: 2 (c<sub>2</sub> = 1, c<sub>5</sub> = 2, c<sub>101</sub> = 1); all known</td></tr><tr><th>Ш</th><td>not computed (the curve is not in the LMFDB)</td></tr><tr><th>Sato–Tate group</th><td>\(G_{3,3}\)</td></tr><tr><th>stable reduction type</th><td>p = 5: (b), p = 101: (b)</td></tr></table></div>
 <h2 id="p5">p = 5</h2><p class="muted">Stable reduction at p: <strong>type (b)</strong>, a genus-0 curve with two nodes (two loops on one vertex).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N1010-1_p5_53bits"><h3>53 bits <span class="badge bad">error: Magma: regular model</span></h3>
-<p class="muted">RuntimeError: Error evaluating Magma code.
+<pre>RuntimeError: Error evaluating Magma code.
 IN:_&lt;X&gt; := PolynomialRing(Rationals());
 K := Rationals();
 _&lt;x&gt; := PolynomialRing(K);
@@ -29,7 +29,7 @@ for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; end for;
 S := LocalIntersectionData(elt&lt;J | x^2 - 2*x - 1, 9*x + 9, 2&gt;, elt&lt;J | x^2 - 2*x - 1, -9*x - 9, 2&gt; : lambda := -6, mu := -9);
 for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; end for;
 OUT:WARNING: Extending the base field to Number Field with defining polynomial x^2 + 2*x + 2 over the Rational Field
-Runtime error: Fibre blowups over number fields not yet implemented</p>
+Runtime error: Fibre blowups over number fields not yet implemented</pre>
 <details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-N1010-1_p5_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/N1010-1_p5.json">Full result (JSON)</a></div><pre id="script-N1010-1_p5_53bits" class="script"># Exceptional-zero p-adic BSD check for N1010-1 at p = 5 (rank 2),
 # 53 bits, random seed 0. Run with:  sage this_file.sage
 #
@@ -131,7 +131,7 @@ OUT:WARNING: Extending the base field to Number Field with defining polynomial x
 Runtime error: Fibre blowups over number fields not yet implemented
 </pre></details>
 </div><h2 id="p101">p = 101</h2><p class="muted">Stable reduction at p: <strong>type (b)</strong>, a genus-0 curve with two nodes (two loops on one vertex).</p><p class="muted">Computed at 53 bits only.</p><div class="card" id="N1010-1_p101_53bits"><h3>53 bits <span class="badge bad">error: Magma: regular model</span></h3>
-<p class="muted">RuntimeError: Error evaluating Magma code.
+<pre>RuntimeError: Error evaluating Magma code.
 IN:_&lt;X&gt; := PolynomialRing(Rationals());
 K := Rationals();
 _&lt;x&gt; := PolynomialRing(K);
@@ -144,7 +144,7 @@ for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 1, t[1], t[2], t[3]; end for;
 S := LocalIntersectionData(elt&lt;J | x^2 - 2*x - 1, 9*x + 9, 2&gt;, elt&lt;J | x^2 - 2*x - 1, -9*x - 9, 2&gt; : lambda := 3, mu := 6);
 for t in S do printf &quot;%o;%o;%o;%o\n&quot;, 2, t[1], t[2], t[3]; end for;
 OUT:WARNING: Extending the base field to Number Field with defining polynomial x^2 + 2*x + 2 over the Rational Field
-Runtime error: Fibre blowups over number fields not yet implemented</p>
+Runtime error: Fibre blowups over number fields not yet implemented</pre>
 <details class="script"><summary>Sage script to reproduce this result</summary><div class="buttons"><button class="btn primary" onclick="copyText('script-N1010-1_p101_53bits')">Copy to clipboard</button><a class="btn" href="../results/53bits/N1010-1_p101.json">Full result (JSON)</a></div><pre id="script-N1010-1_p101_53bits" class="script"># Exceptional-zero p-adic BSD check for N1010-1 at p = 101 (rank 2),
 # 53 bits, random seed 0. Run with:  sage this_file.sage
 #
@@ -247,6 +247,6 @@ Runtime error: Fibre blowups over number fields not yet implemented
 </pre></details>
 </div>
 
-<footer>Generated 2026-12-24 06:20 UTC from the survey databases.
+<footer>Generated 2026-12-24 09:42 UTC from the survey databases.
 Curve data from the <a href="https://www.lmfdb.org">LMFDB</a>.</footer>
 </main></body></html>

@@ -619,59 +619,69 @@ def sage_script(rec, run_name, code_commit, period_ratio=None):
 # ----------------------------------------------------------------- pages
 
 CSS = """
-:root { --bg:#fbfbfa; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e0; --card:#ffffff;
-  --accent:#2a5bd7; --ok:#1f7a3f; --okbg:#e3f4e8; --warn:#8a5a00; --warnbg:#fff1d6;
-  --bad:#a1262b; --badbg:#fde4e4; --pend:#4b4f9a; --pendbg:#e8e9fb; --code:#f3f3f0; }
-@media (prefers-color-scheme: dark) { :root { --bg:#151517; --fg:#ececee; --muted:#9a9aa2;
-  --line:#2e2e33; --card:#1d1d21; --accent:#8fb0ff; --ok:#7fd69a; --okbg:#173322; --warn:#f0c46b;
-  --warnbg:#3a2d10; --bad:#ff9a9a; --badbg:#3d1a1b; --pend:#b9bcff; --pendbg:#25264a; --code:#25252a; } }
+/* Plain academic style: one serif text face, rules instead of boxes, status as colored
+   text, square corners. */
+:root { --bg:#fcfcfa; --fg:#1b1b1b; --muted:#5c5c5c; --line:#d8d8d2; --rule:#1b1b1b;
+  --accent:#1d4f91; --ok:#1e6b36; --warn:#8a5300; --bad:#a3232a; --pend:#4a4f8f; --code:#f1f1ec; }
+@media (prefers-color-scheme: dark) { :root { --bg:#18181a; --fg:#e6e6e3; --muted:#a3a39e;
+  --line:#3a3a3d; --rule:#e6e6e3; --accent:#9dbbe8; --ok:#86cf9b; --warn:#e7bd6a; --bad:#f19a9a;
+  --pend:#b8bcf0; --code:#242427; } }
 * { box-sizing: border-box; }
-body { margin:0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
-header.site { border-bottom:1px solid var(--line); background:var(--card); }
-header.site .wrap { display:flex; align-items:baseline; gap:1.5rem; padding:.9rem 1.2rem; }
-header.site a.home { font-weight:650; color:var(--fg); text-decoration:none; }
-header.site nav a { color:var(--muted); margin-right:1rem; text-decoration:none; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font: 16px/1.5 Charter, "Bitstream Charter", "Charis SIL", Cambria, "Iowan Old Style", Georgia, serif; }
+header.site { border-bottom:2px solid var(--rule); }
+header.site .wrap { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem 1.6rem; padding:.7rem 1.2rem .5rem; }
+header.site a.home { font-weight:bold; color:var(--fg); text-decoration:none; }
+header.site nav a { color:var(--fg); margin-right:1.1rem; }
 .wrap { max-width:1150px; margin:0 auto; padding:0 1.2rem; }
-main.wrap { padding-top:1.5rem; padding-bottom:4rem; }
-h1 { font-size:1.6rem; margin:.2rem 0 .3rem; } h2 { font-size:1.25rem; margin:2rem 0 .6rem; }
-h3 { font-size:1.05rem; margin:1.2rem 0 .4rem; }
-a { color:var(--accent); }
-.muted, .meta { color:var(--muted); } .meta { font-size:.85em; }
-.lead { color:var(--muted); max-width:70ch; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; margin:1rem 0; }
-.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.8rem; margin:1rem 0; }
-.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.7rem 1rem; }
-.stat .n { font-size:1.6rem; font-weight:650; } .stat .l { color:var(--muted); font-size:.85rem; }
-table { border-collapse:collapse; }
-table.list { width:100%; font-size:.92rem; }
-table.list th, table.list td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
-table.list th { position:sticky; top:0; background:var(--bg); cursor:pointer; user-select:none; white-space:nowrap; }
-table.list th.sorted-asc::after { content:" ▲"; font-size:.7em; } table.list th.sorted-desc::after { content:" ▼"; font-size:.7em; }
-table.list td.num, table.list th.num { text-align:right; font-variant-numeric:tabular-nums; }
-table.kv th { text-align:left; font-weight:500; color:var(--muted); padding:.25rem 1rem .25rem 0; vertical-align:top; white-space:nowrap; }
-table.kv td { padding:.25rem 0; }
-table.matrix td { padding:.2rem .6rem .2rem 0; vertical-align:top; }
-code { font: .86em/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
-code.padic { background:var(--code); padding:.05rem .3rem; border-radius:4px; word-break:break-all; }
-pre { background:var(--code); padding:.8rem 1rem; border-radius:8px; overflow-x:auto; font-size:.85em; }
-.badge { display:inline-block; padding:.1rem .55rem; border-radius:999px; font-size:.8rem; font-weight:550; white-space:nowrap; }
-.badge.ok { color:var(--ok); background:var(--okbg); } .badge.warn { color:var(--warn); background:var(--warnbg); }
-.badge.bad { color:var(--bad); background:var(--badbg); } .badge.pending { color:var(--pend); background:var(--pendbg); }
-.badge.muted { color:var(--muted); background:var(--code); }
-.filters { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:1rem 0; }
-.filters input, .filters select { font:inherit; padding:.35rem .6rem; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
-.buttons { display:flex; flex-wrap:wrap; gap:.5rem; margin:.7rem 0 .2rem; }
-.btn { font:inherit; font-size:.88rem; padding:.35rem .8rem; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; text-decoration:none; }
-.btn:hover { border-color:var(--accent); color:var(--accent); }
-.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-.btn.primary:hover { filter:brightness(1.08); color:#fff; }
-details { border-top:1px solid var(--line); padding:.5rem 0; }
-details summary { cursor:pointer; font-weight:550; }
+main.wrap { padding-top:1.2rem; padding-bottom:3rem; }
+h1 { font-size:1.55rem; font-weight:bold; margin:.6rem 0 .5rem; }
+h2 { font-size:1.2rem; font-weight:bold; margin:2rem 0 .5rem; }
+h3 { font-size:1.02rem; font-weight:bold; margin:1rem 0 .3rem; }
+p, li { max-width:78ch; }
+a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:2px; }
+.muted, .meta { color:var(--muted); } .meta { font-size:.88em; }
+.lead { max-width:78ch; }
+.summary { max-width:78ch; }
+/* .card: a section separated by a rule, not a box */
+.card { border-top:1px solid var(--line); padding:.6rem 0 .4rem; margin:1rem 0; }
+.card.formula { border:0; padding:0; margin:1rem 0 1.4rem; }
+table { border-collapse:collapse; font-variant-numeric:lining-nums tabular-nums; }
+table.list { width:100%; font-size:.93rem; border-top:2px solid var(--rule); border-bottom:2px solid var(--rule); }
+table.list th, table.list td { text-align:left; padding:.32rem .55rem; vertical-align:top; }
+table.list td { border-top:1px solid var(--line); }
+table.list th { position:sticky; top:0; background:var(--bg); font-weight:bold; border-bottom:1px solid var(--rule);
+  cursor:pointer; user-select:none; white-space:nowrap; }
+table.list th.sorted-asc::after { content:" \\2191"; } table.list th.sorted-desc::after { content:" \\2193"; }
+table.list td.num, table.list th.num { text-align:right; }
+table.kv th { text-align:left; font-weight:normal; color:var(--muted); padding:.2rem 1.2rem .2rem 0; vertical-align:top; white-space:nowrap; }
+table.kv td { padding:.2rem 0; }
+table.matrix td { padding:.15rem .7rem .15rem 0; vertical-align:top; }
+code, pre { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+code { font-size:.82em; }
+code.padic { word-break:break-all; }
+pre { background:var(--code); padding:.7rem .9rem; overflow-x:auto; font-size:.8em; line-height:1.4; border-left:2px solid var(--line); }
+/* status: colored text, no pill */
+.badge { font-weight:bold; white-space:nowrap; }
+.badge.ok { color:var(--ok); } .badge.warn { color:var(--warn); } .badge.bad { color:var(--bad); }
+.badge.pending { color:var(--pend); } .badge.muted { color:var(--muted); font-weight:normal; }
+.filters { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; margin:1.2rem 0 .8rem; }
+.filters input, .filters select { font:inherit; font-size:.93rem; padding:.2rem .4rem; border:1px solid var(--muted);
+  border-radius:0; background:var(--bg); color:var(--fg); }
+.buttons { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin:.6rem 0 .2rem; align-items:baseline; }
+.btn { font:inherit; font-size:.93rem; padding:.15rem .6rem; border:1px solid var(--muted); border-radius:0;
+  background:var(--bg); color:var(--fg); cursor:pointer; text-decoration:none; }
+.btn:hover { background:var(--code); }
+a.btn { border:0; padding:0; color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; }
+a.btn:hover { background:none; }
+details { border-top:1px solid var(--line); padding:.4rem 0; }
+details summary { cursor:pointer; }
 .runs { display:flex; gap:.4rem; flex-wrap:wrap; }
 .formula { overflow-x:auto; }
-footer { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); margin-top:3rem; padding:1rem 0; }
-.toast { position:fixed; bottom:1.2rem; right:1.2rem; background:var(--fg); color:var(--bg); padding:.5rem .9rem; border-radius:8px; opacity:0; transition:opacity .2s; }
-.toast.show { opacity:1; }
+footer { color:var(--muted); font-size:.88rem; border-top:1px solid var(--line); margin-top:3rem; padding:.8rem 0; }
+.toast { position:fixed; bottom:1rem; right:1rem; background:var(--fg); color:var(--bg); padding:.3rem .7rem;
+  font-size:.9rem; display:none; }
+.toast.show { display:block; }
 """
 
 JS = """
@@ -760,19 +770,15 @@ def index_page(cases, runs, dbs):
                 "X0-41-tw-4_p41": "the rank-3 quadratic twist of X<sub>0</sub>(41) by \\(\\mathbb{Q}(i)\\)"}
     g3_list = [G3_NAMES.get(c["id"], e(c.get("label") or c["id"])) for c in sorted(g3, key=lambda c: c["N"])]
     g3_names = ", ".join(g3_list[:-1]) + (" and " if len(g3_list) > 1 else "") + (g3_list[-1] if g3_list else "")
-    stats = [
-        f'<div class="stat"><div class="n">{n_cases}</div><div class="l">test cases (curve, p)</div></div>',
-        f'<div class="stat"><div class="n">{n_curves}</div><div class="l">curves</div></div>',
-        f'<div class="stat"><div class="n">{n_ok}/{n_done}</div><div class="l">finished cases where the ratio is 1 '
-        f'to the working precision</div></div>',
-    ]
     n_unrel = sum(1 for (_, o) in outs.values() if o[3] == "unreliable")
+    summary = (f'{n_cases} test cases (curve, p) on {n_curves} curves. Of the {n_done} finished cases, the ratio '
+               f'of the two sides is 1 to the working precision in {n_ok}')
     if n_unrel:
-        stats.append(f'<div class="stat"><div class="n">{n_unrel}</div><div class="l">rank-2 cases with bad reduction at 2 '
-                     f'and no verdict: Magma\u2019s local heights at 2 are not trusted</div></div>')
+        summary += (f'; {n_unrel} rank-2 cases with bad reduction at 2 have no verdict, because Magma\u2019s local '
+                    f'heights at 2 are not trusted')
     if n_stop:
-        stats.append(f'<div class="stat"><div class="n">{n_stop}</div><div class="l">stopped (too slow for large p or in the '
-                     f'rank-2 regulator)</div></div>')
+        summary += f'; {n_stop} were stopped (too slow for large p, or in the rank-2 regulator)'
+    summary += '.'
     head = ("<tr><th>Curve</th><th class='num'>g</th><th class='num'>N</th><th class='num'>p</th>"
             "<th title='stable reduction type at p, see Method'>Type</th>"
             "<th class='num'>rank</th><th class='num'>tors</th><th class='num'>∏c</th><th class='num'>Ш</th>"
@@ -818,13 +824,13 @@ curves of GL<sub>2</sub>-type, at primes of split purely toric reduction: {n_g2}
 genus three ({g3_names}). They are computed with Schottky uniformization (the L-invariant and the p-adic heights)
 and overconvergent modular symbols (the p-adic L-function), at 200 bits of precision.</p>
 <div class="card formula">{FORMULA}
-<p class="muted" style="margin:0">Here \\(r\\) is the Mordell–Weil rank, \\(g\\) the genus, and \\(L_p(A,s)\\) is
+<p style="margin:0">Here \\(r\\) is the Mordell–Weil rank, \\(g\\) the genus, and \\(L_p(A,s)\\) is
 normalized by the Néron real period \\(\\Omega_A\\): it is computed from modular symbols and rescaled by
 \\(\\prod_\\sigma\\Omega_\\sigma/\\Omega_A\\), the periods of the modular symbol over the Néron period. The
 <em>digits</em> column gives k/N: the ratio of the two sides is known to N p-adic digits and is 1 to
 the first k of them (for example 1 + 3<sup>12</sup> + 3<sup>13</sup> + O(3<sup>16</sup>) gives 12/16).
 See <a href="about.html">Method</a>.</p></div>
-<div class="cards">{''.join(stats)}</div>
+<p class="summary">{summary}</p>
 <div class="filters">
 <input id="q" type="search" placeholder="Filter by label, p, source…" size="28">
 <select id="rank"><option value="">all ranks</option><option value="0">rank 0</option><option value="2">rank 2</option><option value="3">rank 3</option></select>
@@ -870,7 +876,10 @@ def result_block(cid, run, rec, row):
     elif nv:
         out.append(f'<p>{e(line)}</p>')
     elif st in ("error", "skipped", "timeout", "inconclusive"):
-        out.append(f'<p class="muted">{e(rec.get("reason") or rec.get("error") or "")}</p>')
+        if rec.get("error") and not rec.get("reason"):
+            out.append(f'<pre>{e(rec["error"])}</pre>')
+        else:
+            out.append(f'<p>{e(rec.get("reason") or rec.get("error") or "")}</p>')
     script = sage_script(rec, run, CODE_COMMIT, nv["r"] if nv and nv.get("ok") else None)
     out.append('<details class="script"><summary>Sage script to reproduce this result</summary>'
                '<div class="buttons">'
@@ -988,22 +997,26 @@ def curve_page(key, cases, runs):
     first = next(iter(cases.values()))["case"]
     name = first.get("label") or first.get("source", key).split(",")[0]
     url = first.get("lmfdb_url")
-    info = kv_table([
+    def known(v):
+        # None (field missing from the source) is left out of the table
+        return None if v is None else e(str(v))
+    info = kv_table([(k, v) for k, v in [
         ("equation", f"\\({equation_tex(first['eqn'])}\\)"),
-        ("LMFDB", f'<a href="{e(url)}">{e(name)}</a>' if url else e(first.get("source", "not in the LMFDB"))),
+        ("LMFDB" if url else "source", f'<a href="{e(url)}">{e(name)}</a>' if url
+         else e(first.get("source", "not in the LMFDB"))),
         ("conductor", f"{first['conductor']} = {first['N']}" + ("²" if first.get("genus", 2) == 2 else "³" if first.get("genus") == 3 else f"^{first.get('genus')}")),
         ("genus", str(first.get("genus", 2))),
         ("newform level N", str(first["N"])),
-        ("End⁰ over Q", e(str(first.get("end_alg")))),
+        ("End⁰ over Q", known(first.get("end_alg"))),
         ("Mordell–Weil rank", f"{first['mw_rank']}" + (" (proved)" if first.get("mw_rank_proved") else "")),
-        ("analytic rank", e(str(first.get("analytic_rank")))),
+        ("analytic rank", known(first.get("analytic_rank"))),
         ("torsion", e(f"{first['torsion_order']}" + (f"  {first['torsion_subgroup']}" if first.get("torsion_subgroup") else ""))),
         ("Tamagawa numbers", tamagawa_text(first)),
         ("Ш", (f"{first['analytic_sha']} (analytic order, from the LMFDB)" if bsd_constants(first)[3]
                else "not computed (the curve is not in the LMFDB)")),
-        ("root number", e(str(first.get("root_number")))),
-        ("Sato–Tate group", e(str(first.get("st_group")))),
-    ])
+        ("root number", known(first.get("root_number"))),
+        ("Sato–Tate group", f"\\({e(first['st_group'])}\\)" if first.get("st_group") else None),
+    ] if v is not None])
     types_at = ", ".join(f"p = {c['case']['p']}: ({reduction_type(c['case'])})"
                          for c in sorted(cases.values(), key=lambda c: c["case"]["p"]) if reduction_type(c["case"]))
     if types_at:

@@ -1,7 +1,7 @@
 r"""
 Check the exceptional-zero p-adic BSD formula for one (genus-two curve, p) case.
 
-    sage run_case.sage <case.json> <output.json> [--bits 200] [--seed 0]
+    sage run_case.sage <case.json> <output.json> [--bits 200] [--seed 0] [--resume old.json]
 
 <case.json> is one entry of data/candidates.json (or data/extra_candidates.json).
 The output JSON records every input, parameter, intermediate quantity, timing
@@ -17,6 +17,10 @@ det(log Q / ord Q) of the Schottky period matrix, and Schneider's cyclotomic
 p-adic regulator. The modular-symbol normalization of L_p is not the Neron one,
 so the ratio of the two sides is expected to be a rational number of small
 height; it is 1 exactly when the normalizations agree.
+
+With --resume old.json (an earlier result of the same case at the same bits, of
+positive rank), the modular symbols and the p-adic L-series are taken from it
+instead of being recomputed; everything from the Schottky group on is redone.
 """
 
 import hashlib
@@ -114,7 +118,7 @@ def environment():
 # -------------------------------------------------------------------- main
 
 
-def run(case, bits, seed, out):
+def run(case, bits, seed, out, resume=None):
     res = {
         "id": case["id"],
         "case": case,
@@ -194,12 +198,35 @@ def run(case, bits, seed, out):
                                   "vanishing_order_per_factor": int(order),
                                   "total_vanishing_order": int(g * order)})
 
-        with timed("modular_symbols"):
+        if resume is not None:
+            # Reuse the modular symbols and the L-series of an earlier run (positive
+            # rank only: the rank-0 comparison needs the symbol phi itself).
+            old_par = resume.get("parameters", {})
+            if (resume.get("id") != case["id"] or rank == 0 or "L_series" not in resume
+                    or old_par.get("bits") != bits or old_par.get("p_adic_digits") != int(digits)):
+                raise ValueError("--resume needs an earlier result of this case, of positive rank, "
+                                 "with its L-series, at the same bits")
+            res["modular_symbols"] = resume["modular_symbols"]
+            res["L_series"] = resume["L_series"]
+            for k in ("modular_symbols", "L_series"):
+                if k in resume.get("timings", {}):
+                    res["timings"][k] = resume["timings"][k]
+            res["resumed_from"] = {"started": resume.get("started"), "finished": resume.get("finished"),
+                                   "reused": ["modular_symbols", "L_series"]}
+            Wl = Qp(p, 4 * digits + 100)
+            lead_T = Wl(sage_eval(resume["L_series"]["leading_T"]["str"], locals={"O": O}))
+            phi = None
+            if lead_T == 0:
+                res["status"] = "inconclusive"
+                res["reason"] = "leading coefficient is zero to working precision"
+                return
+        else:
+          with timed("modular_symbols"):
             space, used = find_eigenspace(C, N, p)
             res["modular_symbols"] = {"space": str(space), "frobenius_primes_used": used,
                                       "hecke_polynomial_T2": str(space.hecke_polynomial(2))}
 
-        with timed("L_series"):
+          with timed("L_series"):
             if g == 2:
                 lead_T, ca, cb, phi, info = leading_coefficient(space, p, M, order, N)
                 coeff_lists = [ca, cb]
@@ -263,7 +290,8 @@ def run(case, bits, seed, out):
                     to_K = lambda cs: S([K(sage_eval(str(c), locals={K.variable_name(): K.gen()})) for c in cs])
                     two_model = (K, to_K(am["f0"]), to_K(am["h0"]),
                                  K(sage_eval(str(am["c"]), locals={K.variable_name(): K.gen()})))
-                hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)
+                hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma,
+                                                       away_fallback="kummer")
                 index = ZZ(case.get("generators_index", 1))
                 regulator = hmat.determinant() / index ** 2
                 res["regulator"] = {
@@ -275,7 +303,7 @@ def run(case, bits, seed, out):
                     "local_heights": {f"{i},{j}": {"at_p": padic_record(d["at_p"]), "away": padic_record(d["away"])}
                                       for (i, j), d in hinfo["entries"].items()},
                     "away_intersection_data": [[str(t) for t in r] for r in hinfo["away_raw"]],
-                    "away_method": "explicit (two_model)" if two_model else "Magma LocalIntersectionData",
+                    "away_method": hinfo["away_method"],
                 }
             else:
                 reg, hmat, gens, index = regulator_cyclotomic(C.jacobian(), X, base, m, magma=magma)
@@ -363,7 +391,12 @@ if __name__ == "__main__":
     ap.add_argument("output")
     ap.add_argument("--bits", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--resume", default=None)
     args = ap.parse_args(sys.argv[1:])
     with open(args.case) as fh:
         case = json.load(fh)
-    run(case, args.bits, args.seed, args.output)
+    resume = None
+    if args.resume:
+        with open(args.resume) as fh:
+            resume = json.load(fh)
+    run(case, args.bits, args.seed, args.output, resume=resume)
