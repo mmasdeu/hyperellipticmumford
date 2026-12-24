@@ -1964,6 +1964,48 @@ class MumfordCurve(SageObject):
                 verbose(str(e))
                 raise ValueError(str(e))
 
+    def _lift_near_pole(self, x, m, max_steps=60):
+        r'''
+        A preimage z of x under Theta = theta01, for v(x) < 0, by Newton's method on
+        G(z) = 1/Theta(z) - 1/x, starting next to the pole z = 1 of Theta.
+
+        x = oo is a branch point, so z = 1 is a Weierstrass point and the pole is
+        double: Theta(z) = c/(z - 1)^2 + O((z - 1)^-1). The start is then
+        z = 1 + sqrt(c/x), with c estimated as h^2 Theta(1 + h) for h about the size
+        of z - 1; a simple pole (z = 1 + c/x) is tried next. The digit search of
+        lift_x_to_Omega cannot do this: every candidate z with v(z - 1) too small
+        gives the same v(Theta(z) - x) = v(x), so the tied candidates multiply by the
+        size of the residue field each round until the search gives up.
+        '''
+        Th = self.theta01
+        L = self.Cp
+        pi = L.uniformizer()
+        x = L(x)
+        fd = lambda z: self.W.to_fundamental_domain(z)[0]
+        errors = []
+        for k in (2, 1):
+            try:
+                h = pi ** ((-x.valuation()) // k)
+                c = h ** k * Th.evaluate(fd(1 + h))
+                w = c / x
+                w = w.sqrt() if k == 2 else w
+                z = fd(1 + w.lift_to_precision())
+                oldval = None
+                for _ in range(max_steps):
+                    A = Th.evaluate(z)
+                    r = 1 - A / x
+                    if r == 0 or r.valuation() >= m:
+                        return z
+                    val = r.valuation()
+                    if oldval is not None and val <= oldval:
+                        raise ValueError(f'stopped converging (v = {val})')
+                    oldval = val
+                    z = fd(z + (r / Th.eval_dlog(z)).lift_to_precision())
+                raise ValueError('no convergence')
+            except (ValueError, PrecisionError, ZeroDivisionError, ArithmeticError, NotImplementedError) as err:
+                errors.append(f'pole of order {k}: {err}')
+        raise ValueError('Newton near the pole failed (' + '; '.join(errors) + ')')
+
     @cached_method
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
         """
@@ -1990,6 +2032,14 @@ class MumfordCurve(SageObject):
         except AttributeError:
             self.initialize_theta01(m)
             Th = self.theta01
+
+        # Valuation of x in Cp (x may live in the base, with a different uniformizer)
+        xval = self.Cp(x).valuation()
+        if x.valuation() < 0:
+            try:
+                return self._lift_near_pole(x, m)
+            except (ValueError, PrecisionError, ZeroDivisionError) as err:
+                verbose(f'Newton near the pole failed for {xinfo = }: {err}; trying the digit search')
 
         val_range, Hx, leading_digits, ext_only = self._possible_slopes(x, a=a, b=b, **kwargs)
         valuation_range = tuple(kwargs.pop('valuation_range', val_range))
@@ -2036,6 +2086,9 @@ class MumfordCurve(SageObject):
         max_candidates = kwargs.pop('max_candidates', 200000)
         best_rval = None
         stall_count = 0
+        # Only the generic start can fall back to every digit: the special starts
+        # (x near infinity or near 1) choose their own candidates.
+        full_digits = x.valuation() < 0 or (x - 1).valuation() > 0
         while True:
             vlist = []
             for v, z in tqdm(zlist):
@@ -2046,6 +2099,16 @@ class MumfordCurve(SageObject):
             if not vlist:
                 raise ValueError(f'No valid candidates while lifting {xinfo = }')
             rval = max([o[-1] for o in vlist])
+            if not full_digits and rval <= xval:
+                # No candidate matches even the leading digit of x. The leading digits
+                # predicted by _possible_slopes come from a truncated product for Theta
+                # and can be wrong (N946-1 at p = 11: right slope, wrong digits); since
+                # only the record candidates get refined, a wrong start is never left.
+                # Try every digit at every slope once before refining.
+                full_digits = True
+                verbose(f'Leading digits gave no match for {xinfo = }; trying every digit', level=1)
+                zlist = [(v, pi**v * d + pi**(v+1)) for v in valuation_range for d in digits[1:]]
+                continue
             vlist = [o for o in vlist if o[-1] == rval] # Get record points
             verbose(f'{len(vlist)} candidates for {xinfo = } with {n = }, {rval = }', level=1)
             it = tqdm(vlist) if len(vlist) > 5 else vlist
