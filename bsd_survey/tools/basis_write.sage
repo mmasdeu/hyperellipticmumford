@@ -1,4 +1,5 @@
-# (basis_write.sage: as basis_change.sage, and writes the result for the first basis to $WRITE)
+# (basis_write.sage: as basis_change.sage, and writes the result for the first basis to $WRITE;
+#  $BASIS="a,b;c,d" chooses the basis {aP1 + bP2, cP1 + dP2})
 # (basis_change.sage) Recompute the regulator on a unimodular basis whose points avoid fields
 # ramified at 2 and double roots. Consistency tests of the p-adic height pairing for a rank-2 result:
 #   1. bilinearity: h(Q, Q) for Q = a P1 + b P2 against a^2 h11 + 2ab h12 + b^2 h22;
@@ -125,6 +126,9 @@ det = lambda k1, k2: abs(k1[0] * k2[1] - k1[1] * k2[0])
 bases = sorted([(k1, k2) for k1 in good for k2 in good if k1 < k2 and det(k1, k2) != 0
                 and gcd(good[k1][0], good[k2][0]) == 1],
                key=lambda kk: (det(*kk), max(abs(t) for k in kk for t in k)))
+if os.environ.get("BASIS"):
+    # a chosen basis, e.g. BASIS="1,-1;1,2" for {P1 - P2, P1 + 2 P2}
+    bases = [tuple(tuple(int(t) for t in k.split(",")) for k in os.environ["BASIS"].split(";"))]
 print("bases (index):", [(kk, det(*kk)) for kk in bases[:6]], flush=True)
 X0 = schottky(F)
 Kp = Qp(p, 40)

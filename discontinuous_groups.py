@@ -2006,6 +2006,62 @@ class MumfordCurve(SageObject):
                 errors.append(f'pole of order {k}: {err}')
         raise ValueError('Newton near the pole failed (' + '; '.join(errors) + ')')
 
+    def _isolating_branch_point(self, x):
+        r'''
+        (r, w) if x is closer to the finite branch point r = Theta(w) (0 or a root of
+        the depleted polynomial; w its Weierstrass point in Omega) than any other branch
+        point is to r, and None otherwise.
+        '''
+        L = self.Cp
+        x = L(x)
+        branch = [(L(0), L(0))] + [(L(r), L(w)) for r, w in zip(self._roots, self.fixed_points())]
+        allpts = [r for r, _ in branch] + [L(1)]
+        for r, w in branch:
+            d = (x - r).valuation()
+            sep = max((r - s).valuation() for s in allpts if s != r)
+            if d > sep:
+                return r, w
+        return None
+
+    def _lift_near_branch(self, x, m, r, w, max_steps=60):
+        r'''
+        A preimage z of x under Theta = theta01 for x close to the branch point
+        r = Theta(w), by Newton's method from z = w + sqrt((x - r)/c), where
+        Theta(z) - r = c (z - w)^2 + ... near the Weierstrass point w (c estimated as
+        (Theta(w + h) - r)/h^2). The digit search of lift_x_to_Omega stalls there
+        (N555-2 at p = 5: x at distance v = 12 from a branch point, the others at 8).
+        '''
+        Th = self.theta01
+        L = self.Cp
+        pi = L.uniformizer()
+        x = L(x)
+        fd = lambda z: self.W.to_fundamental_domain(z)[0]
+        d = x - r
+        errors = []
+        # h must be small enough for Theta(w + h) - r = c h^2 (1 + O(h)) to give the
+        # leading term of c, and not so small that the difference loses all precision.
+        for k in [d.valuation() // 2 + j for j in (2, 4, 6, 0)]:
+            try:
+                h = pi ** k
+                c = (Th.evaluate(fd(w + h)) - r) / h ** 2
+                z = fd(w + (d / c).sqrt().lift_to_precision())
+                oldval = None
+                for _ in range(max_steps):
+                    A = Th.evaluate(z)
+                    num = A - x
+                    if num == 0 or num.valuation() >= m:
+                        return z
+                    val = num.valuation()
+                    if oldval is not None and val <= oldval:
+                        raise ValueError(f'stopped converging (v = {val})')
+                    oldval = val
+                    z = fd(z - (num / (A * Th.eval_dlog(z))).lift_to_precision())
+                raise ValueError('no convergence')
+            except (ValueError, PrecisionError, ZeroDivisionError, ArithmeticError,
+                    NotImplementedError) as err:
+                errors.append(f'v(h) = {k}: {err}')
+        raise ValueError('; '.join(errors))
+
     @cached_method
     def lift_x_to_Omega(self, x, m, a=0, b=1, **kwargs):
         """
@@ -2040,6 +2096,14 @@ class MumfordCurve(SageObject):
                 return self._lift_near_pole(x, m)
             except (ValueError, PrecisionError, ZeroDivisionError) as err:
                 verbose(f'Newton near the pole failed for {xinfo = }: {err}; trying the digit search')
+        else:
+            near = self._isolating_branch_point(x)
+            if near is not None:
+                try:
+                    return self._lift_near_branch(x, m, *near)
+                except (ValueError, PrecisionError, ZeroDivisionError, ArithmeticError,
+                        NotImplementedError) as err:
+                    verbose(f'Newton near a branch point failed for {xinfo = }: {err}; trying the digit search')
 
         val_range, Hx, leading_digits, ext_only = self._possible_slopes(x, a=a, b=b, **kwargs)
         valuation_range = tuple(kwargs.pop('valuation_range', val_range))
