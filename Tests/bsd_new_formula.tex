@@ -129,9 +129,9 @@ $1+O(7^{11})$ (here the period ratio is $1$); both sides begin $5\cdot7^4+4\cdot
 1493 cases (curve, $p$): 36 genus-two curves from the LMFDB, 4 others (among them the three of genus three), and 1453 from
 Sutherland's list \texttt{genus2curves.txt} of genus-two curves of $\mathrm{GL}_2$-type that are not in the LMFDB snapshot;
 1020 of rank 0, 472 of rank 2 and 1 of rank 3. All were run at 53 bits and 525 so far at 200 bits. On the site (state of
-23 December, after the reruns of Section~6): 559 cases agree with the formula, and 746 agree up to a rational factor that the formula
+23 December, after the reruns of Section~6): 560 cases agree with the formula, and 747 agree up to a rational factor that the formula
 predicts but that is not known for the curve ($\#\Sha$, and some $c_\ell$, for curves not in the LMFDB); 3 agree only to
-all but the last one or two digits (``partial agreement''), 2 do not agree with any small rational (``no rational fit''),
+all but the last one or two digits (``partial agreement''),
 27 were stopped by the time limit, and 156 failed (137 in Magma's regular models, 18 in lifting the modular symbols, 1 in the regulator). Agreement is reported as $k/N$: the ratio of the
 two sides is known to $N$ $p$-adic digits and is $1$ (or the predicted rational) to the first $k$ of them.
 
@@ -215,8 +215,9 @@ models, and the correct values are $(0,0,-2)$. They are checked with the Kummer 
 \texttt{UseArakelov} (archimedean term plus \texttt{LocalIntersectionData}) minus the Kummer \texttt{HeightPairing} (which uses no
 regular model) is $\sum_q\delta_q\log q$, and LLL recovers the integers $\delta_q$, which correct the terms $t_q\mapsto t_q+\delta_q$.
 Of the 159 rank-two results checked first, 154 agreed, three could not be checked in 15 minutes, and two were corrected: N1022-1
-($-3$ at 2 in $h(P_1,P_1)$), after which the ratio is $-4$ to 15 digits, and N638-3 (below). Every later rank-two result with
-$2\mid N$ was checked before being published; one more (N806-3) needed a correction. The 49 reruns of the next paragraph and of the $p$-adic division fix
+($-3$ at 2 in $h(P_1,P_1)$), after which the ratio is $-4$ to 15 digits, and N638-3. Every later rank-two result with
+$2\mid N$ was checked before being published; one more (N806-3) needed a correction. For N638-3 and N806-3 the corrected heights were still wrong; see
+the paragraph on generators below. The 49 reruns of the next paragraph and of the $p$-adic division fix
 agree with the Kummer heights without corrections, except N482-1 at $p=241$, which cannot be checked: the Kummer pairing takes
 a second, but the \texttt{UseArakelov} one does not finish in 30 minutes (as for N482-2). Separately, Sage's Magma interface dropped the first output line of
 \texttt{LocalIntersectionData} after other Magma use in the session; the output is now framed and the count checked.
@@ -272,13 +273,31 @@ gives $\#\Sha_{\mathrm{an}}=1$, with the same torsion and Tamagawa numbers as ou
 lattice of the minimal model has index 5 in the N\'eron lattice, which is exactly the discrepancy. So $\Omega_A$ for curves not in
 the LMFDB needs this factor; N113-2 and N39-5 are being checked.
 
-\paragraph{Unexplained: N638-3 ($p=29$) and N806-3 ($p=13$).} Both rank two, $2\mid N$, models with $h\ne0$, and both needed a
-Kummer correction of $-4$ at 2. The period ratios are $4/45$ and $-4/19$, but the computed ratios are not close to any small rational
-(the best fits, $-13/59$ and $11/87$, agree to 3 of 9 and 4 of 12 digits, as chance would give; at 200 bits N638-3 gives 7 of 39).
-Ruled out: other integer terms at 2 (every change of the three entries by $-6,\dots,6$); the arithmetic invariants, which only
-change the ratio by a rational; the $L$-series, which is unchanged with auxiliary primes $q=3,5$ and four more moments; and for
-N806-3 the $\Lc$-invariant, equal to that of the isogenous N806-4 to 15 digits. Remaining suspects: the height at $p$, and for
-N638-3 the $\Lc$-invariant (an automorphic computation of it with darmonpoints did not finish).
+\paragraph{Generators that break bilinearity: N806-3 ($p=13$) and N638-3 ($p=29$).} These two rank-two cases had computed
+ratios close to no small rational (best fits agreeing to 3 of 9 and 4 of 12 digits), although both had been Kummer-corrected
+($-4$ at 2). The $L$-series (auxiliary primes $q=3,5$, four more moments), the $\Lc$-invariant of N806-3 (equal to that of the
+isogenous N806-4 to 15 digits) and integer changes of the terms at 2 were ruled out. Two tests on N806-3
+(\texttt{height\_consistency.sage}) located the error:
+\begin{itemize}\itemsep0pt
+\item On the model $y^2=x^6F(1/x)$, which gives a different Schottky group, the Kummer-corrected height matrix agrees with the
+  original one to the working precision ($13^{14}$): the height at $p$ does not depend on the model.
+\item The pairing is not bilinear. For $Q=aP_1+bP_2$, $h(P_2,Q)=a\,h(P_1,P_2)+b\,h(P_2,P_2)$ to 14 digits, but every entry with
+  $P_1$ is off by a rational multiple of $\log_{13}2$: the value of $h(P_1,P_1)$ implied by bilinearity is the stored one plus
+  $2\log_{13}2$ for $Q=P_1+P_2$ and plus $\tfrac32\log_{13}2$ for $Q=2P_1+P_2$, so no correction of $h(P_1,P_1)$ alone repairs it.
+  The Kummer check finds nothing wrong in the pairs with $Q$.
+\end{itemize}
+The generator $P_1=(x^2-2x+\tfrac35,\dots)$ has its points over $\Q(\sqrt{10})$, which is ramified at 2; for N638-3,
+$P_1=((x+1)^2,\dots)$ is a doubled rational point and $P_2$ lies over a field ramified at 2. On a basis of the same lattice made of
+points over fields unramified at 2 (\texttt{basis\_change.sage}, \texttt{basis\_write.sage}), with no Kummer correction needed:
+N806-3 with $\{P_1+P_2,P_2\}$ gives $-4/19$ to 12 of 12 digits, exactly the period ratio, and N638-3 with
+$\{P_1-3P_2,2P_1-5P_2\}$ gives $4/9$ to 9 of 9 digits, which is $5$ times the period ratio $4/45$ (the same factor 5 as the
+compensation factor of N77-4). Two bases give the same regulator in each case. Where exactly the stored heights go wrong (the
+height at $p$ of such divisors, or the use of Magma's local data) is not settled, and a field ramified at 2 is not enough:
+220 rank-two cases that agree have such a generator. The three cases where Magma's terms at 2 needed a correction all have one.
+The same basis change on the remaining rank-two cases flagged as mismatches (N582-1 at $p=3$, N380-4 at $p=5$) reproduces their
+ratios ($-4$ and $-18$, up to the last digits), so those are precision losses, not height errors; N844-1 and N908-1 ($p=211,227$)
+agree exactly with $18$ and $36$ to their 5 digits. Magma's \texttt{LocalIntersectionData} also fails an internal assertion
+(\texttt{height.m}, line 1244) for some diagonal pairs and auxiliary fibres; another fibre avoids it.
 
 \section{Pitfalls}
 \begin{itemize}\itemsep0pt
@@ -291,6 +310,8 @@ N638-3 the $\Lc$-invariant (an automorphic computation of it with darmonpoints d
 \item \texttt{LocalIntersectionData} ignores $h$, needs divisors with disjoint support, and at 2 its terms depend on the
   model; \texttt{HeightPairing} retries any internal error with more precision, forever.
 \item Sage's Magma interface can drop the first line of output after earlier Magma use in the same session.
+\item Agreement of the real heights with the Kummer heights does not make the $p$-adic height matrix right: test bilinearity
+  with a combination of the generators, and prefer generators whose points are not over fields ramified at 2.
 \item Sage can store elements of relative Eisenstein extensions with a non-unit ``unit part'' and then refuse to invert them.
 \item Pollack--Stevens lifting of a modular symbol with denominators fails; lift an integral multiple.
 \item A component-group check by order alone does not detect non-geometrically irreducible components.
