@@ -105,23 +105,24 @@
   "vanishing_order_per_factor": 2,
   "total_vanishing_order": 4
  },
- "started": "2026-12-17T19:59:14+00:00",
+ "started": "2026-12-24T14:05:32+00:00",
  "timings": {
   "model": 0.75,
   "modular_symbols": 174.74,
   "L_series": 1218.89,
-  "schottky": 29.91,
-  "regulator": 458.35
+  "schottky": 28.5,
+  "regulator": 225.92,
+  "comparison": 0
  },
- "status": "error",
+ "status": "mismatch",
  "environment": {
   "hostname": "a09",
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
   "python": "3.12.11",
   "files_sha256": {
-   "discontinuous_groups.py": "41e7a02221d46ce759874ff84ca45b100cf3dd93db2483c4fa727aaf7a2cfb2b",
-   "padic_bsd.py": "5d3db8ef8449193ed0069b84d17b5e6d61d2938f0a923afc2913840808e5f5e0",
-   "run_case.sage": "7d9292c012900386e195b5cc2cecba14923dcbdd221b8be57fe6a0cba6b3d3ac"
+   "discontinuous_groups.py": "fba1bd3087f6f5ae63ffb3d0414d053c47d5b02a7a378ce4b90d79aa05cf65a3",
+   "padic_bsd.py": "23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2",
+   "run_case.sage": "13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b"
   },
   "darmonpoints_divisors_sha256": "383b7e60490e677e575bba24a1886d48b9c3de3a6b2ed2b9e17c60c818d124cf",
   "darmonpoints_path": "/home/masdeu/darmonpoints/darmonpoints",
@@ -218,6 +219,14 @@
   },
   "lower_coefficients_vanish": true
  },
+ "resumed_from": {
+  "started": "2026-12-17T19:59:14+00:00",
+  "finished": "2026-12-17T20:30:38+00:00",
+  "reused": [
+   "modular_symbols",
+   "L_series"
+  ]
+ },
  "L_invariant": {
   "periods": [
    [
@@ -303,8 +312,202 @@
    "precision_relative": 9
   }
  },
- "error_stage": "regulator",
- "error": "ValueError: lift_x_to_Omega gave up while lifting xinfo = '6763097358': candidate set grew past 200000 without converging.",
- "traceback": "Traceback (most recent call last):\n  File \"sage/misc/cachefunc.pyx\", line 1970, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13471)\n    return cache[k]\n  File \"sage/rings/padics/qadic_flint_CR.pyx\", line 169, in sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement.__hash__ (build/cythonized/sage/rings/padics/qadic_flint_CR.c:48507)\n    raise TypeError(\"unhashable type: 'sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement'\")\nTypeError: unhashable type: 'sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"sage/misc/cachefunc.pyx\", line 1973, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13529)\n    return cache[k]\nKeyError: (<object object at 0x7f6876178890>, ((((31-adic Unramified Extension Field in t defined by x^2 + 29*x + 3, ((20,), (9,), (12,), (21,), (28,), (21,), (), (18,), (15,), (8,), (30,), (19,), (10,), (4,), (4,), (6,), (9,), (27,), (6,), (13,), (6,), (9,), (26,)), 2, 23), (31-adic Unramified Extension Field in t defined by x^2 + 29*x + 3, ((24, 7), (28, 21), (5, 4), (16, 17), (4, 19), (5, 4), (25, 8), (4, 30), (12, 2), (28, 4), (28, 4), (20, 12), (11, 25), (6, 21), (2, 8), (8, 27), (26, 2), (15, 1), (20, 11), (3, 17), (22, 17), (23,), (5, 10)), 3, 23)), 11, 0, 1), ()))\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"sage/misc/cachefunc.pyx\", line 1970, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13471)\n    return cache[k]\n  File \"sage/rings/padics/qadic_flint_CR.pyx\", line 169, in sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement.__hash__ (build/cythonized/sage/rings/padics/qadic_flint_CR.c:48507)\n    raise TypeError(\"unhashable type: 'sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement'\")\nTypeError: unhashable type: 'sage.rings.padics.qadic_flint_CR.qAdicCappedRelativeElement'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"sage/misc/cachefunc.pyx\", line 1973, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13529)\n    return cache[k]\nKeyError: (<object object at 0x7f6876178890>, (((31-adic Unramified Extension Field in t defined by x^2 + 29*x + 3, ((20,), (9,), (12,), (21,), (28,), (21,), (), (18,), (15,), (8,), (30,), (19,), (10,), (4,), (4,), (6,), (9,), (27,), (6,), (13,), (6,), (9,), (26,)), 2, 23), 11, 0, 1), ()))\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/masdeu/bsd_g3/bsd_survey/run_case.sage.py\", line 262, in run\n    hmat, hinfo = height_matrix_cyclotomic(X, base, m, F, gens, two_model=two_model, magma=magma)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 3050, in height_matrix_cyclotomic\n    h_p = X.local_height(DP, DQ, m, rho)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2349, in local_height\n    El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/darmonpoints/darmonpoints/divisors.py\", line 115, in apply_map\n    new_data = [(n, f(self._ptdict[hP])) for hP, n in self._data.items()]\n                    ^^^^^^^^^^^^^^^^^^^\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2349, in <lambda>\n    El = E.apply_map(lambda xy : self.lift_to_Omega(xy, m, **kwargs).lift_to_precision())\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"sage/misc/cachefunc.pyx\", line 1975, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13607)\n    w = self._instance_call(*args, **kwds)\n  File \"sage/misc/cachefunc.pyx\", line 1851, in sage.misc.cachefunc.CachedMethodCaller._instance_call (build/cythonized/sage/misc/cachefunc.c:13055)\n    return self.f(self._instance, *args, **kwds)\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2084, in lift_to_Omega\n    z = self.lift_x_to_Omega(x, m, a, b, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"sage/misc/cachefunc.pyx\", line 1975, in sage.misc.cachefunc.CachedMethodCaller.__call__ (build/cythonized/sage/misc/cachefunc.c:13607)\n    w = self._instance_call(*args, **kwds)\n  File \"sage/misc/cachefunc.pyx\", line 1851, in sage.misc.cachefunc.CachedMethodCaller._instance_call (build/cythonized/sage/misc/cachefunc.c:13055)\n    return self.f(self._instance, *args, **kwds)\n  File \"/home/masdeu/bsd_g3/discontinuous_groups.py\", line 2054, in lift_x_to_Omega\n    raise ValueError(\nValueError: lift_x_to_Omega gave up while lifting xinfo = '6763097358': candidate set grew past 200000 without converging.\n",
- "finished": "2026-12-17T20:30:38+00:00"
+ "regulator": {
+  "value": {
+   "str": "3*31^2 + 23*31^3 + 3*31^5 + 3*31^6 + 22*31^7 + 20*31^8 + 14*31^9 + 26*31^10 + 7*31^11 + 22*31^12 + 16*31^13 + 19*31^14 + 26*31^15 + 19*31^16 + 31^17 + 14*31^18 + 26*31^19 + 27*31^21 + 2*31^22 + 15*31^23 + 8*31^24 + 2*31^25 + 24*31^26 + O(31^27)",
+   "valuation": 2,
+   "precision_absolute": 27,
+   "precision_relative": 25
+  },
+  "height_matrix": [
+   [
+    {
+     "str": "7*31 + 14*31^2 + 13*31^3 + 2*31^4 + 31^5 + 16*31^6 + 29*31^7 + 7*31^8 + 23*31^9 + 4*31^10 + 15*31^11 + 13*31^12 + 9*31^13 + 30*31^14 + 19*31^15 + 30*31^16 + 13*31^17 + 31^18 + 17*31^19 + 25*31^20 + 31^21 + 24*31^22 + 20*31^23 + 21*31^24 + 10*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    },
+    {
+     "str": "17*31 + 30*31^2 + 20*31^3 + 7*31^4 + 16*31^5 + 26*31^6 + 3*31^7 + 9*31^8 + 16*31^9 + 6*31^10 + 7*31^11 + 13*31^12 + 10*31^13 + 17*31^14 + 20*31^15 + 15*31^16 + 11*31^17 + 22*31^19 + 7*31^20 + 18*31^21 + 20*31^22 + 7*31^23 + 24*31^24 + 20*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    }
+   ],
+   [
+    {
+     "str": "17*31 + 30*31^2 + 20*31^3 + 7*31^4 + 16*31^5 + 26*31^6 + 3*31^7 + 9*31^8 + 16*31^9 + 6*31^10 + 7*31^11 + 13*31^12 + 10*31^13 + 17*31^14 + 20*31^15 + 15*31^16 + 11*31^17 + 22*31^19 + 7*31^20 + 18*31^21 + 20*31^22 + 7*31^23 + 24*31^24 + 20*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    },
+    {
+     "str": "24*31 + 13*31^2 + 3*31^3 + 10*31^4 + 4*31^5 + 24*31^6 + 29*31^7 + 22*31^8 + 20*31^9 + 13*31^10 + 9*31^11 + 23*31^12 + 9*31^13 + 22*31^14 + 22*31^15 + 3*31^16 + 30*31^17 + 15*31^18 + 25*31^19 + 10*31^20 + 18*31^21 + 4*31^22 + 29*31^23 + 28*31^24 + 15*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    }
+   ]
+  ],
+  "generators": [
+   [
+    "x^2 - x + 1",
+    "-6*x + 5"
+   ],
+   [
+    "x^2 - 1/2",
+    "-4*x - 1/2"
+   ]
+  ],
+  "index": 1,
+  "auxiliary_fibres": [
+   [
+    -2,
+    3
+   ],
+   [
+    -3,
+    4
+   ]
+  ],
+  "local_heights": {
+   "0,0": {
+    "at_p": {
+     "str": "10*31 + 21*31^2 + 19*31^3 + 10*31^4 + 31^5 + 16*31^6 + 30*31^7 + 30*31^8 + 8*31^9 + 15*31^10 + 5*31^11 + 28*31^12 + 15*31^13 + 10*31^14 + 23*31^15 + 17*31^16 + 17*31^17 + 28*31^18 + 27*31^19 + 23*31^20 + 27*31^21 + 6*31^23 + 7*31^24 + 8*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    },
+    "away": {
+     "str": "14*31 + 26*31^2 + 28*31^3 + 17*31^4 + 28*31^5 + 29*31^6 + 31^7 + 23*31^8 + 29*31^9 + 10*31^10 + 10*31^11 + 20*31^12 + 5*31^13 + 21*31^14 + 18*31^15 + 13*31^16 + 30*31^17 + 17*31^19 + 12*31^20 + 31^21 + 6*31^22 + 4*31^23 + 2*31^24 + 12*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    }
+   },
+   "0,1": {
+    "at_p": {
+     "str": "9*31 + 5*31^2 + 6*31^3 + 20*31^4 + 31^5 + 8*31^6 + 8*31^7 + 13*31^8 + 25*31^9 + 7*31^10 + 22*31^11 + 22*31^12 + 22*31^13 + 20*31^14 + 6*31^15 + 3*31^16 + 27*31^17 + 22*31^18 + 24*31^19 + 27*31^20 + 27*31^21 + 2*31^22 + 4*31^23 + 20*31^24 + 6*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    },
+    "away": {
+     "str": "8*31 + 25*31^2 + 14*31^3 + 18*31^4 + 14*31^5 + 18*31^6 + 26*31^7 + 26*31^8 + 21*31^9 + 29*31^10 + 15*31^11 + 21*31^12 + 18*31^13 + 27*31^14 + 13*31^15 + 12*31^16 + 15*31^17 + 8*31^18 + 28*31^19 + 10*31^20 + 21*31^21 + 17*31^22 + 3*31^23 + 4*31^24 + 14*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    }
+   },
+   "1,1": {
+    "at_p": {
+     "str": "27*31 + 3*31^2 + 24*31^3 + 10*31^4 + 25*31^5 + 8*31^6 + 17*31^7 + 4*31^8 + 7*31^9 + 9*31^10 + 14*31^11 + 27*31^12 + 2*31^13 + 15*31^14 + 13*31^15 + 9*31^16 + 23*31^17 + 10*31^18 + 14*31^19 + 4*31^20 + 20*31^21 + 14*31^22 + 31^23 + 15*31^24 + 26*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    },
+    "away": {
+     "str": "11*31 + 13*31^2 + 3*31^3 + 10*31^4 + 31^5 + 29*31^6 + 14*31^7 + 3*31^8 + 3*31^9 + 8*31^10 + 7*31^11 + 11*31^12 + 18*31^13 + 24*31^14 + 25*31^15 + 17*31^16 + 8*31^17 + 4*31^18 + 22*31^19 + 15*31^20 + 23*31^21 + 11*31^22 + 18*31^24 + 19*31^25 + O(31^26)",
+     "valuation": 1,
+     "precision_absolute": 26,
+     "precision_relative": 25
+    }
+   }
+  },
+  "away_intersection_data": [
+   [
+    "0",
+    "2",
+    "-12/19",
+    "1"
+   ],
+   [
+    "0",
+    "31",
+    "1/2",
+    "1"
+   ],
+   [
+    "0",
+    "7",
+    "-1",
+    "1"
+   ],
+   [
+    "0",
+    "13",
+    "-1",
+    "1"
+   ],
+   [
+    "1",
+    "2",
+    "9/19",
+    "1"
+   ],
+   [
+    "1",
+    "31",
+    "0",
+    "1"
+   ],
+   [
+    "1",
+    "7",
+    "-2",
+    "1"
+   ],
+   [
+    "1",
+    "5",
+    "2",
+    "1"
+   ],
+   [
+    "2",
+    "2",
+    "-2/19",
+    "1"
+   ],
+   [
+    "2",
+    "31",
+    "-1/2",
+    "1"
+   ],
+   [
+    "2",
+    "17",
+    "-1",
+    "1"
+   ]
+  ],
+  "away_method": "Magma LocalIntersectionData"
+ },
+ "comparison": {
+  "leading_s": {
+   "str": "30*31^4 + 15*31^5 + 10*31^6 + 9*31^7 + 13*31^8 + 9*31^9 + 15*31^10 + 7*31^11 + 30*31^12 + O(31^13)",
+   "valuation": 4,
+   "precision_absolute": 13,
+   "precision_relative": 9
+  },
+  "arithmetic": {
+   "str": "22*31^4 + 27*31^5 + 20*31^6 + 11*31^7 + 18*31^8 + O(31^9)",
+   "valuation": 4,
+   "precision_absolute": 9,
+   "precision_relative": 5
+  },
+  "ratio": {
+   "str": "7 + 6*31 + 6*31^2 + 6*31^3 + 22*31^4 + O(31^5)",
+   "valuation": 0,
+   "precision_absolute": 5,
+   "precision_relative": 5
+  },
+  "L_invariant_descent_defect": 13,
+  "regulator_descent_defect": 27,
+  "ratio_rational": null,
+  "orientation_sign": 1
+ },
+ "agreement_digits": 0,
+ "finished": "2026-12-24T14:09:48+00:00"
 }
