@@ -505,7 +505,12 @@
   "L_invariant_descent_defect": 184,
   "regulator_descent_defect": 92,
   "ratio_rational": "1",
-  "orientation_sign": 1
+  "orientation_sign": 1,
+  "kummer_check": {
+   "date": "2026-12-24",
+   "corrections": [],
+   "note": "Magma's local terms agree with the Kummer-surface heights"
+  }
  },
  "agreement_digits": 42,
  "finished": "2026-12-22T00:46:43+00:00"
