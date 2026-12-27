@@ -56,6 +56,11 @@ def renormalize_padic(z):
     constant coefficient is divisible by p) and then refuses to invert them ("element
     has no inverse"): e.g. the x-coordinates of the points in N670-1 at p = 5. The
     rebuilt element is equal to z and normalized. Other elements are returned unchanged.
+
+    Only Eisenstein extensions are rebuilt: in an unramified extension such as
+    Q_{p^2}, _polynomial_list gives the coefficients in the generator t, not in the
+    uniformizer p, and rebuilding a_0 + a_1 t as a_0 + a_1 p would move every point
+    with coordinates outside Q_p off the curve (N680-1 at p = 5).
     '''
     try:
         co = z._polynomial_list()
@@ -64,8 +69,17 @@ def renormalize_padic(z):
     if z.is_zero():
         return z
     K = z.parent()
+    try:
+        e = K.relative_e()
+    except AttributeError:
+        e = K.absolute_e()
+    if e == 1:
+        return z
     pi = K.uniformizer()
-    w = sum(K(a) * pi ** i for i, a in enumerate(co))
+    # Zero coefficients are skipped: Sage converts a zero O(p^k) of the base into
+    # O(pi^k) instead of O(pi^(e k)), which cut the precision of the points of
+    # N765-3 at p = 5 from 198 to 51. The precision of z accounts for them.
+    w = sum((K(a) * pi ** i for i, a in enumerate(co) if not a.is_zero()), K(0))
     return w.add_bigoh(z.precision_absolute())
 
 
