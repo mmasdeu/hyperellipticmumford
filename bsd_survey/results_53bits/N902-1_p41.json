@@ -105,13 +105,13 @@
   "vanishing_order_per_factor": 2,
   "total_vanishing_order": 4
  },
- "started": "2026-12-24T10:27:24+00:00",
+ "started": "2026-12-27T20:36:06+00:00",
  "timings": {
-  "model": 1.05,
+  "model": 0.62,
   "modular_symbols": 272.03,
   "L_series": 1565.53,
-  "schottky": 76.01,
-  "regulator": 56.56,
+  "schottky": 55.54,
+  "regulator": 52.73,
   "comparison": 0
  },
  "status": "match_up_to_rational",
@@ -120,7 +120,7 @@
   "sage_version": "SageMath version 10.6, Release Date: 2025-03-31",
   "python": "3.12.11",
   "files_sha256": {
-   "discontinuous_groups.py": "fdeee4f22c38647227619c3dac222d10d9b0ee0c828b790ca0df68bb38ecaf48",
+   "discontinuous_groups.py": "c05840d509e8342d762cd44e9733a4e3d748a886fc5ad370b33201c5004e6c78",
    "padic_bsd.py": "23eb834d2392f57a3ce766ea6f33512f246683523dfaa95d8b2add5e105fcbe2",
    "run_case.sage": "13ba9a6f75320768d8ca7871d125f69c430db6ed8d49308bc75f53acaab13c6b"
   },
@@ -221,8 +221,8 @@
   "lower_coefficients_vanish": true
  },
  "resumed_from": {
-  "started": "2026-12-18T03:40:19+00:00",
-  "finished": "2026-12-18T04:12:04+00:00",
+  "started": "2026-12-24T10:27:24+00:00",
+  "finished": "2026-12-24T10:29:38+00:00",
   "reused": [
    "modular_symbols",
    "L_series"
@@ -486,5 +486,8 @@
   "orientation_sign": 1
  },
  "agreement_digits": 8,
- "finished": "2026-12-24T10:29:38+00:00"
+ "finished": "2026-12-27T20:37:55+00:00",
+ "notes": [
+  "rerun 2026-12-27 with the renormalize_padic fix (points outside Q_p were corrupted or lost precision)"
+ ]
 }
